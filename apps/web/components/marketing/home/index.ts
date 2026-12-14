@@ -1,4 +1,5 @@
 export { HeroSection } from "./hero-section";
+export { HeroV2Section } from "./hero-v2";
 export { ServicesSection } from "./services-section";
 export { ServicesCarouselSection } from "./services-carousel-section";
 export { LogoCloudSection } from "./logo-cloud-section";
@@ -8,5 +9,6 @@ export { IndustriesSection } from "./industries-section";
 export { EngagementModelsSection } from "./engagement-models-section";
 export { TeamSection } from "./team-section";
 export { TestimonialsSection } from "./testimonials-section";
+export { FaqSection } from "./faq-section";
 export { CtaSection } from "./cta-section";
 export * from "./logo-cloud-logos";

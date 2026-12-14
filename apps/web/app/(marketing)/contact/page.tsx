@@ -1,8 +1,15 @@
 import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import type {
+	ContactFormPayload,
+	ContactPagePayload,
+	SiteSettingsPayload,
+} from "@workspace/db";
 import {
 	ContactFormSection,
 	ContactHubsSection,
 } from "@/components/marketing/contact";
+import { getCachedSection, getCachedServices } from "@/lib/cms/server";
 
 export const metadata = {
 	title: "Contact Aura Operations | Scope a Dedicated BPO Pod",
@@ -10,7 +17,18 @@ export const metadata = {
 		"Book an executive briefing, scope dedicated customer care or technical pods, or apply to join Aura's global delivery teams.",
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+	const [formConfig, pageConfig, services, settings] = await Promise.all([
+		getCachedSection<ContactFormPayload>("contact.form"),
+		getCachedSection<ContactPagePayload>("contact.page"),
+		getCachedServices(),
+		getCachedSection<SiteSettingsPayload>("site.settings"),
+	]);
+
+	if (settings?.visibility?.pages?.contact === false) {
+		notFound();
+	}
+
 	return (
 		<div className="flex flex-col w-full overflow-hidden">
 			{/* Section 1: Multi-Intent Scoping Form & SLA Process */}
@@ -21,11 +39,16 @@ export default function ContactPage() {
 					</div>
 				}
 			>
-				<ContactFormSection />
+				<ContactFormSection
+					formConfig={formConfig}
+					pageConfig={pageConfig}
+					contacts={settings?.contacts}
+					services={services}
+				/>
 			</Suspense>
 
 			{/* Section 2: 4-Hub Follow-the-Sun Delivery Footprint */}
-			<ContactHubsSection />
+			<ContactHubsSection pageConfig={pageConfig} />
 		</div>
 	);
 }

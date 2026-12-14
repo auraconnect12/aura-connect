@@ -1,56 +1,89 @@
+import { notFound } from "next/navigation";
 import {
 	AboutHeroSection,
 	AboutClientsSection,
 	AboutMissionSection,
 	AboutMetricsSection,
-	AboutScanningSection,
+	AboutDeliverySection,
 	AboutPrinciplesSection,
-	AboutHeroLegacy,
 } from "@/components/marketing/about";
 import { TeamSection } from "@/components/marketing/home/team-section";
 import { TestimonialsSection } from "@/components/marketing/home/testimonials-section";
 import { CtaSection } from "@/components/marketing/home/cta-section";
+import {
+	getCachedSection,
+	getCachedTeamMembers,
+	getCachedTestimonials,
+	type AboutHeroPayload,
+	type HomeCtaPayload,
+} from "@/lib/cms/server";
+import type { AboutStoryPayload, SiteSettingsPayload } from "@workspace/db";
 
 export const metadata = {
-	title: "About Us | Aura Operations & Finance",
+	title: "About Us | Aura BPO",
 	description:
-		"Discover how Aura redefines customer care, financial operations, and enterprise scale through human expertise and modern technology.",
+		"Aura builds dedicated customer operations teams with calibrated QA, transparent SLA governance, and follow-the-sun delivery across New York, London, Singapore, and Manila.",
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+	const [aboutHero, aboutStory, cta, teamMembers, testimonials, settings] =
+		await Promise.all([
+			getCachedSection<AboutHeroPayload>("about.hero"),
+			getCachedSection<AboutStoryPayload>("about.story"),
+			getCachedSection<HomeCtaPayload>("home.cta"),
+			getCachedTeamMembers(),
+			getCachedTestimonials(),
+			getCachedSection<SiteSettingsPayload>("site.settings"),
+		]);
+
+	if (settings?.visibility?.pages?.about === false) {
+		notFound();
+	}
+
+	const vis = settings?.visibility?.aboutSections;
+
 	return (
 		<div className="flex flex-col w-full overflow-hidden">
-			{/* Section 1: Modern Dribbble Hero Section */}
-			<AboutHeroSection />
+			{/* Section 1: Hero */}
+			{vis?.hero !== false && (
+				<AboutHeroSection
+					badge={aboutHero.pillLabel}
+					title={aboutHero.headline}
+					description={aboutHero.subtext}
+					primaryCtaText={aboutHero.primaryCta}
+					secondaryCtaText={aboutHero.secondaryCta}
+					imageSrc={aboutHero.imageUrl}
+				/>
+			)}
 
-			{/* Section 2: Building Trust With Global Clients */}
-			<AboutClientsSection />
+			{/* Section 2: Client proof strip */}
+			{vis?.clients !== false && <AboutClientsSection />}
 
-			{/* Section 3: Core Mission & App Transaction Showcase */}
-			<AboutMissionSection />
+			{/* Section 3: Our story & operating model */}
+			{vis?.mission !== false && <AboutMissionSection content={aboutStory} />}
 
-			{/* Section 4: Powering Growth Metrics Grid (150k+, $2B+, 98%, 100+) */}
-			<AboutMetricsSection />
+			{/* Section 4: Operational ledger */}
+			{vis?.metrics !== false && <AboutMetricsSection content={aboutStory} />}
 
-			{/* Section 5: Intelligent Transaction Scanning Radar */}
-			<AboutScanningSection />
+			{/* Section 5: Follow-the-sun delivery & Aura Academy */}
+			{vis?.delivery !== false && <AboutDeliverySection />}
 
-			{/* Section 6: Guided by Principles, Driven by Innovation */}
-			<AboutPrinciplesSection />
+			{/* Section 6: Principles */}
+			{vis?.principles !== false && <AboutPrinciplesSection content={aboutStory} />}
 
-			{/* Section 7: Operations Leadership & Talent (Reused Component) */}
-			<TeamSection />
+			{/* Section 7: Operations leadership */}
+			{vis?.team !== false && <TeamSection members={teamMembers} />}
 
-			{/* Section 8: Words of Praise - Infinite Dual-Row Testimonials Marquee (Reused Component) */}
-			<TestimonialsSection />
+			{/* Section 8: Client testimonials */}
+			{vis?.testimonials !== false && <TestimonialsSection items={testimonials} />}
 
-			{/* Section 9: Closing Enterprise Action Card (Reused Component) */}
-			<CtaSection />
+			{/* Section 9: Closing action card */}
+			{vis?.cta !== false && <CtaSection content={cta} />}
 
-			{/* 
-				Legacy Hero & Proof Strip Section is preserved in @/components/marketing/about/about-hero-legacy.tsx
-				Uncomment below if you ever wish to inspect or switch back to the previous version:
-				<AboutHeroLegacy />
+			{/*
+				Legacy mountain-halftone hero is preserved in
+				@/components/marketing/about/about-hero-legacy.tsx
+				(AboutHeroLegacy) and can be revisited later.
 			*/}
 		</div>
 	);

@@ -47,8 +47,8 @@ const INDUSTRY_STACKS: IndustryStackData[] = [
 	// Stack 1: Finance, Banking & Legal / Compliance
 	{
 		category: "Financial Services",
-		layer2Bg: "bg-[#DEEFE3] dark:bg-[#122F1D]",
-		layer3Bg: "bg-[#D2E7D8] dark:bg-[#0E2617]",
+		layer2Bg: "bg-[#DDF3F6] dark:bg-[#122638]",
+		layer3Bg: "bg-[#CEEBF0] dark:bg-[#0E1E2E]",
 		items: [
 			{
 				id: "fintech-1",
@@ -56,8 +56,8 @@ const INDUSTRY_STACKS: IndustryStackData[] = [
 				subtitle:
 					"Fraud prevention, KYC/AML review, card dispute triage & strict PCI-DSS customer workflows.",
 				icon: BankIcon,
-				bgClass: "bg-[#EAF6ED] dark:bg-[#153822]",
-				dotColor: "#10B981",
+				bgClass: "bg-[#E9F8FA] dark:bg-[#152D40]",
+				dotColor: "#17ACBA",
 			},
 			{
 				id: "fintech-2",
@@ -65,8 +65,8 @@ const INDUSTRY_STACKS: IndustryStackData[] = [
 				subtitle:
 					"Chargeback mitigation, merchant onboarding, reconciliation audits & gateway error escalation.",
 				icon: CreditCardIcon,
-				bgClass: "bg-[#E6F4EA] dark:bg-[#133520]",
-				dotColor: "#059669",
+				bgClass: "bg-[#E4F6F9] dark:bg-[#13293B]",
+				dotColor: "#0E8A96",
 			},
 			{
 				id: "fintech-3",
@@ -74,8 +74,8 @@ const INDUSTRY_STACKS: IndustryStackData[] = [
 				subtitle:
 					"Institutional verification, margin alert triage & 24/7 dedicated trading desk operational support.",
 				icon: Coins01Icon,
-				bgClass: "bg-[#EDF7F1] dark:bg-[#163B24]",
-				dotColor: "#10B981",
+				bgClass: "bg-[#EDF9FB] dark:bg-[#173045]",
+				dotColor: "#17ACBA",
 			},
 			{
 				id: "fintech-4",
@@ -83,8 +83,8 @@ const INDUSTRY_STACKS: IndustryStackData[] = [
 				subtitle:
 					"Continuous audit logging, regulatory filings support, SAR reporting review & sanctions screening.",
 				icon: ShieldCheckIcon,
-				bgClass: "bg-[#EAF6F0] dark:bg-[#143621]",
-				dotColor: "#047857",
+				bgClass: "bg-[#E7F7FA] dark:bg-[#142A3D]",
+				dotColor: "#0B7680",
 			},
 		],
 	},
@@ -319,7 +319,7 @@ function LayeredIndustryCardStack({ stack }: { stack: IndustryStackData }) {
 
 						{/* Bottom Row: Crisp Headline & Realistic BPO Copy (Zero Badges) */}
 						<div>
-							<h3 className="text-sm sm:text-base font-bold text-foreground font-heading tracking-tight leading-snug">
+							<h3 className="text-xs sm:text-[13px] font-medium text-foreground font-heading tracking-[-0.005em] leading-snug">
 								{activeItem.title}
 							</h3>
 							<p className="text-xs sm:text-[12.5px] text-muted-foreground font-normal mt-1.5 leading-relaxed line-clamp-2">
@@ -376,7 +376,7 @@ function FlatNodeCard({
 
 			{/* Bottom Row: Crisp Headline & Copy (Zero Badges) */}
 			<div>
-				<h3 className="text-sm sm:text-base font-bold text-foreground font-heading tracking-tight leading-snug">
+				<h3 className="text-xs sm:text-[13px] font-medium text-foreground font-heading tracking-[-0.005em] leading-snug">
 					{title}
 				</h3>
 				<p className="text-xs sm:text-[12.5px] text-muted-foreground font-normal mt-1.5 leading-relaxed line-clamp-2">
@@ -400,7 +400,7 @@ export function IndustriesSection() {
 					<span className="text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-forest-surface dark:text-primary font-mono mb-3 block">
 						Specialized Sectors
 					</span>
-					<h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-foreground font-heading max-w-3xl mx-auto leading-tight mb-4">
+					<h2 className="text-2xl sm:text-3xl lg:text-[2.25rem] font-bold tracking-[-0.005em] text-foreground font-heading max-w-3xl mx-auto leading-[1.24] mb-4">
 						Precision operations built for high-stakes industries
 					</h2>
 					<p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
@@ -411,7 +411,7 @@ export function IndustriesSection() {
 				{/* ── Root Node: Central Platform Command Core (Surface Green & Golden Pulse) ── */}
 				<div className="flex flex-col items-center">
 					<div className="group relative inline-flex items-center gap-3 rounded-xl bg-forest-surface text-white px-7 py-3 text-sm sm:text-base font-semibold shadow-sm select-none z-10 cursor-default border border-forest/40 hover:bg-forest transition-colors">
-						<span className="size-2 rounded-full bg-primary animate-pulse" />
+						<span className="size-2 rounded-full bg-primary" />
 						<span className="font-heading">Aura Global Delivery Hub</span>
 					</div>
 
@@ -480,9 +480,9 @@ export function IndustriesSection() {
 					{/* ── Row 2: Exactly 2 Execution Engine Cards (IDENTICAL size to Row 1) ── */}
 					<div className="grid grid-cols-4 gap-5">
 						<div />
-						{/* Card 5: Dedicated Specialist Pods */}
+						{/* Card 5: Dedicated Specialist Teams */}
 						<FlatNodeCard
-							title="Dedicated Specialist Pods"
+							title="Dedicated Specialist Teams"
 							subtitle="Top 1% multilingual talent trained exclusively on your workflows and brand voice."
 							icon={UserGroupIcon}
 							bgClass="bg-[#FDF6E9] dark:bg-[#332512]"
@@ -533,8 +533,8 @@ export function IndustriesSection() {
 								title="99.8% SLA & 40% Cost Reduction"
 								subtitle="Guaranteed enterprise performance backed by strict financial SLAs and measurable ROI."
 								icon={ShieldCheckIcon}
-								bgClass="bg-[#E6F7F0] dark:bg-[#153822]"
-								dotColor="#059669"
+								bgClass="bg-[#E9F8FA] dark:bg-[#152D40]"
+								dotColor="#17ACBA"
 							/>
 						</div>
 					</div>
@@ -559,7 +559,7 @@ export function IndustriesSection() {
 					</p>
 					<div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 w-full max-w-md">
 						<FlatNodeCard
-							title="Dedicated Specialist Pods"
+							title="Dedicated Specialist Teams"
 							subtitle="Top 1% multilingual talent trained exclusively on your brand."
 							icon={UserGroupIcon}
 							bgClass="bg-[#FDF6E9] dark:bg-[#332512]"
@@ -585,8 +585,8 @@ export function IndustriesSection() {
 							title="99.8% SLA & 40% Cost Reduction"
 							subtitle="Guaranteed enterprise performance backed by strict financial SLAs."
 							icon={ShieldCheckIcon}
-							bgClass="bg-[#E6F7F0] dark:bg-[#153822]"
-							dotColor="#059669"
+							bgClass="bg-[#E9F8FA] dark:bg-[#152D40]"
+							dotColor="#17ACBA"
 						/>
 					</div>
 				</div>

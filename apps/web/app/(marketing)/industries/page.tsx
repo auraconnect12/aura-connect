@@ -1,32 +1,21 @@
-import { PlannedPageShell } from "@/components/marketing/layout/planned-page-shell";
+import { notFound } from "next/navigation";
+import type { SiteSettingsPayload } from "@workspace/db";
+import { IndustriesHubView } from "@/components/marketing/industries";
+import { getCachedIndustries, getCachedSection } from "@/lib/cms/server";
 
 export const metadata = {
 	title: "Industries We Serve | Aura BPO",
 	description:
-		"Specialized BPO practices tailored for Fintech, Healthcare, E-Commerce, and Enterprise SaaS operations.",
+		"Domain-calibrated BPO practices built for Fintech, Healthcare, E-Commerce, SaaS, Logistics, and Travel operations.",
 };
 
-export default function IndustriesPage() {
-	return (
-		<PlannedPageShell
-			eyebrow="Specialized Sectors"
-			title="Precision operations built for regulated and high-growth industries."
-			description="Explore domain-trained teams calibrated for Fintech, Healthcare, Global E-Commerce, and SaaS customer support and back-office compliance."
-			statusNote="Dedicated interactive industry blueprints are scheduled next — explore sector overviews on our Home page or request a sector brief."
-			highlights={[
-				{
-					label: "Fintech & Banking",
-					detail: "PCI-DSS compliant dispute arbitration, KYC audits, and VIP account care.",
-				},
-				{
-					label: "Healthcare & MedTech",
-					detail: "HIPAA-governed patient scheduling, prior authorizations, and claims review.",
-				},
-				{
-					label: "SaaS & E-Commerce",
-					detail: "Tier 1–3 API troubleshooting and peak holiday omnichannel surge coverage.",
-				},
-			]}
-		/>
-	);
+export default async function IndustriesPage() {
+	const [industries, settings] = await Promise.all([
+		getCachedIndustries(),
+		getCachedSection<SiteSettingsPayload>("site.settings"),
+	]);
+	if (settings?.visibility?.pages?.industries === false) {
+		notFound();
+	}
+	return <IndustriesHubView industries={industries} />;
 }

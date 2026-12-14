@@ -1,4 +1,5 @@
 import { HeroSection } from "@/components/marketing/home/hero-section";
+import { HeroV2Section } from "@/components/marketing/home/hero-v2";
 import { LogoCloudSection } from "@/components/marketing/home/logo-cloud-section";
 import { AboutSection } from "@/components/marketing/home/about-section";
 import { ServicesCarouselSection } from "@/components/marketing/home/services-carousel-section";
@@ -7,41 +8,95 @@ import { IndustriesSection } from "@/components/marketing/home/industries-sectio
 import { EngagementModelsSection } from "@/components/marketing/home/engagement-models-section";
 import { TeamSection } from "@/components/marketing/home/team-section";
 import { TestimonialsSection } from "@/components/marketing/home/testimonials-section";
+import { FaqSection } from "@/components/marketing/home/faq-section";
 import { CtaSection } from "@/components/marketing/home/cta-section";
+import type { HomeExtrasPayload, HomeFaqsPayload, SiteSettingsPayload } from "@workspace/db";
+import { getCachedSection, getHomePageCmsData } from "@/lib/cms/server";
 // import { ServicesSection } from "@/components/marketing/home/services-section";
 
-export default function HomePage() {
+export default async function HomePage() {
+	const [homeData, extras, faqs, settings] = await Promise.all([
+		getHomePageCmsData(),
+		getCachedSection<HomeExtrasPayload>("home.extras"),
+		getCachedSection<HomeFaqsPayload>("home.faqs"),
+		getCachedSection<SiteSettingsPayload>("site.settings"),
+	]);
+	const { hero, about, howItWorks, cta, services, teamMembers, testimonials } = homeData;
+	const vis = settings?.visibility?.homeSections;
+	const heroVariant = settings?.visibility?.heroVariant ?? "v1";
+
+	const carouselServices = services.map((service) => ({
+		number: service.number,
+		title: service.title,
+		tag: service.tag,
+		description: service.description,
+		image: service.image,
+		link: `/services/${service.id}`,
+	}));
+
 	return (
 		<div className="flex flex-col">
-			{/* Section 1: Hero */}
-			<HeroSection />
+			{/* Section 1: Hero (Version 2 Interactive Globe + Orbiting Cards, or Version 1) */}
+			{vis?.hero !== false &&
+				(heroVariant === "v2" ? (
+					<HeroV2Section content={hero} />
+				) : (
+					<HeroSection content={hero} />
+				))}
 
 			{/* Section 2: Logo Cloud (Trusted by teams & companies) */}
-			<LogoCloudSection />
+			{vis?.logoCloud !== false && <LogoCloudSection />}
 
 			{/* Section 3: About Us (Company Narrative, Value Pillars & Global Talent) */}
-			<AboutSection />
+			{vis?.about !== false && <AboutSection content={about} />}
 
 			{/* Section 4: Services Carousel Slider (Active) */}
-			<ServicesCarouselSection />
+			{vis?.services !== false && (
+				<ServicesCarouselSection services={carouselServices} />
+			)}
 
 			{/* Section 5: How It Works (Dark On-Scroll Expanding Section) */}
-			<HowItWorksSection />
+			{vis?.howItWorks !== false && <HowItWorksSection content={howItWorks} />}
 
 			{/* Section 6: Industries Node Tree Architecture */}
-			<IndustriesSection />
+			{vis?.industries !== false && <IndustriesSection />}
 
 			{/* Section 7: Engagement Models (Edge-to-Edge Dark Hairline Grid) */}
-			<EngagementModelsSection />
+			{vis?.engagementModels !== false && (
+				<EngagementModelsSection
+					content={{
+						eyebrow: extras.engagementEyebrow,
+						headline: extras.engagementHeadline,
+						subtext: extras.engagementSubtext,
+					}}
+				/>
+			)}
 
 			{/* Section 8: Operations Leadership & Talent */}
-			<TeamSection />
+			{vis?.team !== false && (
+				<TeamSection
+					members={teamMembers}
+					eyebrow={extras.teamEyebrow}
+					headline={extras.teamHeadline}
+					subtext={extras.teamSubtext}
+				/>
+			)}
 
 			{/* Section 9: Words of Praise - Infinite Dual-Row Marquee */}
-			<TestimonialsSection />
+			{vis?.testimonials !== false && (
+				<TestimonialsSection
+					items={testimonials}
+					eyebrow={extras.testimonialsEyebrow}
+					headline={extras.testimonialsHeadline}
+					subtext={extras.testimonialsSubtext}
+				/>
+			)}
 
-			{/* Section 10: Final Enterprise Action Card */}
-			<CtaSection />
+			{/* Section 10: Frequently Asked Questions */}
+			{vis?.faqs !== false && <FaqSection content={faqs} />}
+
+			{/* Section 11: Final Enterprise Action Card */}
+			{vis?.cta !== false && <CtaSection content={cta} />}
 
 			{/* Section (Hidden / Preserved for future reference): Previous Grid Bevel Cards */}
 			{/* <ServicesSection /> */}

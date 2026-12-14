@@ -1,18 +1,21 @@
-import { PlannedPageShell } from "@/components/marketing/layout/planned-page-shell";
+import { notFound } from "next/navigation";
+import type { SiteSettingsPayload } from "@workspace/db";
+import { CaseStudiesHubView } from "@/components/marketing/case-studies";
+import { getCachedCaseStudies, getCachedSection } from "@/lib/cms/server";
 
 export const metadata = {
-	title: "Case Studies & Benchmarks | Aura BPO",
+	title: "Case Studies & Client Outcomes | Aura BPO",
 	description:
-		"Measured SLA compliance, first-contact resolution gains, and cost efficiency outcomes across Aura enterprise deployments.",
+		"Measured SLA adherence, first-contact resolution lifts, and cost reduction outcomes across Aura BPO deployments.",
 };
 
-export default function CaseStudiesPage() {
-	return (
-		<PlannedPageShell
-			eyebrow="Verified Outcomes"
-			title="Real operational impact measured by CSAT, SLA adherence, and cost efficiency."
-			description="Detailed client deployment studies documenting 98.4% CSAT scores, 45-second technical triage targets, and rapid multi-region pod launches."
-			statusNote="Full interactive case study breakdowns will be published here — contact our team for redacted enterprise references."
-		/>
-	);
+export default async function CaseStudiesPage() {
+	const [studies, settings] = await Promise.all([
+		getCachedCaseStudies(),
+		getCachedSection<SiteSettingsPayload>("site.settings"),
+	]);
+	if (settings?.visibility?.pages?.caseStudies === false) {
+		notFound();
+	}
+	return <CaseStudiesHubView studies={studies} />;
 }

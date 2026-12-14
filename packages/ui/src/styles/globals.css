@@ -8,16 +8,16 @@
 @source "../**/*.{ts,tsx}";
 
 /*
-  AURA BPO THEME v4 — ZENDESK FOREST & ELECTRIC PARROT ACCENT
-  -----------------------------------------------------------
+  AURA BPO THEME v5 — MIDNIGHT NAVY (#0F1523) & OCEAN CYAN (#17ACBA)
+  --------------------------------------------------------------------
   Exact hex codes from brand palette:
-    Background (Dark Section):  #112B1B (Deep Forest Pine)
-    Surface (Dark Section):     #1C4229 (Rich Hunter Green)
-    Accent (CTA):               #C7E96B (Electric Parrot / Lime Green)
-    Accent Hover:               #B3D260 (Slightly Darker Parrot Green)
-    Text (Dark Mode):           #FFFFFF (Pure White)
-    Muted Text (Dark Mode):     #B3C9B8 (Soft Forest Sage)
-    Text on Accent:             #112B1B (Deep Forest Pine Ink)
+    Background (Dark Section):  #0F1523 (Deep Midnight Navy)
+    Surface (Dark Section):     #182238 (Elevated Slate Navy)
+    Accent (CTA):               #17ACBA (Ocean Cyan)
+    Accent Hover:               #149DA9 (Deep Ocean Cyan Hover)
+    Text (Dark Section):        #FFFFFF (Pure White)
+    Muted Text (Dark Section):  #A4B3C9 (Cool Slate Mist)
+    Text on Accent:             #FFFFFF (Pure White on Cyan)
     Light Mode Base:            #FFFFFF (Pure Clean White)
 */
 
@@ -45,10 +45,20 @@
     --color-foreground: var(--foreground);
     --color-background: var(--background);
 
-    /* Dedicated dark forest variant colors */
+    /* Dedicated dark container variant tokens */
     --color-forest: var(--forest);
     --color-forest-surface: var(--forest-surface);
     --color-forest-muted: var(--forest-muted);
+
+    /* Sidebar design system tokens */
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
 
     --radius-sm: calc(var(--radius) * 0.75);
     --radius-md: var(--radius);
@@ -61,80 +71,90 @@
 :root {
     /* Pure White Base Background */
     --background: #FFFFFF;
-    --foreground: #112B1B;             /* Deep Forest Pine Ink */
+    --foreground: #0F1523;             /* Deep Midnight Navy Ink */
     --card: #FFFFFF;
-    --card-foreground: #112B1B;
+    --card-foreground: #0F1523;
     --popover: #FFFFFF;
-    --popover-foreground: #112B1B;
+    --popover-foreground: #0F1523;
 
-    /* Parrot / Lime Accent (CTA) */
-    --primary: #C7E96B;
-    --primary-foreground: #112B1B;      /* Deep Forest Pine Ink on Accent */
-    --primary-hover: #B3D260;
+    /* Ocean Cyan Accent (CTA) */
+    --primary: #17ACBA;
+    --primary-foreground: #FFFFFF;      /* Pure White Ink on Cyan */
+    --primary-hover: #149DA9;
 
-    --secondary: #F2F6F4;
-    --secondary-foreground: #112B1B;
+    --secondary: #EFF3F8;
+    --secondary-foreground: #0F1523;
 
-    --muted: #F4F7F5;
-    --muted-foreground: #526A5A;        /* Readable Forest Slate */
+    --muted: #F3F6FA;
+    --muted-foreground: #526076;        /* Readable Cool Slate */
 
-    --accent: #C7E96B;
-    --accent-foreground: #112B1B;
+    --accent: #17ACBA;
+    --accent-foreground: #0F1523;
 
     --destructive: oklch(0.577 0.215 27.3);
-    --border: #E4EBE6;
-    --input: #E4EBE6;
-    --ring: #C7E96B;
+    --border: #E2E8F0;
+    --input: #E2E8F0;
+    --ring: #17ACBA;
 
-    /* Boxy modern Zendesk-style button radius (8px) */
+    /* Boxy modern button radius (8px) */
     --radius: 0.5rem;
 
     /* Dark section variants for mixed hierarchy */
-    --forest: #112B1B;
-    --forest-surface: #1C4229;
-    --forest-muted: #B3C9B8;
+    --forest: #0F1523;
+    --forest-surface: #182238;
+    --forest-muted: #A4B3C9;
+
+    /* CMS & Admin Sidebar Palette (Midnight Navy & Ocean Cyan) */
+    --sidebar: #0F1523;
+    --sidebar-foreground: #F8FAFC;
+    --sidebar-primary: #17ACBA;
+    --sidebar-primary-foreground: #FFFFFF;
+    --sidebar-accent: #182238;
+    --sidebar-accent-foreground: #FFFFFF;
+    --sidebar-border: rgb(255 255 255 / 0.1);
+    --sidebar-ring: #17ACBA;
 }
 
 .dark {
-    --background: #112B1B;
+    --background: #0F1523;
     --foreground: #FFFFFF;
-    --card: #1C4229;
+    --card: #182238;
     --card-foreground: #FFFFFF;
-    --popover: #1C4229;
+    --popover: #182238;
     --popover-foreground: #FFFFFF;
 
-    /* Parrot / Lime Accent (CTA) */
-    --primary: #C7E96B;
-    --primary-foreground: #112B1B;
-    --primary-hover: #B3D260;
+    /* Ocean Cyan Accent (CTA) */
+    --primary: #17ACBA;
+    --primary-foreground: #FFFFFF;
+    --primary-hover: #149DA9;
 
-    --secondary: #1C4229;
+    --secondary: #182238;
     --secondary-foreground: #FFFFFF;
 
-    --muted: #163522;
-    --muted-foreground: #B3C9B8;
+    --muted: #151E32;
+    --muted-foreground: #A4B3C9;
 
-    --accent: #C7E96B;
-    --accent-foreground: #112B1B;
+    --accent: #17ACBA;
+    --accent-foreground: #0F1523;
 
     --destructive: oklch(0.65 0.20 25);
     --border: rgb(255 255 255 / 0.12);
     --input: rgb(255 255 255 / 0.14);
-    --ring: #C7E96B;
+    --ring: #17ACBA;
 
-    --forest: #112B1B;
-    --forest-surface: #1C4229;
-    --forest-muted: #B3C9B8;
+    --forest: #0F1523;
+    --forest-surface: #182238;
+    --forest-muted: #A4B3C9;
 }
 
 /* ————————————————————————————————————————————————
-   Flat Solid Utilities (Gradients removed per request)
+   Flat Solid Utilities
    ———————————————————————————————————————————————— */
 @utility bg-gradient-button {
-    background-color: #C7E96B;
-    color: #112B1B;
+    background-color: #17ACBA;
+    color: #FFFFFF;
     &:hover {
-        background-color: #B3D260;
+        background-color: #149DA9;
     }
 }
 
@@ -147,31 +167,31 @@
 }
 
 @utility bg-gradient-dark {
-    background-color: #112B1B;
+    background-color: #0F1523;
     color: #FFFFFF;
 }
 
 @utility bg-gradient-hero {
-    background-color: #112B1B;
+    background-color: #0F1523;
 }
 
 @utility text-gradient {
-    color: #112B1B;
+    color: #0F1523;
 }
 
-/* Dedicated dark forest utility classes */
+/* Dedicated dark surface utility classes */
 @utility bg-forest {
-    background-color: #112B1B;
+    background-color: #0F1523;
     color: #FFFFFF;
 }
 
 @utility bg-forest-surface {
-    background-color: #1C4229;
+    background-color: #182238;
     color: #FFFFFF;
 }
 
 @utility text-forest-muted {
-    color: #B3C9B8;
+    color: #A4B3C9;
 }
 
 @layer base {
@@ -184,7 +204,7 @@
   }
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading, var(--font-sans));
-    letter-spacing: -0.02em;
+    letter-spacing: -0.005em;
   }
   button:not(:disabled), [role="button"]:not(:disabled) {
     cursor: pointer;

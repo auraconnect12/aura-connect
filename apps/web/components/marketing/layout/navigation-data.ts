@@ -105,25 +105,25 @@ export const HEADER_INDUSTRIES_ITEMS: MegaMenuLink[] = [
 	{
 		title: "Fintech & Banking",
 		description: "PCI-DSS compliance, fraud screening & disputes",
-		href: "/industries#fintech",
+		href: "/industries/fintech",
 		icon: BankIcon,
 	},
 	{
 		title: "Healthcare & MedTech",
 		description: "HIPAA-aligned patient care & claims audits",
-		href: "/industries#healthcare",
+		href: "/industries/healthcare",
 		icon: Hospital01Icon,
 	},
 	{
 		title: "E-Commerce & Logistics",
 		description: "Peak holiday coverage & shipment triage",
-		href: "/industries#ecommerce",
+		href: "/industries/ecommerce",
 		icon: ShoppingBag01Icon,
 	},
 	{
 		title: "SaaS & Cloud Platforms",
 		description: "API technical support & onboarding desks",
-		href: "/industries#saas",
+		href: "/industries/saas",
 		icon: CloudIcon,
 	},
 ];
@@ -143,8 +143,8 @@ export const HEADER_SOLUTIONS_EXTRA: MegaMenuLink[] = [
 	},
 	{
 		title: "Engagement & SLA Estimator",
-		description: "Dedicated vs. elastic capacity structures",
-		href: "/#engagement-models",
+		description: "Interactive pod size, coverage & ROI modeler",
+		href: "/services#roi-estimator",
 		icon: Coins01Icon,
 	},
 	{

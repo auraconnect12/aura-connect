@@ -73,7 +73,7 @@ function ChatBubble({ card }: { card: CardEntry }) {
 					<span className="text-sm font-semibold text-foreground">{card.name}</span>
 					{isAi && (
 						<span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground bg-muted px-1.5 py-0.5 rounded">
-							Pod Lead
+							Team Lead
 						</span>
 					)}
 				</div>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Outfit, Geist_Mono } from "next/font/google";
+import { Plus_Jakarta_Sans, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 
 import "@workspace/ui/globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -14,9 +15,15 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-// Headings & Display: Outfit — sleek, luxury modern tech geometry
-const outfit = Outfit({
-  subsets: ["latin"],
+// Headings & Display: LEMON MILK (testing preview — easy swap back to Outfit)
+const lemonMilk = localFont({
+  src: [
+    { path: "./fonts/lemon-milk-light.woff", weight: "300", style: "normal" },
+    { path: "./fonts/lemon-milk-regular.woff", weight: "400", style: "normal" },
+    { path: "./fonts/lemon-milk-medium.woff", weight: "500", style: "normal" },
+    { path: "./fonts/lemon-milk-medium.woff", weight: "600", style: "normal" },
+    { path: "./fonts/lemon-milk-bold.woff", weight: "700", style: "normal" },
+  ],
   variable: "--font-heading",
   display: "swap",
 });
@@ -47,7 +54,7 @@ export default function RootLayout({
         "antialiased",
         !SITE_FEATURES.enableDarkMode && "light",
         plusJakartaSans.variable,
-        outfit.variable,
+        lemonMilk.variable,
         fontMono.variable,
         "font-sans"
       )}

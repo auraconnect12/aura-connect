@@ -33,7 +33,7 @@ export function LogoCloudSection() {
 				{/* ── Highlight CTA Card (spans 3 rows on sm+, Zendesk Surface bg-forest-surface) ── */}
 				<div className="flex flex-col justify-between rounded-2xl bg-forest-surface p-6 sm:p-7 lg:p-8 max-sm:col-span-full sm:row-span-3 text-white shadow-md">
 					<div>
-						<h2 className="font-bold text-2xl sm:text-[1.75rem] lg:text-[1.95rem] tracking-tight text-white font-heading leading-[1.2] mb-3">
+						<h2 className="font-bold text-xl sm:text-[1.3rem] lg:text-[1.4rem] tracking-[-0.005em] text-white font-heading leading-[1.32] mb-3">
 							Trusted by leading teams &amp; enterprise brands worldwide
 						</h2>
 						<p className="text-xs sm:text-sm leading-relaxed text-forest-muted font-normal mb-8">
@@ -42,10 +42,10 @@ export function LogoCloudSection() {
 					</div>
 
 					<Link
-						href="/contact"
+						href="/case-studies"
 						className="mt-auto inline-flex h-11 sm:h-12 items-center justify-center gap-2 rounded-lg bg-primary px-5 sm:px-6 text-sm sm:text-base font-semibold text-primary-foreground whitespace-nowrap shadow-xs transition-colors hover:bg-primary-hover active:translate-y-px w-fit max-sm:w-full cursor-pointer"
 					>
-						<span className="whitespace-nowrap">View companies</span>
+						<span className="whitespace-nowrap">View client outcomes</span>
 						<HugeiconsIcon icon={ArrowUpRight01Icon} strokeWidth={2.2} className="size-4 sm:size-4.5 shrink-0" />
 					</Link>
 				</div>

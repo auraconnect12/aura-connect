@@ -26,10 +26,10 @@ export function BackgroundShader({
 	className = "w-full h-full",
 	style,
 	colors = [
-		"#112B1B", // Deep Forest Pine
-		"#1C4229", // Rich Hunter Green Surface
-		"#23633B", // Vivid Emerald Midtone
-		"#C7E96B", // Electric Parrot Accent
+		"#0F1523", // Deep Midnight Navy
+		"#182238", // Elevated Slate Navy Surface
+		"#123044", // Deep Ocean Midtone
+		"#17ACBA", // Ocean Cyan Accent
 	],
 	distortion = 0.8,
 	swirl = 0.1,

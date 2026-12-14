@@ -1,15 +1,17 @@
 import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowRight01Icon, ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
+import type { ServicesPagePayload } from "@workspace/db";
 
 const BENCHMARKS = [
 	{ value: "07", label: "Core BPO Practices" },
-	{ value: "14 Days", label: "Standard Pod Deployment" },
+	{ value: "14 Days", label: "Standard Team Launch" },
 	{ value: "99.4%", label: "Audited SLA Adherence" },
 	{ value: "24/7/365", label: "Follow-the-Sun Delivery" },
 ];
 
-export function ServicesHeroSection() {
+export function ServicesHeroSection({ content }: { content?: ServicesPagePayload }) {
+	const benchmarks = content?.benchmarks?.length ? content.benchmarks : BENCHMARKS;
 	return (
 		<section className="w-full bg-background pt-12 sm:pt-16 lg:pt-20 border-b border-border/60">
 			<div className="mx-auto max-w-7xl xl:max-w-[1480px] px-4 sm:px-6 lg:px-8">
@@ -18,15 +20,16 @@ export function ServicesHeroSection() {
 					{/* Left Column: Editorial Headline & Direct Actions */}
 					<div className="lg:col-span-7 flex flex-col items-start">
 						<span className="text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-forest-surface dark:text-primary font-mono mb-4 block">
-							Services &amp; Capabilities
+							{content?.eyebrow || "Services & Capabilities"}
 						</span>
 
-						<h1 className="text-4xl sm:text-5xl lg:text-[3.75rem] xl:text-[4.25rem] font-bold font-heading tracking-tight text-foreground leading-[1.06] mb-6 max-w-2xl">
-							Dedicated operations engineered for enterprise scale.
+						<h1 className="text-3xl sm:text-4xl lg:text-[2.7rem] xl:text-[2.9rem] font-bold font-heading tracking-[-0.005em] text-foreground leading-[1.18] mb-6 max-w-2xl">
+							{content?.headline || "Dedicated operations engineered for enterprise scale."}
 						</h1>
 
 						<p className="text-base sm:text-lg lg:text-xl text-muted-foreground leading-relaxed max-w-xl mb-8 sm:mb-10 font-normal">
-							Seven specialized BPO practices built around dedicated human teams, strict SLA governance, and seamless alignment with your internal operational workflows.
+							{content?.subtext ||
+								"Seven specialized BPO practices built around dedicated human teams, strict SLA governance, and seamless alignment with your internal operational workflows."}
 						</p>
 
 						<div className="flex flex-wrap items-center gap-3.5 w-full sm:w-auto">
@@ -34,7 +37,7 @@ export function ServicesHeroSection() {
 								href="/contact"
 								className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3.5 text-sm sm:text-base font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary-hover active:translate-y-px"
 							>
-								<span>Scope a Dedicated Pod</span>
+								<span>{content?.primaryCta || "Build a Dedicated Team"}</span>
 								<HugeiconsIcon
 									icon={ArrowRight01Icon}
 									strokeWidth={2}
@@ -45,7 +48,7 @@ export function ServicesHeroSection() {
 								href="#capabilities"
 								className="inline-flex w-full sm:w-auto items-center justify-center rounded-lg border border-border bg-background px-6 py-3.5 text-sm sm:text-base font-medium text-foreground transition-colors hover:bg-muted active:translate-y-px"
 							>
-								Browse 7 Practices
+								{content?.secondaryCta || "Browse 7 Practices"}
 							</a>
 						</div>
 					</div>
@@ -57,7 +60,10 @@ export function ServicesHeroSection() {
 							<div className="col-span-12 relative aspect-[16/10] rounded-xl overflow-hidden border border-border/70 bg-muted">
 								{/* eslint-disable-next-line @next/next/no-img-element */}
 								<img
-									src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=1200&q=80"
+									src={
+										content?.heroImage ||
+										"https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=1200&q=80"
+									}
 									alt="Dedicated operations specialists collaborating across laptops with headsets"
 									className="h-full w-full object-cover object-center"
 								/>
@@ -90,7 +96,7 @@ export function ServicesHeroSection() {
 								</div>
 
 								<div className="my-3">
-									<span className="block text-2xl sm:text-3xl font-bold font-heading tracking-tight text-white">
+									<span className="block text-xl sm:text-2xl font-bold font-heading tracking-[-0.005em] text-white">
 										14 Days
 									</span>
 									<p className="text-xs text-forest-muted leading-relaxed mt-1">
@@ -109,9 +115,9 @@ export function ServicesHeroSection() {
 
 				{/* ── Bottom 4-Cell Hairline Operational Benchmark Bar ── */}
 				<div className="grid grid-cols-2 lg:grid-cols-4 border-t border-border/60 divide-y lg:divide-y-0 divide-x divide-border/60">
-					{BENCHMARKS.map((stat) => (
+					{benchmarks.map((stat) => (
 						<div key={stat.label} className="py-6 sm:py-8 px-4 sm:px-6 first:pl-0">
-							<span className="block text-2xl sm:text-3xl font-bold font-heading tracking-tight text-foreground">
+							<span className="block text-xl sm:text-2xl font-bold font-heading tracking-[-0.005em] text-foreground">
 								{stat.value}
 							</span>
 							<span className="mt-1 block text-xs sm:text-sm text-muted-foreground font-mono">

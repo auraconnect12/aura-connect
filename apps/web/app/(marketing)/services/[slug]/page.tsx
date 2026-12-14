@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import {
-	BPO_SERVICES_CATALOG,
-	getServiceById,
-	ServiceDetailView,
-} from "@/components/marketing/services";
+import type { SiteSettingsPayload } from "@workspace/db";
+import { ServiceDetailView } from "@/components/marketing/services";
+import { getCachedSection, getCachedServiceById, getCachedServices } from "@/lib/cms/server";
 
 interface ServicePageProps {
 	params: Promise<{ slug: string }>;
 }
 
-export function generateStaticParams() {
-	return BPO_SERVICES_CATALOG.map((service) => ({
+export async function generateStaticParams() {
+	const services = await getCachedServices();
+	return services.map((service) => ({
 		slug: service.id,
 	}));
 }
@@ -20,7 +19,7 @@ export async function generateMetadata({
 	params,
 }: ServicePageProps): Promise<Metadata> {
 	const { slug } = await params;
-	const service = getServiceById(slug);
+	const service = await getCachedServiceById(slug);
 	if (!service) {
 		return { title: "Service Not Found | Aura BPO" };
 	}
@@ -32,23 +31,26 @@ export async function generateMetadata({
 
 export default async function ServiceDetailPage({ params }: ServicePageProps) {
 	const { slug } = await params;
-	const currentIndex = BPO_SERVICES_CATALOG.findIndex((s) => s.id === slug);
+	const [catalog, settings] = await Promise.all([
+		getCachedServices(),
+		getCachedSection<SiteSettingsPayload>("site.settings"),
+	]);
+	if (settings?.visibility?.pages?.services === false) notFound();
+	const currentIndex = catalog.findIndex((s) => s.id === slug);
 
 	if (currentIndex === -1) {
 		notFound();
 	}
 
-	const service = BPO_SERVICES_CATALOG[currentIndex]!;
-	const prevIndex =
-		(currentIndex - 1 + BPO_SERVICES_CATALOG.length) %
-		BPO_SERVICES_CATALOG.length;
-	const nextIndex = (currentIndex + 1) % BPO_SERVICES_CATALOG.length;
+	const service = catalog[currentIndex]!;
+	const prevIndex = (currentIndex - 1 + catalog.length) % catalog.length;
+	const nextIndex = (currentIndex + 1) % catalog.length;
 
 	return (
 		<ServiceDetailView
 			service={service}
-			prevService={BPO_SERVICES_CATALOG[prevIndex]!}
-			nextService={BPO_SERVICES_CATALOG[nextIndex]!}
+			prevService={catalog[prevIndex]!}
+			nextService={catalog[nextIndex]!}
 		/>
 	);
 }

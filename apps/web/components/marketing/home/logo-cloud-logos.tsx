@@ -16,10 +16,10 @@ export function Logo01(props: React.SVGProps<SVGSVGElement>) {
 				x="40"
 				y="23"
 				fill="currentColor"
-				fontSize="17"
-				fontWeight="800"
+				fontSize="15"
+				fontWeight="500"
 				fontFamily="var(--font-heading), sans-serif"
-				letterSpacing="1.5"
+				letterSpacing="0.9"
 			>
 				APEX
 			</text>
@@ -44,10 +44,10 @@ export function Logo02(props: React.SVGProps<SVGSVGElement>) {
 				x="40"
 				y="23"
 				fill="currentColor"
-				fontSize="17"
-				fontWeight="800"
+				fontSize="15"
+				fontWeight="500"
 				fontFamily="var(--font-heading), sans-serif"
-				letterSpacing="1.5"
+				letterSpacing="0.9"
 			>
 				VERTEX
 			</text>
@@ -76,10 +76,10 @@ export function Logo03(props: React.SVGProps<SVGSVGElement>) {
 				x="39"
 				y="23"
 				fill="currentColor"
-				fontSize="17"
-				fontWeight="800"
+				fontSize="15"
+				fontWeight="500"
 				fontFamily="var(--font-heading), sans-serif"
-				letterSpacing="1.5"
+				letterSpacing="0.9"
 			>
 				PULSE
 			</text>
@@ -105,10 +105,10 @@ export function Logo04(props: React.SVGProps<SVGSVGElement>) {
 				x="42"
 				y="23"
 				fill="currentColor"
-				fontSize="17"
-				fontWeight="800"
+				fontSize="15"
+				fontWeight="500"
 				fontFamily="var(--font-heading), sans-serif"
-				letterSpacing="1.5"
+				letterSpacing="0.9"
 			>
 				LUMINA
 			</text>
@@ -133,10 +133,10 @@ export function Logo05(props: React.SVGProps<SVGSVGElement>) {
 				x="41"
 				y="23"
 				fill="currentColor"
-				fontSize="17"
-				fontWeight="800"
+				fontSize="15"
+				fontWeight="500"
 				fontFamily="var(--font-heading), sans-serif"
-				letterSpacing="1.5"
+				letterSpacing="0.9"
 			>
 				STRATOS
 			</text>
@@ -162,10 +162,10 @@ export function Logo06(props: React.SVGProps<SVGSVGElement>) {
 				x="39"
 				y="23"
 				fill="currentColor"
-				fontSize="17"
-				fontWeight="800"
+				fontSize="15"
+				fontWeight="500"
 				fontFamily="var(--font-heading), sans-serif"
-				letterSpacing="1.5"
+				letterSpacing="0.9"
 			>
 				ECHO
 			</text>
@@ -188,10 +188,10 @@ export function Logo07(props: React.SVGProps<SVGSVGElement>) {
 				x="39"
 				y="23"
 				fill="currentColor"
-				fontSize="17"
-				fontWeight="800"
+				fontSize="15"
+				fontWeight="500"
 				fontFamily="var(--font-heading), sans-serif"
-				letterSpacing="1.5"
+				letterSpacing="0.9"
 			>
 				SOLIS
 			</text>
@@ -216,10 +216,10 @@ export function Logo08(props: React.SVGProps<SVGSVGElement>) {
 				x="40"
 				y="23"
 				fill="currentColor"
-				fontSize="17"
-				fontWeight="800"
+				fontSize="15"
+				fontWeight="500"
 				fontFamily="var(--font-heading), sans-serif"
-				letterSpacing="1.5"
+				letterSpacing="0.9"
 			>
 				KINETIC
 			</text>
@@ -243,10 +243,10 @@ export function Logo09(props: React.SVGProps<SVGSVGElement>) {
 				x="39"
 				y="23"
 				fill="currentColor"
-				fontSize="17"
-				fontWeight="800"
+				fontSize="15"
+				fontWeight="500"
 				fontFamily="var(--font-heading), sans-serif"
-				letterSpacing="1.5"
+				letterSpacing="0.9"
 			>
 				NOVA
 			</text>

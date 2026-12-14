@@ -13,6 +13,14 @@ import {
 	AccordionItem,
 	AccordionTrigger,
 } from "@workspace/ui/components/accordion";
+import {
+	Breadcrumb,
+	BreadcrumbItem,
+	BreadcrumbLink,
+	BreadcrumbList,
+	BreadcrumbPage,
+	BreadcrumbSeparator,
+} from "@workspace/ui/components/breadcrumb";
 import { CtaSection } from "@/components/marketing/home/cta-section";
 import type { BpoService } from "./services-data";
 
@@ -32,22 +40,22 @@ export function ServiceDetailView({
 			{/* ── 1. Breadcrumb + Architectural Editorial Service Hero ── */}
 			<section className="w-full bg-background pt-10 sm:pt-14 pb-16 sm:pb-22 border-b border-border/60">
 				<div className="mx-auto max-w-7xl xl:max-w-[1480px] px-4 sm:px-6 lg:px-8">
-					{/* Clean Typographic Breadcrumb */}
-					<nav
-						aria-label="Breadcrumb"
-						className="flex items-center gap-2 text-xs font-mono text-muted-foreground mb-8 sm:mb-10"
-					>
-						<Link
-							href="/services"
-							className="hover:text-foreground transition-colors"
-						>
-							Services
-						</Link>
-						<span aria-hidden="true">/</span>
-						<span className="text-foreground font-semibold">
-							{service.number} {service.title}
-						</span>
-					</nav>
+					{/* Clean @workspace/ui Breadcrumb */}
+					<Breadcrumb className="mb-8 sm:mb-10">
+						<BreadcrumbList className="font-mono text-xs">
+							<BreadcrumbItem>
+								<BreadcrumbLink render={<Link href="/services" />}>
+									Services
+								</BreadcrumbLink>
+							</BreadcrumbItem>
+							<BreadcrumbSeparator />
+							<BreadcrumbItem>
+								<BreadcrumbPage className="font-semibold">
+									{service.number} {service.title}
+								</BreadcrumbPage>
+							</BreadcrumbItem>
+						</BreadcrumbList>
+					</Breadcrumb>
 
 					<div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 xl:gap-16 items-center">
 						{/* Left Column: Title, Narrative, Deliverables & Actions */}
@@ -56,7 +64,7 @@ export function ServiceDetailView({
 								{service.number} / {service.categoryLabel}
 							</span>
 
-							<h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] xl:text-[4rem] font-bold font-heading tracking-tight text-foreground leading-[1.08] mb-5">
+							<h1 className="text-3xl sm:text-4xl lg:text-[2.7rem] xl:text-[2.95rem] font-bold font-heading tracking-[-0.005em] text-foreground leading-[1.18] mb-5">
 								{service.detailHeadline}
 							</h1>
 
@@ -85,7 +93,7 @@ export function ServiceDetailView({
 									href={service.contactHref}
 									className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3.5 text-sm sm:text-base font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary-hover active:translate-y-px"
 								>
-									<span>Scope {service.title} Pod</span>
+									<span>Build Your {service.title} Team</span>
 									<HugeiconsIcon
 										icon={ArrowRight01Icon}
 										strokeWidth={2}
@@ -119,7 +127,7 @@ export function ServiceDetailView({
 										<span className="block font-mono text-[10px] uppercase tracking-wider text-forest-muted mb-1">
 											{service.metricLabel}
 										</span>
-										<span className="block font-heading text-lg sm:text-xl font-bold text-primary">
+										<span className="block font-heading text-base sm:text-lg font-medium tracking-normal text-primary">
 											{service.metricValue}
 										</span>
 									</div>
@@ -127,7 +135,7 @@ export function ServiceDetailView({
 										<span className="block font-mono text-[10px] uppercase tracking-wider text-forest-muted mb-1">
 											Go-Live
 										</span>
-										<span className="block font-heading text-lg sm:text-xl font-bold text-white">
+										<span className="block font-heading text-base sm:text-lg font-medium tracking-normal text-white">
 											{service.deploymentWindow}
 										</span>
 									</div>
@@ -153,7 +161,7 @@ export function ServiceDetailView({
 						<span className="font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-forest-surface dark:text-primary mb-3 block">
 							Execution Scope
 						</span>
-						<h2 className="text-3xl sm:text-4xl font-bold font-heading tracking-tight text-foreground leading-[1.15]">
+						<h2 className="text-2xl sm:text-3xl font-bold font-heading tracking-[-0.005em] text-foreground leading-[1.2]">
 							How your {service.title.toLowerCase()} team operates daily.
 						</h2>
 					</div>
@@ -178,7 +186,7 @@ export function ServiceDetailView({
 										</span>
 									</div>
 
-									<h3 className="text-xl font-bold font-heading text-foreground tracking-tight mb-2.5">
+									<h3 className="text-lg font-medium font-heading text-foreground tracking-normal mb-2.5">
 										{wf.title}
 									</h3>
 									<p className="text-sm text-muted-foreground leading-relaxed">
@@ -192,20 +200,20 @@ export function ServiceDetailView({
 			</section>
 
 			{/* ── 3. Dark Forest Pod Blueprint & Measurable Impact Comparison ── */}
-			<section className="w-full py-20 sm:py-26 bg-forest dark:bg-[#0D2115] text-white border-t border-white/10">
+			<section className="w-full py-20 sm:py-26 bg-forest dark:bg-[#0A0F1A] text-white border-t border-white/10">
 				<div className="mx-auto max-w-7xl xl:max-w-[1480px] px-4 sm:px-6 lg:px-8">
 					{/* Dedicated Pod Team Roles */}
 					<div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
 						<div className="max-w-2xl">
 							<span className="font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-primary mb-3 block">
-								Dedicated Pod Architecture
+								Dedicated Team Structure
 							</span>
-							<h2 className="text-3xl sm:text-4xl font-bold font-heading tracking-tight text-white leading-[1.15]">
-								Structured accountability inside every seat.
+							<h2 className="text-2xl sm:text-3xl font-bold font-heading tracking-[-0.005em] text-white leading-[1.2]">
+								Clear leadership and QA built into every team.
 							</h2>
 						</div>
 						<p className="text-sm sm:text-base text-forest-muted max-w-md leading-relaxed">
-							You don&apos;t just receive individual agents — every deployment carries embedded QA and floor leadership.
+							You never receive unsupervised agents — every team includes a dedicated Team Lead and regular quality coaching.
 						</p>
 					</div>
 
@@ -216,7 +224,7 @@ export function ServiceDetailView({
 									<span className="font-mono text-xs font-bold tracking-widest text-primary block mb-4">
 										{role.code}
 									</span>
-									<h3 className="text-xl font-bold font-heading text-white mb-2.5">
+									<h3 className="text-lg font-medium font-heading text-white tracking-normal mb-2.5">
 										{role.role}
 									</h3>
 									<p className="text-sm text-forest-muted leading-relaxed">
@@ -233,7 +241,7 @@ export function ServiceDetailView({
 							<span className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-primary block mb-2.5">
 								Operational Delta
 							</span>
-							<h3 className="text-2xl sm:text-3xl font-bold font-heading text-white leading-snug">
+							<h3 className="text-xl sm:text-2xl font-medium font-heading tracking-normal text-white leading-snug">
 								Measured baseline vs. Aura deployment.
 							</h3>
 						</div>
@@ -268,14 +276,14 @@ export function ServiceDetailView({
 							<span className="font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-forest-surface dark:text-primary mb-3 block">
 								Practice FAQ
 							</span>
-							<h2 className="text-3xl sm:text-4xl font-bold font-heading tracking-tight text-foreground leading-[1.15] mb-4">
+							<h2 className="text-2xl sm:text-3xl font-bold font-heading tracking-[-0.005em] text-foreground leading-[1.2] mb-4">
 								{service.title} questions answered.
 							</h2>
 							<Link
 								href={service.contactHref}
 								className="inline-flex items-center gap-2 text-sm font-semibold text-foreground hover:text-forest-surface dark:hover:text-primary underline underline-offset-4 transition-colors"
 							>
-								<span>Request custom pod pricing</span>
+								<span>Request custom team pricing</span>
 								<HugeiconsIcon
 									icon={ArrowRight01Icon}
 									strokeWidth={2}
@@ -292,7 +300,7 @@ export function ServiceDetailView({
 										value={`service-faq-${idx}`}
 										className="border-b border-border/70 py-1.5"
 									>
-										<AccordionTrigger className="py-4 text-left text-base sm:text-lg font-semibold font-heading text-foreground hover:no-underline hover:text-forest-surface dark:hover:text-primary transition-colors cursor-pointer">
+										<AccordionTrigger className="py-4 text-left text-base sm:text-lg font-semibold font-sans text-foreground hover:no-underline hover:text-forest-surface dark:hover:text-primary transition-colors cursor-pointer">
 											{faq.question}
 										</AccordionTrigger>
 										<AccordionContent className="text-sm sm:text-base text-muted-foreground leading-relaxed pb-5 pr-6">
@@ -314,7 +322,7 @@ export function ServiceDetailView({
 								<span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground block mb-1">
 									&larr; Previous Practice
 								</span>
-								<span className="text-base sm:text-lg font-bold font-heading text-foreground">
+								<span className="text-sm sm:text-base font-medium font-heading tracking-normal text-foreground">
 									{prevService.number} {prevService.title}
 								</span>
 							</div>
@@ -333,7 +341,7 @@ export function ServiceDetailView({
 								<span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground block mb-1">
 									Next Practice &rarr;
 								</span>
-								<span className="text-base sm:text-lg font-bold font-heading text-foreground">
+								<span className="text-sm sm:text-base font-medium font-heading tracking-normal text-foreground">
 									{nextService.number} {nextService.title}
 								</span>
 							</div>

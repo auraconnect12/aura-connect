@@ -73,7 +73,7 @@ function ChatBubble({ card }: { card: CardEntry }) {
 					<span className="text-sm font-semibold text-foreground">{card.name}</span>
 					{isAi && (
 						<span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground bg-muted px-1.5 py-0.5 rounded">
-							Pod Lead
+							Team Lead
 						</span>
 					)}
 				</div>
@@ -86,7 +86,16 @@ function ChatBubble({ card }: { card: CardEntry }) {
 }
 
 /* ─── Hero Section ───────────────────────────────────────────────── */
-export function HeroSection() {
+export interface HeroSectionContent {
+	eyebrow?: string;
+	headline?: string;
+	subtext?: string;
+	trustLine?: string;
+	ctaLabel?: string;
+	backgroundImage?: string;
+}
+
+export function HeroSection({ content }: { content?: HeroSectionContent }) {
 	const router = useRouter();
 	const [email, setEmail]     = useState("");
 	const [playing, setPlaying] = useState(true);
@@ -180,7 +189,7 @@ export function HeroSection() {
 				{/* ── Background Image: Custom hero-1.png ── */}
 				{/* eslint-disable-next-line @next/next/no-img-element */}
 				<img
-					src="/hero-6.png"
+					src={content?.backgroundImage || "/hero-6.png"}
 					alt="Aura BPO modern operations leadership"
 					className="absolute inset-0 h-full w-full object-cover object-[center_right] lg:object-[82%_center]"
 				/>
@@ -193,23 +202,27 @@ export function HeroSection() {
 				<div className="relative flex h-full min-h-[calc(100vh-6rem)] flex-col justify-center px-8 py-16 sm:px-14 lg:px-20 xl:px-24 max-w-4xl">
 					{/* Category Kicker */}
 					<p className="mb-4 text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-white/90 font-mono">
-						Enterprise BPO &amp; Strategic Customer Operations
+						{content?.eyebrow || "Enterprise BPO & Strategic Customer Operations"}
 					</p>
 
-					{/* Semi-Bold Commanding Headline */}
-					<h1 className="mb-4 text-4xl sm:text-6xl lg:text-[4.15rem] xl:text-[4.4rem] font-semibold leading-[1.08] tracking-tight text-white font-heading">
-						Scale your operations. Deliver world-class support.
+					{/* Balanced Geometric Display Headline */}
+					<h1 className="mb-4 text-3xl sm:text-5xl lg:text-[2.9rem] xl:text-[3.15rem] font-bold leading-[1.18] tracking-[-0.005em] text-white font-heading max-w-3xl">
+						{content?.headline || "Scale your operations. Deliver world-class support."}
 					</h1>
 
 					{/* Shortened, Punchy 1-Line Subtext */}
 					<p className="mb-6 text-base sm:text-lg lg:text-xl leading-relaxed text-white/85 font-normal max-w-xl">
-						Dedicated 24/7 customer care teams, certified technical support, and high-volume back-office execution engineered for operational excellence.
+						{content?.subtext ||
+							"Dedicated 24/7 customer care teams, certified technical support, and high-volume back-office execution engineered for operational excellence."}
 					</p>
 
 					{/* Micro Trust Proof Line */}
 					<div className="mb-7 flex items-center gap-2.5 text-xs sm:text-sm font-medium text-white/90">
-						<span className="size-2 rounded-full bg-primary animate-pulse shrink-0" />
-						<span>24/7 Global Delivery • 99.8% SLA Guarantee • SOC-2 &amp; ISO Certified</span>
+						<span className="size-2 rounded-full bg-primary shrink-0" />
+						<span>
+							{content?.trustLine ||
+								"24/7 Global Delivery • 99.8% SLA Guarantee • SOC-2 & ISO Certified"}
+						</span>
 					</div>
 
 					{/* Boxy Form: Input + Golden Accent CTA Button */}
@@ -229,7 +242,7 @@ export function HeroSection() {
 							type="submit"
 							className="inline-flex h-12 items-center justify-center rounded-lg bg-primary px-7 text-sm sm:text-base font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary-hover active:translate-y-px lg:h-14 cursor-pointer"
 						>
-							Get a Proposal
+							{content?.ctaLabel || "Get a Proposal"}
 						</button>
 					</form>
 				</div>

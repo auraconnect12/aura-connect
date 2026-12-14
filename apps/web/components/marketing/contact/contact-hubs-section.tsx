@@ -1,3 +1,5 @@
+import type { ContactPagePayload } from "@workspace/db";
+
 const DELIVERY_HUBS = [
 	{
 		city: "New York",
@@ -11,7 +13,7 @@ const DELIVERY_HUBS = [
 		role: "EMEA Operations Hub",
 		address: "22 Bishopsgate, Level 18",
 		timezone: "GMT (UTC+0)",
-		focus: "Multilingual European CX pods, regulated fintech compliance, and GDPR operations.",
+		focus: "Multilingual European CX teams, regulated fintech compliance, and GDPR operations.",
 	},
 	{
 		city: "Singapore",
@@ -29,26 +31,28 @@ const DELIVERY_HUBS = [
 	},
 ];
 
-export function ContactHubsSection() {
+export function ContactHubsSection({ pageConfig }: { pageConfig?: ContactPagePayload }) {
+	const hubs = pageConfig?.hubs?.length ? pageConfig.hubs : DELIVERY_HUBS;
 	return (
-		<section className="w-full py-20 sm:py-24 bg-background">
+		<section id="hubs" className="w-full py-20 sm:py-24 bg-background scroll-mt-20">
 			<div className="mx-auto max-w-7xl xl:max-w-[1480px] px-4 sm:px-6 lg:px-8">
 				<div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
 					<div className="max-w-2xl">
 						<span className="font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-forest-surface dark:text-primary mb-3 block">
-							Global Delivery Footprint
+							{pageConfig?.hubsEyebrow || "Global Delivery Footprint"}
 						</span>
-						<h2 className="text-3xl sm:text-4xl font-bold font-heading tracking-tight text-foreground leading-[1.15]">
-							Four operational hubs synchronized 24/7.
+						<h2 className="text-2xl sm:text-3xl font-bold font-heading tracking-[-0.005em] text-foreground leading-[1.2]">
+							{pageConfig?.hubsHeadline || "Four operational hubs synchronized 24/7."}
 						</h2>
 					</div>
 					<p className="text-sm sm:text-base text-muted-foreground max-w-md leading-relaxed">
-						Physical clean-desk security facilities operating across global timezones for uninterrupted SLA continuity.
+						{pageConfig?.hubsSubtext ||
+							"Physical clean-desk security facilities operating across global timezones for uninterrupted SLA continuity."}
 					</p>
 				</div>
 
 				<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-y border-border/75 divide-y lg:divide-y-0 lg:divide-x divide-border/75">
-					{DELIVERY_HUBS.map((hub) => (
+					{hubs.map((hub) => (
 						<div
 							key={hub.city}
 							className="py-8 sm:py-10 sm:px-6 lg:first:pl-0 lg:last:pr-0 flex flex-col justify-between"
@@ -63,7 +67,7 @@ export function ContactHubsSection() {
 									</span>
 								</div>
 
-								<h3 className="text-2xl font-bold font-heading text-foreground tracking-tight mb-1.5">
+								<h3 className="text-lg sm:text-xl font-medium font-heading text-foreground tracking-normal mb-1.5">
 									{hub.city}
 								</h3>
 								<p className="font-mono text-xs text-muted-foreground mb-4">

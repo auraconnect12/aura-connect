@@ -3,7 +3,17 @@
 import * as React from "react";
 import Link from "next/link";
 
-export function AboutSection() {
+export interface AboutSectionContent {
+	eyebrow?: string;
+	headline?: string;
+	description?: string;
+	statValue?: string;
+	statDescription?: string;
+	bottomSummary?: string;
+	imageUrl?: string;
+}
+
+export function AboutSection({ content }: { content?: AboutSectionContent }) {
 	return (
 		<section
 			id="about"
@@ -15,7 +25,10 @@ export function AboutSection() {
 					<div className="lg:col-span-5 xl:col-span-5 relative overflow-hidden rounded-3xl bg-muted h-full min-h-[460px] sm:min-h-[500px] lg:min-h-full border border-border/40 shadow-lg group">
 						{/* eslint-disable-next-line @next/next/no-img-element */}
 						<img
-							src="https://images.unsplash.com/photo-1506787497326-c2736dde1bef?q=80&w=784&auto=format&fit=crop"
+							src={
+								content?.imageUrl ||
+								"https://images.unsplash.com/photo-1506787497326-c2736dde1bef?q=80&w=784&auto=format&fit=crop"
+							}
 							alt="Aura BPO executive leadership and global operations specialist"
 							loading="lazy"
 							className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
@@ -27,17 +40,18 @@ export function AboutSection() {
 						<div>
 							{/* Category Kicker in Surface Green */}
 							<span className="text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-forest-surface dark:text-primary font-mono mb-3 block">
-								Who We Are
+								{content?.eyebrow || "Who We Are"}
 							</span>
 
-							{/* Large, Bold, Focused Headline (Zendesk Style) */}
-							<h2 className="text-3xl sm:text-4xl lg:text-5xl xl:text-[3.15rem] font-bold tracking-tight text-foreground font-heading leading-[1.12] mb-4">
-								Next-gen BPO built for modern enterprise scale.
+							{/* Large, Balanced Headline */}
+							<h2 className="text-2xl sm:text-3xl lg:text-[2.2rem] xl:text-[2.4rem] font-bold tracking-[-0.005em] text-foreground font-heading leading-[1.22] mb-4">
+								{content?.headline || "Next-gen BPO built for modern enterprise scale."}
 							</h2>
 
 							{/* Large, Highly Readable Narrative Text */}
 							<p className="text-base sm:text-lg lg:text-xl leading-relaxed text-muted-foreground font-normal mb-6 max-w-2xl">
-								Aura provides dedicated multilingual teams, rigorous QA governance, and tailored workflow execution — empowering high-growth brands and enterprise leaders to deliver world-class 24/7 customer care and back-office precision with up to 40% operational cost savings.
+								{content?.description ||
+									"Aura provides dedicated multilingual teams, rigorous QA governance, and tailored workflow execution — empowering high-growth brands and enterprise leaders to deliver world-class 24/7 customer care and back-office precision with up to 40% operational cost savings."}
 							</p>
 
 							{/* Zendesk-Style Boxy Action Buttons */}
@@ -62,18 +76,20 @@ export function AboutSection() {
 							{/* Narrative on the Left */}
 							<div className="sm:col-span-7">
 								<p className="text-sm sm:text-base lg:text-[1.05rem] leading-relaxed text-foreground font-medium">
-									Over 10M+ customer inquiries resolved annually with an average 98.4% CSAT rating and strict 45-second first response time.
+									{content?.bottomSummary ||
+										"Over 10M+ customer inquiries resolved annually with an average 98.4% CSAT rating and strict 45-second first response time."}
 								</p>
 							</div>
 
 							{/* Symmetrical Surface Stat Box Aligned with Image Bottom */}
 							<div className="sm:col-span-5 flex justify-start sm:justify-end">
 								<div className="rounded-2xl p-5 sm:p-5.5 bg-forest-surface text-white shadow-md flex flex-col justify-between w-full sm:w-[200px] lg:w-[215px] h-[150px] sm:h-[155px] lg:h-[160px] transition-transform duration-300 hover:scale-[1.02]">
-									<div className="text-4xl sm:text-5xl font-bold tracking-tight font-heading text-primary leading-none">
-										40%
+									<div className="text-3xl sm:text-4xl font-bold tracking-[-0.005em] font-heading text-primary leading-none">
+										{content?.statValue || "40%"}
 									</div>
 									<p className="text-xs font-medium leading-snug text-forest-muted">
-										Average operational cost reduction for partner brands.
+										{content?.statDescription ||
+											"Average operational cost reduction for partner brands."}
 									</p>
 								</div>
 							</div>

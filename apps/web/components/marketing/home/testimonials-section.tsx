@@ -5,6 +5,7 @@ import * as React from "react";
 // ── Testimonial Item Interface ─────────────────────────────────────
 export interface Testimonial {
 	id: string;
+	rowGroup?: number;
 	quote: string;
 	author: string;
 	role: string;
@@ -28,7 +29,7 @@ export const TESTIMONIALS_ROW_1: Testimonial[] = [
 	{
 		id: "t-2",
 		quote:
-			"Their ITIL Tier-2 engineering pod integrated natively into our Jira and Datadog streams. Critical infrastructure incident triage dropped from 22 minutes to 45 seconds flat.",
+			"Their ITIL Tier-2 engineering team integrated natively into our ticketing and observability pipelines. Critical infrastructure incident triage dropped from 22 minutes to 45 seconds flat.",
 		author: "Marcus Vance",
 		role: "Chief Technology Officer",
 		company: "AeroCloud Systems",
@@ -38,7 +39,7 @@ export const TESTIMONIALS_ROW_1: Testimonial[] = [
 	{
 		id: "t-3",
 		quote:
-			"Handling peak holiday surges used to be our biggest vulnerability. With Aura's elastic omnichannel care pods, we absorbed a 340% volume surge without a single SLA breach.",
+			"Handling peak holiday surges used to be our biggest vulnerability. With Aura's elastic omnichannel care teams, we absorbed a 340% volume surge without a single SLA breach.",
 		author: "Sarah Jenkins",
 		role: "Head of Global Care",
 		company: "Nordic Brands Collective",
@@ -58,7 +59,7 @@ export const TESTIMONIALS_ROW_1: Testimonial[] = [
 	{
 		id: "t-5",
 		quote:
-			"Aura's training pod mastered our entire 400-page SOP library in under 10 days. Their dedicated tier-1 specialists achieved a 96% first-contact resolution rate from their very first week live.",
+			"Aura's training team mastered our entire 400-page SOP library in under 10 days. Their dedicated tier-1 specialists achieved a 96% first-contact resolution rate from their very first week live.",
 		author: "David Chen",
 		role: "Head of Revenue Operations",
 		company: "HyperScale SaaS",
@@ -112,7 +113,7 @@ export const TESTIMONIALS_ROW_2: Testimonial[] = [
 	{
 		id: "t-10",
 		quote:
-			"Aura's HR operations and talent pods reduced our back-office onboarding cycle from 3 weeks to 4 business days. The transparency of their real-time telemetry dashboards is unrivaled.",
+			"Aura's HR operations and talent teams reduced our back-office onboarding cycle from 3 weeks to 4 business days. The transparency of their real-time telemetry dashboards is unrivaled.",
 		author: "Rachel Zhang",
 		role: "VP of People & Operations",
 		company: "OmniCare Health",
@@ -122,7 +123,7 @@ export const TESTIMONIALS_ROW_2: Testimonial[] = [
 	{
 		id: "t-11",
 		quote:
-			"When flights get grounded, every second counts. Aura's emergency rebooking pod handled 12,000 passenger re-routes during recent winter storms with an average hold time under 30 seconds.",
+			"When flights get grounded, every second counts. Aura's emergency rebooking team handled 12,000 passenger re-routes during recent winter storms with an average hold time under 30 seconds.",
 		author: "Henrik Lindqvist",
 		role: "Global CX Director",
 		company: "Krono Mobility & Travel",
@@ -146,11 +147,53 @@ export const TESTIMONIALS_ROW_2: Testimonial[] = [
 // - Background: matches Logo Cloud tiles (`bg-muted`)
 // - Zero border, zero box shadow
 // - Rounded corners, clean typography, double quotation mark in Champagne Gold (`text-primary`)
+function TestimonialAvatar({
+	avatar,
+	author,
+}: {
+	avatar?: string;
+	author: string;
+}) {
+	const [failed, setFailed] = React.useState(false);
+	const trimmed = (avatar || "").trim();
+
+	React.useEffect(() => {
+		setFailed(false);
+	}, [trimmed]);
+
+	if (trimmed && !failed) {
+		return (
+			/* eslint-disable-next-line @next/next/no-img-element */
+			<img
+				src={trimmed}
+				alt={author}
+				onError={() => setFailed(true)}
+				className="size-10 sm:size-11 rounded-full object-cover shrink-0 ring-2 ring-white/80 dark:ring-white/10"
+				loading="lazy"
+			/>
+		);
+	}
+
+	const initials =
+		author
+			.split(" ")
+			.map((p) => p[0])
+			.join("")
+			.slice(0, 2)
+			.toUpperCase() || "AU";
+
+	return (
+		<div className="size-10 sm:size-11 rounded-full bg-forest text-white flex items-center justify-center font-heading text-xs font-bold shrink-0 ring-2 ring-white/80 dark:ring-white/10">
+			{initials}
+		</div>
+	);
+}
+
 function TestimonialCard({ item }: { item: Testimonial }) {
 	return (
 		<div className="w-[360px] sm:w-[410px] shrink-0 rounded-2xl sm:rounded-3xl bg-muted p-6 sm:p-7 flex flex-col justify-between text-left select-none transition-colors duration-300 hover:bg-muted/80">
 			<div>
-				{/* Stylized Double Quotation Mark (Champagne Gold --primary) */}
+				{/* Stylized Double Quotation Mark */}
 				<svg
 					className="size-7 text-primary shrink-0 mb-4"
 					viewBox="0 0 24 24"
@@ -166,17 +209,11 @@ function TestimonialCard({ item }: { item: Testimonial }) {
 				</p>
 			</div>
 
-			{/* Author Row: Avatar + Name + Role/Company */}
+			{/* Author Row: Avatar or Clean Initials + Name + Role/Company */}
 			<div className="flex items-center gap-3.5 pt-2">
-				{/* eslint-disable-next-line @next/next/no-img-element */}
-				<img
-					src={item.avatar}
-					alt={item.author}
-					className="size-10 sm:size-11 rounded-full object-cover shrink-0 ring-2 ring-white/80 dark:ring-white/10"
-					loading="lazy"
-				/>
+				<TestimonialAvatar avatar={item.avatar} author={item.author} />
 				<div className="min-w-0 flex-1">
-					<h4 className="text-sm sm:text-base font-bold text-foreground font-heading tracking-tight leading-snug truncate">
+					<h4 className="text-xs sm:text-[13px] font-medium text-foreground font-heading tracking-[-0.005em] leading-snug truncate">
 						{item.author}
 					</h4>
 					<p className="text-xs text-muted-foreground truncate">
@@ -189,25 +226,37 @@ function TestimonialCard({ item }: { item: Testimonial }) {
 }
 
 // ── Main Testimonials Section with Alternate Smooth Marquee ────────
-export function TestimonialsSection() {
+export function TestimonialsSection({
+	items,
+	eyebrow,
+	headline,
+	subtext,
+}: {
+	items?: Testimonial[];
+	eyebrow?: string;
+	headline?: string;
+	subtext?: string;
+}) {
+	const { row1Source, row2Source } = React.useMemo(() => {
+		if (!items || items.length === 0) {
+			return { row1Source: TESTIMONIALS_ROW_1, row2Source: TESTIMONIALS_ROW_2 };
+		}
+		const r1 = items.filter((item) => item.rowGroup !== 2);
+		const r2 = items.filter((item) => item.rowGroup === 2);
+		return {
+			row1Source: r1.length > 0 ? r1 : items,
+			row2Source: r2.length > 0 ? r2 : r1.length > 0 ? r1 : items,
+		};
+	}, [items]);
+
 	// 4x repeating array guarantees seamless 100% gapless loop even on 30-inch 4K/5K displays (5,000px+ half-track)
 	const row1Repeated = React.useMemo(
-		() => [
-			...TESTIMONIALS_ROW_1,
-			...TESTIMONIALS_ROW_1,
-			...TESTIMONIALS_ROW_1,
-			...TESTIMONIALS_ROW_1,
-		],
-		[]
+		() => [...row1Source, ...row1Source, ...row1Source, ...row1Source],
+		[row1Source]
 	);
 	const row2Repeated = React.useMemo(
-		() => [
-			...TESTIMONIALS_ROW_2,
-			...TESTIMONIALS_ROW_2,
-			...TESTIMONIALS_ROW_2,
-			...TESTIMONIALS_ROW_2,
-		],
-		[]
+		() => [...row2Source, ...row2Source, ...row2Source, ...row2Source],
+		[row2Source]
 	);
 
 	return (
@@ -246,13 +295,14 @@ export function TestimonialsSection() {
 			{/* ── Section Header (Dribbble clean luxury typography) ── */}
 			<div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 text-center mb-14 sm:mb-18">
 				<span className="text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-forest-surface dark:text-primary font-mono mb-3 block">
-					Client Proof &amp; Reviews
+					{eyebrow || "Client Proof & Reviews"}
 				</span>
-				<h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-foreground font-heading max-w-3xl mx-auto leading-tight mb-4">
-					Words of praise from others about our presence.
+				<h2 className="text-2xl sm:text-3xl lg:text-[2.25rem] font-bold tracking-[-0.005em] text-foreground font-heading max-w-3xl mx-auto leading-[1.24] mb-4">
+					{headline || "Words of praise from others about our presence."}
 				</h2>
 				<p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-					Discover how high-growth tech platforms and global brands scale operations, eliminate SLA breaches, and elevate customer satisfaction with Aura.
+					{subtext ||
+						"Discover how high-growth tech platforms and global brands scale operations, eliminate SLA breaches, and elevate customer satisfaction with Aura."}
 				</p>
 			</div>
 

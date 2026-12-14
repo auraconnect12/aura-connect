@@ -48,7 +48,7 @@ function FlagshipServiceCard({ service }: { service: BpoService }) {
 						</span>
 					</div>
 
-					<h3 className="text-2xl sm:text-3xl font-bold font-heading tracking-tight text-foreground mb-3">
+					<h3 className="text-xl sm:text-2xl font-medium font-heading tracking-normal text-foreground mb-3">
 						{service.title}
 					</h3>
 
@@ -136,7 +136,7 @@ function StandardServiceCard({ service }: { service: BpoService }) {
 						{service.number} / {service.categoryLabel}
 					</span>
 
-					<h3 className="text-xl sm:text-2xl font-bold font-heading tracking-tight text-foreground mb-2.5 leading-snug">
+					<h3 className="text-lg sm:text-xl font-medium font-heading tracking-normal text-foreground mb-2.5 leading-snug">
 						{service.title}
 					</h3>
 
@@ -187,13 +187,19 @@ function StandardServiceCard({ service }: { service: BpoService }) {
 	);
 }
 
-export function ServicesCatalogSection() {
+export function ServicesCatalogSection({
+	services = BPO_SERVICES_CATALOG,
+}: {
+	services?: BpoService[];
+}) {
 	const [activeFilter, setActiveFilter] = React.useState<FilterValue>("all");
 
+	const catalog = services && services.length > 0 ? services : BPO_SERVICES_CATALOG;
+
 	const filteredServices = React.useMemo(() => {
-		if (activeFilter === "all") return BPO_SERVICES_CATALOG;
-		return BPO_SERVICES_CATALOG.filter((s) => s.category === activeFilter);
-	}, [activeFilter]);
+		if (activeFilter === "all") return catalog;
+		return catalog.filter((s) => s.category === activeFilter);
+	}, [activeFilter, catalog]);
 
 	const isShowingAll = activeFilter === "all";
 	const flagshipService = isShowingAll ? filteredServices[0] : undefined;
@@ -211,7 +217,7 @@ export function ServicesCatalogSection() {
 						<span className="text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-forest-surface dark:text-primary font-mono mb-3 block">
 							Core BPO Catalog
 						</span>
-						<h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-heading tracking-tight text-foreground leading-[1.15]">
+						<h2 className="text-2xl sm:text-3xl lg:text-[2.3rem] font-bold font-heading tracking-[-0.005em] text-foreground leading-[1.2]">
 							Seven practices. One unified standard.
 						</h2>
 					</div>

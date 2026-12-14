@@ -1,18 +1,23 @@
-import { PlannedPageShell } from "@/components/marketing/layout/planned-page-shell";
+import { notFound } from "next/navigation";
+import type { SecurityPagePayload, SiteSettingsPayload } from "@workspace/db";
+import { SecurityView } from "@/components/marketing/security";
+import { getCachedSection } from "@/lib/cms/server";
 
 export const metadata = {
-	title: "Security & Compliance | Aura BPO",
+	title: "Security, Compliance & Trust | Aura BPO",
 	description:
-		"SOC-2 Type II, ISO 27001, HIPAA, and PCI-DSS Level 1 security governance across Aura's global delivery hubs.",
+		"SOC-2 Type II, ISO 27001, HIPAA, and PCI-DSS Level 1 facility and endpoint governance across Aura delivery centers.",
 };
 
-export default function SecurityPage() {
-	return (
-		<PlannedPageShell
-			eyebrow="Trust & Governance"
-			title="Enterprise security architecture across every facility and endpoint."
-			description="Audited SOC-2 Type II, HIPAA, ISO 27001, and PCI-DSS Level 1 protections engineered to satisfy strict enterprise procurement requirements."
-			statusNote="Request our full compliance packet and penetration audit summary via the briefing form."
-		/>
-	);
+export default async function SecurityPage() {
+	const [content, settings] = await Promise.all([
+		getCachedSection<SecurityPagePayload>("security.page"),
+		getCachedSection<SiteSettingsPayload>("site.settings"),
+	]);
+
+	if (settings?.visibility?.pages?.security === false) {
+		notFound();
+	}
+
+	return <SecurityView content={content} />;
 }

@@ -116,7 +116,7 @@ export function ServicesCarouselSection({
 						<span className="text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-forest-surface dark:text-primary font-mono mb-3 block">
 							Our Services
 						</span>
-						<h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-foreground font-heading leading-[1.15]">
+						<h2 className="text-2xl sm:text-3xl lg:text-[2.35rem] font-bold tracking-[-0.005em] text-foreground font-heading leading-[1.2]">
 							Services.
 						</h2>
 						<p className="mt-3 text-base sm:text-lg text-muted-foreground leading-relaxed">
@@ -170,7 +170,7 @@ export function ServicesCarouselSection({
 										</div>
 
 										{/* Large, Prominent Card Title */}
-										<h3 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground font-heading leading-snug mb-2.5">
+										<h3 className="text-lg sm:text-xl font-medium tracking-normal text-foreground font-heading leading-snug mb-2">
 											{service.title}
 										</h3>
 

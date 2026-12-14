@@ -29,7 +29,10 @@ import {
 	SheetDescription,
 } from "@workspace/ui/components/sheet";
 import { cn } from "@workspace/ui/lib/utils";
+import type { SiteGlobalPayload, SiteSettingsPayload } from "@workspace/db";
 import { SITE_FEATURES } from "@/lib/site-config";
+import { BrandLogo } from "./brand-logo";
+import { SocialPlatformIcon } from "./social-icon";
 import {
 	HEADER_SERVICES_ITEMS,
 	HEADER_ENGAGEMENT_MODELS,
@@ -65,7 +68,7 @@ function MegaMenuRow({
 							{item.number}
 						</span>
 					)}
-					<span className="text-sm font-semibold font-heading text-foreground leading-tight">
+					<span className="text-xs sm:text-[13px] font-medium font-heading tracking-[0.01em] text-foreground leading-tight">
 						{item.title}
 					</span>
 				</div>
@@ -136,7 +139,74 @@ function MobileNavGroup({
 	);
 }
 
-export function MarketingHeader() {
+export function MarketingHeader({
+	global,
+	settings,
+}: {
+	global?: SiteGlobalPayload;
+	settings?: SiteSettingsPayload;
+}) {
+	const pages = settings?.visibility?.pages;
+	const showServices = pages?.services !== false;
+	const showIndustries = pages?.industries !== false;
+	const showCaseStudies = pages?.caseStudies !== false;
+	const showSecurity = pages?.security !== false;
+	const showAbout = pages?.about !== false;
+	const showCareers = pages?.careers !== false;
+	const showBlog = pages?.blog !== false;
+	const showContact = pages?.contact !== false;
+	const showPlay = pages?.play !== false;
+
+	const visibleSolutionsExtra = React.useMemo(
+		() =>
+			HEADER_SOLUTIONS_EXTRA.filter((item) => {
+				if (item.href.startsWith("/case-studies") && !showCaseStudies) return false;
+				if (item.href.startsWith("/security") && !showSecurity) return false;
+				return true;
+			}),
+		[showCaseStudies, showSecurity]
+	);
+
+	const visibleAboutItems = React.useMemo(
+		() =>
+			HEADER_ABOUT_ITEMS.filter((item) => {
+				if (item.href === "/about" && !showAbout) return false;
+				if (item.href.startsWith("/careers") && !showCareers) return false;
+				return true;
+			}),
+		[showAbout, showCareers]
+	);
+
+	const visibleMobileLinks = React.useMemo(
+		() =>
+			MOBILE_DIRECT_LINKS.filter((item) => {
+				if (item.href.startsWith("/blog") && !showBlog) return false;
+				if (item.href.startsWith("/contact") && !showContact) return false;
+				if (item.href.startsWith("/careers") && !showCareers) return false;
+				return true;
+			}),
+		[showBlog, showContact, showCareers]
+	);
+
+	const contactRows = settings?.contacts?.length
+		? settings.contacts
+		: [
+				{ id: "c1", kind: "phone" as const, label: "Enterprise Desk", value: "+1 (800) 482-AURA" },
+				{ id: "c2", kind: "email" as const, label: "Client Scoping & Inquiries", value: "enterprise@aura.com" },
+				{ id: "c3", kind: "address" as const, label: "Global Headquarters", value: "One World Trade Center, Suite 8500" },
+				{ id: "c4", kind: "hours" as const, label: "First-Response SLA", value: "Under 15 minutes during business coverage" },
+		  ];
+
+	const socialRows = settings?.socials?.length
+		? settings.socials
+		: [
+				{ id: "s1", platform: "linkedin" as const, label: "LinkedIn", url: "https://linkedin.com" },
+				{ id: "s2", platform: "x" as const, label: "X", url: "https://x.com" },
+				{ id: "s3", platform: "github" as const, label: "GitHub", url: "https://github.com" },
+				{ id: "s4", platform: "instagram" as const, label: "Instagram", url: "https://instagram.com" },
+		  ];
+
+	const logoCentered = settings?.branding?.headerLogoAlign === "center";
 	const pathname = usePathname();
 	const { resolvedTheme, setTheme } = useTheme();
 	const [mounted, setMounted] = React.useState(false);
@@ -209,21 +279,31 @@ export function MarketingHeader() {
 			className="sticky top-0 z-50 w-full bg-background/95 backdrop-blur-md border-b border-border/50 transition-colors duration-200"
 		>
 			<div className="relative mx-auto flex h-18 sm:h-20 w-full max-w-7xl xl:max-w-[1480px] items-center justify-between px-4 sm:px-6 lg:px-8">
-				{/* ── Left: Wordmark Brand Logo ── */}
+				{/* ── Left / Centered Brand Logo ── */}
 				<Link
 					href="/"
 					onClick={closeAll}
-					className="flex items-center select-none group shrink-0"
+					className={cn(
+						"flex items-center select-none group shrink-0",
+						logoCentered && "lg:order-2 lg:mx-auto"
+					)}
 				>
-					<span className="text-2xl sm:text-[1.75rem] font-bold tracking-tight text-foreground font-heading lowercase transition-opacity group-hover:opacity-80">
-						aura
-					</span>
+					<BrandLogo
+						logoUrl={settings?.branding?.logoLightUrl}
+						alt={settings?.branding?.logoAlt || "Aura"}
+						brandName={global?.brandName || "aura"}
+						heightPx={settings?.branding?.headerLogoHeightPx || 32}
+						textClassName="text-foreground transition-opacity group-hover:opacity-80"
+					/>
 				</Link>
 
 				{/* ── Center: Desktop Enterprise BPO Navigation & Mega-Menus ── */}
 				<nav
 					aria-label="Primary Navigation"
-					className="hidden lg:flex items-center gap-1"
+					className={cn(
+						"hidden lg:flex items-center gap-1",
+						logoCentered && "lg:order-1"
+					)}
 				>
 					{/* 1. Home */}
 					<Link
@@ -241,128 +321,138 @@ export function MarketingHeader() {
 					</Link>
 
 					{/* 2. Services Mega-Dropdown */}
-					<div
-						onMouseEnter={() => openWithIntent("services")}
-						onMouseLeave={closeWithIntent}
-					>
-						<button
-							type="button"
-							aria-expanded={openMenu === "services"}
-							onClick={() =>
-								setOpenMenu((prev) => (prev === "services" ? null : "services"))
-							}
-							className={cn(
-								"inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-lg transition-colors cursor-pointer",
-								pathname.startsWith("/services") || openMenu === "services"
-									? "text-foreground font-semibold bg-muted/60"
-									: "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-							)}
+					{showServices && (
+						<div
+							onMouseEnter={() => openWithIntent("services")}
+							onMouseLeave={closeWithIntent}
 						>
-							<span>Services</span>
-							<HugeiconsIcon
-								icon={ArrowDown01Icon}
-								strokeWidth={2}
+							<button
+								type="button"
+								aria-expanded={openMenu === "services"}
+								onClick={() =>
+									setOpenMenu((prev) => (prev === "services" ? null : "services"))
+								}
 								className={cn(
-									"size-3.5 transition-transform duration-200",
-									openMenu === "services" && "rotate-180"
+									"inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-lg transition-colors cursor-pointer",
+									pathname.startsWith("/services") || openMenu === "services"
+										? "text-foreground font-semibold bg-muted/60"
+										: "text-muted-foreground hover:text-foreground hover:bg-muted/60"
 								)}
-							/>
-						</button>
-					</div>
+							>
+								<span>Services</span>
+								<HugeiconsIcon
+									icon={ArrowDown01Icon}
+									strokeWidth={2}
+									className={cn(
+										"size-3.5 transition-transform duration-200",
+										openMenu === "services" && "rotate-180"
+									)}
+								/>
+							</button>
+						</div>
+					)}
 
 					{/* 3. Solutions & Industries Mega-Dropdown */}
-					<div
-						onMouseEnter={() => openWithIntent("solutions")}
-						onMouseLeave={closeWithIntent}
-					>
-						<button
-							type="button"
-							aria-expanded={openMenu === "solutions"}
-							onClick={() =>
-								setOpenMenu((prev) => (prev === "solutions" ? null : "solutions"))
-							}
-							className={cn(
-								"inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-lg transition-colors cursor-pointer",
-								isSolutionsActive || openMenu === "solutions"
-									? "text-foreground font-semibold bg-muted/60"
-									: "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-							)}
+					{(showIndustries || visibleSolutionsExtra.length > 0) && (
+						<div
+							onMouseEnter={() => openWithIntent("solutions")}
+							onMouseLeave={closeWithIntent}
 						>
-							<span>Solutions</span>
-							<HugeiconsIcon
-								icon={ArrowDown01Icon}
-								strokeWidth={2}
+							<button
+								type="button"
+								aria-expanded={openMenu === "solutions"}
+								onClick={() =>
+									setOpenMenu((prev) => (prev === "solutions" ? null : "solutions"))
+								}
 								className={cn(
-									"size-3.5 transition-transform duration-200",
-									openMenu === "solutions" && "rotate-180"
+									"inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-lg transition-colors cursor-pointer",
+									isSolutionsActive || openMenu === "solutions"
+										? "text-foreground font-semibold bg-muted/60"
+										: "text-muted-foreground hover:text-foreground hover:bg-muted/60"
 								)}
-							/>
-						</button>
-					</div>
+							>
+								<span>Solutions</span>
+								<HugeiconsIcon
+									icon={ArrowDown01Icon}
+									strokeWidth={2}
+									className={cn(
+										"size-3.5 transition-transform duration-200",
+										openMenu === "solutions" && "rotate-180"
+									)}
+								/>
+							</button>
+						</div>
+					)}
 
 					{/* 4. About Dropdown */}
-					<div
-						onMouseEnter={() => openWithIntent("about")}
-						onMouseLeave={closeWithIntent}
-					>
-						<button
-							type="button"
-							aria-expanded={openMenu === "about"}
-							onClick={() =>
-								setOpenMenu((prev) => (prev === "about" ? null : "about"))
-							}
+					{visibleAboutItems.length > 0 && (
+						<div
+							onMouseEnter={() => openWithIntent("about")}
+							onMouseLeave={closeWithIntent}
+						>
+							<button
+								type="button"
+								aria-expanded={openMenu === "about"}
+								onClick={() =>
+									setOpenMenu((prev) => (prev === "about" ? null : "about"))
+								}
+								className={cn(
+									"inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-lg transition-colors cursor-pointer",
+									isAboutActive || openMenu === "about"
+										? "text-foreground font-semibold bg-muted/60"
+										: "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+								)}
+							>
+								<span>About</span>
+								<HugeiconsIcon
+									icon={ArrowDown01Icon}
+									strokeWidth={2}
+									className={cn(
+										"size-3.5 transition-transform duration-200",
+										openMenu === "about" && "rotate-180"
+									)}
+								/>
+							</button>
+						</div>
+					)}
+
+					{/* 5. Blog */}
+					{showBlog && (
+						<Link
+							href="/blog"
+							onMouseEnter={closeAll}
+							onClick={closeAll}
 							className={cn(
-								"inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-lg transition-colors cursor-pointer",
-								isAboutActive || openMenu === "about"
-									? "text-foreground font-semibold bg-muted/60"
+								"px-3.5 py-2 text-sm font-medium rounded-lg transition-colors",
+								pathname.startsWith("/blog")
+									? "text-foreground font-semibold"
 									: "text-muted-foreground hover:text-foreground hover:bg-muted/60"
 							)}
 						>
-							<span>About</span>
-							<HugeiconsIcon
-								icon={ArrowDown01Icon}
-								strokeWidth={2}
-								className={cn(
-									"size-3.5 transition-transform duration-200",
-									openMenu === "about" && "rotate-180"
-								)}
-							/>
-						</button>
-					</div>
-
-					{/* 5. Blog */}
-					<Link
-						href="/blog"
-						onMouseEnter={closeAll}
-						onClick={closeAll}
-						className={cn(
-							"px-3.5 py-2 text-sm font-medium rounded-lg transition-colors",
-							pathname.startsWith("/blog")
-								? "text-foreground font-semibold"
-								: "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-						)}
-					>
-						Blog
-					</Link>
+							Blog
+						</Link>
+					)}
 
 					{/* 6. Contact */}
-					<Link
-						href="/contact"
-						onMouseEnter={closeAll}
-						onClick={closeAll}
-						className={cn(
-							"px-3.5 py-2 text-sm font-medium rounded-lg transition-colors",
-							pathname.startsWith("/contact")
-								? "text-foreground font-semibold"
-								: "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-						)}
-					>
-						Contact
-					</Link>
+					{showContact && (
+						<Link
+							href="/contact"
+							onMouseEnter={closeAll}
+							onClick={closeAll}
+							className={cn(
+								"px-3.5 py-2 text-sm font-medium rounded-lg transition-colors",
+								pathname.startsWith("/contact")
+									? "text-foreground font-semibold"
+									: "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+							)}
+						>
+							Contact
+						</Link>
+					)}
 				</nav>
 
 				{/* ── Right: Theme Toggle (when enabled), Primary Contact Us CTA & Operations Sheet ── */}
-				<div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+				<div className={cn("flex items-center gap-2 sm:gap-2.5 shrink-0", logoCentered && "lg:order-3")}>
 					{/* Theme Mode Switch — controlled via SITE_FEATURES.enableDarkMode */}
 					{SITE_FEATURES.enableDarkMode && (
 						<button
@@ -385,6 +475,19 @@ export function MarketingHeader() {
 								/>
 							)}
 						</button>
+					)}
+
+					{/* Subtle Aura Lounge Entry */}
+					{showPlay && (
+						<Link
+							href="/play"
+							onClick={closeAll}
+							title="Enter Aura Lounge — Interactive Studio"
+							className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-border/75 bg-background/80 px-3 py-2 text-xs font-mono font-medium text-foreground/80 transition-colors hover:border-primary/50 hover:text-foreground"
+						>
+							<span className="size-1.5 rounded-full bg-[#17ACBA]" />
+							<span>Lounge</span>
+						</Link>
 					)}
 
 					{/* Primary Contact Us CTA */}
@@ -421,11 +524,17 @@ export function MarketingHeader() {
 							<div className="flex flex-col h-full justify-between p-6 sm:p-8">
 								<div>
 									<SheetHeader className="p-0 mb-6 text-left">
-										<SheetTitle className="text-2xl font-bold font-heading lowercase tracking-tight text-foreground">
-											aura
+										<SheetTitle className="text-xl font-medium font-heading lowercase tracking-[0.015em] text-foreground">
+											<BrandLogo
+												logoUrl={settings?.branding?.logoLightUrl}
+												alt={settings?.branding?.logoAlt || "Aura"}
+												brandName={global?.brandName || "aura"}
+												heightPx={28}
+												textClassName="text-foreground"
+											/>
 										</SheetTitle>
 										<SheetDescription className="text-xs text-muted-foreground font-mono">
-											Strategic Customer Operations &amp; Enterprise BPO
+											{global?.tagline || "Strategic Customer Operations & Enterprise BPO"}
 										</SheetDescription>
 									</SheetHeader>
 
@@ -435,47 +544,53 @@ export function MarketingHeader() {
 											Navigation
 										</span>
 
-										<MobileNavGroup
-											label="Services (07)"
-											items={HEADER_SERVICES_ITEMS}
-											isOpen={mobileGroup === "services"}
-											onToggle={() =>
-												setMobileGroup((prev) =>
-													prev === "services" ? null : "services"
-												)
-											}
-											onCloseDrawer={() => setDrawerOpen(false)}
-										/>
+										{showServices && (
+											<MobileNavGroup
+												label="Services (07)"
+												items={HEADER_SERVICES_ITEMS}
+												isOpen={mobileGroup === "services"}
+												onToggle={() =>
+													setMobileGroup((prev) =>
+														prev === "services" ? null : "services"
+													)
+												}
+												onCloseDrawer={() => setDrawerOpen(false)}
+											/>
+										)}
 
-										<MobileNavGroup
-											label="Solutions &amp; Industries"
-											items={[
-												...HEADER_INDUSTRIES_ITEMS,
-												...HEADER_SOLUTIONS_EXTRA,
-											]}
-											isOpen={mobileGroup === "solutions"}
-											onToggle={() =>
-												setMobileGroup((prev) =>
-													prev === "solutions" ? null : "solutions"
-												)
-											}
-											onCloseDrawer={() => setDrawerOpen(false)}
-										/>
+										{(showIndustries || visibleSolutionsExtra.length > 0) && (
+											<MobileNavGroup
+												label="Solutions & Industries"
+												items={[
+													...(showIndustries ? HEADER_INDUSTRIES_ITEMS : []),
+													...visibleSolutionsExtra,
+												]}
+												isOpen={mobileGroup === "solutions"}
+												onToggle={() =>
+													setMobileGroup((prev) =>
+														prev === "solutions" ? null : "solutions"
+													)
+												}
+												onCloseDrawer={() => setDrawerOpen(false)}
+											/>
+										)}
 
-										<MobileNavGroup
-											label="About &amp; Careers"
-											items={HEADER_ABOUT_ITEMS}
-											isOpen={mobileGroup === "about"}
-											onToggle={() =>
-												setMobileGroup((prev) =>
-													prev === "about" ? null : "about"
-												)
-											}
-											onCloseDrawer={() => setDrawerOpen(false)}
-										/>
+										{visibleAboutItems.length > 0 && (
+											<MobileNavGroup
+												label="About & Careers"
+												items={visibleAboutItems}
+												isOpen={mobileGroup === "about"}
+												onToggle={() =>
+													setMobileGroup((prev) =>
+														prev === "about" ? null : "about"
+													)
+												}
+												onCloseDrawer={() => setDrawerOpen(false)}
+											/>
+										)}
 
 										<div className="pt-3 grid grid-cols-1 gap-1">
-											{MOBILE_DIRECT_LINKS.map((link) => (
+											{visibleMobileLinks.map((link) => (
 												<Link
 													key={link.label}
 													href={link.href}
@@ -497,88 +612,70 @@ export function MarketingHeader() {
 													/>
 												</Link>
 											))}
+											{showPlay && (
+												<Link
+													href="/play"
+													onClick={() => setDrawerOpen(false)}
+													className="flex items-center justify-between rounded-lg border border-border/70 bg-muted/40 px-2.5 py-2.5 text-sm font-semibold font-heading text-foreground hover:border-primary/50 transition-colors mt-1"
+												>
+													<div className="flex items-center gap-2.5">
+														<span className="size-2 rounded-full bg-[#17ACBA]" />
+														<span>Aura Lounge</span>
+													</div>
+													<span className="font-mono text-[10px] uppercase tracking-wider text-[#17ACBA]">
+														Play →
+													</span>
+												</Link>
+											)}
 										</div>
 									</div>
 
 									{/* ── Direct Dispatch & Global Hubs Info ── */}
 									<div className="space-y-5">
 										<span className="text-[11px] font-mono uppercase tracking-widest text-muted-foreground block border-b border-border/50 pb-2">
-											Direct Dispatch &amp; Hubs
+											Direct Dispatch &amp; Contacts
 										</span>
 
-										<div className="flex items-start gap-3.5">
-											<div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
-												<HugeiconsIcon icon={Call02Icon} strokeWidth={2} className="size-4" />
-											</div>
-											<div>
-												<span className="text-xs text-muted-foreground block font-medium">
-													Enterprise Desk
-												</span>
-												<a
-													href="tel:+18004822872"
-													className="text-sm font-semibold text-foreground hover:text-forest-surface dark:hover:text-primary transition-colors block mt-0.5"
-												>
-													+1 (800) 482-AURA
-												</a>
-												<span className="text-[11px] text-muted-foreground block">
-													Direct routing to solutions directors
-												</span>
-											</div>
-										</div>
-
-										<div className="flex items-start gap-3.5">
-											<div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
-												<HugeiconsIcon icon={Mail01Icon} strokeWidth={2} className="size-4" />
-											</div>
-											<div>
-												<span className="text-xs text-muted-foreground block font-medium">
-													Client Scoping &amp; Inquiries
-												</span>
-												<a
-													href="mailto:enterprise@aura.com"
-													className="text-sm font-semibold text-foreground hover:text-forest-surface dark:hover:text-primary transition-colors block mt-0.5"
-												>
-													enterprise@aura.com
-												</a>
-												<span className="text-[11px] text-muted-foreground block">
-													First-response SLA under 15 mins
-												</span>
-											</div>
-										</div>
-
-										<div className="flex items-start gap-3.5">
-											<div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
-												<HugeiconsIcon icon={Location01Icon} strokeWidth={2} className="size-4" />
-											</div>
-											<div>
-												<span className="text-xs text-muted-foreground block font-medium">
-													Global Headquarters
-												</span>
-												<p className="text-sm font-semibold text-foreground leading-snug mt-0.5">
-													One World Trade Center, Suite 8500
-												</p>
-												<span className="text-[11px] text-muted-foreground block">
-													New York, NY 10007, United States
-												</span>
-											</div>
-										</div>
-
-										<div className="flex items-start gap-3.5">
-											<div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
-												<HugeiconsIcon icon={Clock01Icon} strokeWidth={2} className="size-4" />
-											</div>
-											<div>
-												<span className="text-xs text-muted-foreground block font-medium">
-													Follow-the-Sun Hubs
-												</span>
-												<p className="text-xs font-mono text-foreground mt-0.5">
-													London • Singapore • Manila • Dubai
-												</p>
-												<span className="text-[11px] text-muted-foreground block">
-													24/7 continuous shift coverage
-												</span>
-											</div>
-										</div>
+										{contactRows.map((c) => {
+											const icon =
+												c.kind === "phone"
+													? Call02Icon
+													: c.kind === "email"
+														? Mail01Icon
+														: c.kind === "address"
+															? Location01Icon
+															: Clock01Icon;
+											const href =
+												c.kind === "phone"
+													? `tel:${c.value.replace(/[^\d+]/g, "")}`
+													: c.kind === "email"
+														? `mailto:${c.value}`
+														: null;
+											return (
+												<div key={c.id} className="flex items-start gap-3.5">
+													<div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
+														<HugeiconsIcon icon={icon} strokeWidth={2} className="size-4" />
+													</div>
+													<div className="min-w-0">
+														<span className="text-xs text-muted-foreground block font-medium">
+															{c.label}
+														</span>
+														{href ? (
+															<a
+																href={href}
+																className="text-sm font-semibold text-foreground hover:text-forest-surface dark:hover:text-primary transition-colors block mt-0.5 break-all"
+															>
+																{c.value}
+															</a>
+														) : (
+															<p className="text-sm font-semibold text-foreground leading-snug mt-0.5">
+																{c.value}
+															</p>
+														)}
+													</div>
+												</div>
+											);
+										})}
 									</div>
 								</div>
 
@@ -586,24 +683,19 @@ export function MarketingHeader() {
 								<div className="pt-8 mt-8 border-t border-border/50">
 									<div className="flex items-center justify-between mb-5">
 										<span className="text-xs font-mono text-muted-foreground">
-											Follow Aura
+											Follow {(global?.brandName || "Aura").toUpperCase()}
 										</span>
 										<div className="flex items-center gap-1.5">
-											{[
-												{ label: "LinkedIn", href: "https://linkedin.com", icon: Linkedin01Icon },
-												{ label: "X", href: "https://x.com", icon: NewTwitterIcon },
-												{ label: "GitHub", href: "https://github.com", icon: GithubIcon },
-												{ label: "Instagram", href: "https://instagram.com", icon: InstagramIcon },
-											].map((soc) => (
+											{socialRows.map((soc) => (
 												<a
-													key={soc.label}
-													href={soc.href}
+													key={soc.id}
+													href={soc.url}
 													target="_blank"
 													rel="noopener noreferrer"
 													aria-label={soc.label}
 													className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground hover:text-foreground transition-colors"
 												>
-													<HugeiconsIcon icon={soc.icon} strokeWidth={2} className="size-3.5" />
+													<SocialPlatformIcon platform={soc.platform} className="size-3.5" />
 												</a>
 											))}
 										</div>
@@ -667,7 +759,7 @@ export function MarketingHeader() {
 										<span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-primary block mb-2">
 											Engagement Models
 										</span>
-										<h3 className="text-lg font-bold font-heading leading-snug mb-3">
+										<h3 className="text-sm sm:text-base font-medium font-heading tracking-normal leading-snug mb-3">
 											Capacity structured for your exact SLAs.
 										</h3>
 										<div className="divide-y divide-white/10 border-t border-white/10">
@@ -692,7 +784,7 @@ export function MarketingHeader() {
 										onClick={closeAll}
 										className="mt-4 inline-flex items-center justify-between rounded-lg bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground hover:bg-primary-hover transition-colors"
 									>
-										<span>Scope a Custom Pod</span>
+										<span>Build a Dedicated Team</span>
 										<HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} className="size-3.5" />
 									</Link>
 								</div>
@@ -716,35 +808,37 @@ export function MarketingHeader() {
 											<HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} className="size-3.5" />
 										</Link>
 									</div>
-									<div className="grid grid-cols-1 gap-1">
-										{HEADER_INDUSTRIES_ITEMS.map((item) => (
-											<MegaMenuRow
-												key={item.title}
-												item={item}
-												onSelect={closeAll}
-											/>
-										))}
+										{showIndustries && (
+											<div className="grid grid-cols-1 gap-1">
+												{HEADER_INDUSTRIES_ITEMS.map((item) => (
+													<MegaMenuRow
+														key={item.title}
+														item={item}
+														onSelect={closeAll}
+													/>
+												))}
+											</div>
+										)}
 									</div>
-								</div>
 
-								<div className="col-span-6 border-l border-border/60 pl-8">
-									<div className="pb-3 mb-3 border-b border-border/60">
-										<span className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
-											Enterprise Proof &amp; Infrastructure
-										</span>
-									</div>
-									<div className="grid grid-cols-1 gap-1">
-										{HEADER_SOLUTIONS_EXTRA.map((item) => (
-											<MegaMenuRow
-												key={item.title}
-												item={item}
-												onSelect={closeAll}
-											/>
-										))}
+									<div className="col-span-6 border-l border-border/60 pl-8">
+										<div className="pb-3 mb-3 border-b border-border/60">
+											<span className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+												Enterprise Proof &amp; Infrastructure
+											</span>
+										</div>
+										<div className="grid grid-cols-1 gap-1">
+											{visibleSolutionsExtra.map((item) => (
+												<MegaMenuRow
+													key={item.title}
+													item={item}
+													onSelect={closeAll}
+												/>
+											))}
+										</div>
 									</div>
 								</div>
-							</div>
-						)}
+							)}
 
 						{/* About Mega-Menu: Company, Leadership & Careers */}
 						{openMenu === "about" && (
@@ -756,7 +850,7 @@ export function MarketingHeader() {
 										</span>
 									</div>
 									<div className="grid grid-cols-3 gap-3">
-										{HEADER_ABOUT_ITEMS.map((item) => (
+										{visibleAboutItems.map((item) => (
 											<MegaMenuRow
 												key={item.title}
 												item={item}

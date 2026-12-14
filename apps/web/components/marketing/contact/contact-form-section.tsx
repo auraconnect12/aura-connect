@@ -1,24 +1,35 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
 	Call02Icon,
 	Mail01Icon,
 	Clock01Icon,
+	Location01Icon,
 	CheckmarkCircle02Icon,
 	ArrowRight01Icon,
 } from "@hugeicons/core-free-icons";
 import { Input } from "@workspace/ui/components/input";
 import { Textarea } from "@workspace/ui/components/textarea";
 import { Label } from "@workspace/ui/components/label";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@workspace/ui/components/select";
+import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { cn } from "@workspace/ui/lib/utils";
-import { BPO_SERVICES_CATALOG } from "@/components/marketing/services/services-data";
+import type { ContactFormPayload, ContactPagePayload, DynamicContactEntry } from "@workspace/db";
+import { BPO_SERVICES_CATALOG, type BpoService } from "@/components/marketing/services/services-data";
 
 type InquiryIntent = "proposal" | "careers" | "general";
 
-const INTENT_TABS: { value: InquiryIntent; label: string }[] = [
+const DEFAULT_INTENT_TABS: { value: InquiryIntent; label: string }[] = [
 	{ value: "proposal", label: "Client Scoping & Proposal" },
 	{ value: "careers", label: "Careers & Talent" },
 	{ value: "general", label: "General & Media" },
@@ -66,57 +77,155 @@ const NEXT_STEPS = [
 	},
 	{
 		step: "03",
-		title: "24-Hour Pod Proposal",
+		title: "24-Hour Team Proposal",
 		detail: "You receive a structured staffing blueprint, QA governance framework, and transparent monthly pricing.",
 	},
 ];
 
-export function ContactFormSection() {
+const MODEL_LABELS: Record<string, string> = {
+	dedicated: "Dedicated Teams",
+	shared: "Shared Operations",
+	project: "Project-Based",
+};
+
+const INDUSTRY_LABELS: Record<string, string> = {
+	fintech: "Fintech & Banking",
+	healthcare: "Healthcare & MedTech",
+	ecommerce: "E-Commerce & Retail",
+	saas: "SaaS & Cloud Platforms",
+	logistics: "Logistics & Supply Chain",
+	travel: "Travel & Hospitality",
+};
+
+const GENERAL_TOPICS = [
+	"Executive Briefing",
+	"Compliance & Security Packet",
+	"Privacy, Terms & Cookies",
+	"Press & Media",
+	"Strategic Partnership",
+];
+
+/** Maps `?intent=` (including marketing aliases like roi / security) to a form tab. */
+function resolveIntent(intentParam: string | null): InquiryIntent {
+	if (intentParam === "careers") return "careers";
+	if (intentParam === "general" || intentParam === "security") return "general";
+	return "proposal";
+}
+
+/** Maps `?intent=security` and `?topic=` to the General tab topic dropdown. */
+function resolveTopic(intentParam: string | null, topicParam: string | null): string {
+	if (intentParam === "security") return "Compliance & Security Packet";
+	if (topicParam === "privacy" || topicParam === "terms" || topicParam === "cookies") {
+		return "Privacy, Terms & Cookies";
+	}
+	return "Executive Briefing";
+}
+
+/** Builds a starting brief from `?model=`, `?industry=`, and `?intent=roi`. */
+function resolveInitialNotes(
+	intentParam: string | null,
+	modelParam: string | null,
+	industryParam: string | null,
+	estimateParam: string | null
+): string {
+	const lines: string[] = [];
+	if (estimateParam) {
+		lines.push(`Estimator configuration: ${estimateParam}.`);
+	} else if (intentParam === "roi") {
+		lines.push("Requesting a cost-savings and staffing estimate.");
+	}
+	const model = modelParam ? MODEL_LABELS[modelParam] : undefined;
+	if (model) lines.push(`Engagement model of interest: ${model}.`);
+	const industry = industryParam ? INDUSTRY_LABELS[industryParam] : undefined;
+	if (industry) lines.push(`Industry: ${industry}.`);
+	return lines.join(" ");
+}
+
+export function ContactFormSection({
+	formConfig,
+	pageConfig,
+	contacts,
+	services = BPO_SERVICES_CATALOG,
+}: {
+	formConfig?: ContactFormPayload;
+	pageConfig?: ContactPagePayload;
+	contacts?: DynamicContactEntry[];
+	services?: BpoService[];
+}) {
 	const searchParams = useSearchParams();
 	const serviceParam = searchParams.get("service");
 	const intentParam = searchParams.get("intent");
+	const emailParam = searchParams.get("email");
+	const modelParam = searchParams.get("model");
+	const industryParam = searchParams.get("industry");
+	const topicParam = searchParams.get("topic");
+	const seatsParam = searchParams.get("seats");
+	const coverageParam = searchParams.get("coverage");
+	const estimateParam = searchParams.get("estimate");
 
-	const [intent, setIntent] = React.useState<InquiryIntent>(() => {
-		if (intentParam === "careers") return "careers";
-		if (intentParam === "general") return "general";
-		return "proposal";
-	});
+	const seatTiers = formConfig?.seatTiers?.length ? formConfig.seatTiers : SEAT_TIERS;
+	const coverageModes = formConfig?.coverageModes?.length
+		? formConfig.coverageModes
+		: COVERAGE_MODES;
+	const careerHubs = formConfig?.careerHubs?.length ? formConfig.careerHubs : CAREER_HUBS;
+	const careerRoles = formConfig?.careerRoles?.length ? formConfig.careerRoles : CAREER_ROLES;
+	const generalTopics = formConfig?.generalTopics?.length
+		? formConfig.generalTopics
+		: GENERAL_TOPICS;
+	const intentTabs: { value: InquiryIntent; label: string }[] = [
+		{ value: "proposal", label: formConfig?.proposalTabLabel || DEFAULT_INTENT_TABS[0]!.label },
+		{ value: "careers", label: formConfig?.careersTabLabel || DEFAULT_INTENT_TABS[1]!.label },
+		{ value: "general", label: formConfig?.generalTabLabel || DEFAULT_INTENT_TABS[2]!.label },
+	];
+	const nextSteps = pageConfig?.nextSteps?.length ? pageConfig.nextSteps : NEXT_STEPS;
+
+	const [intent, setIntent] = React.useState<InquiryIntent>(() =>
+		resolveIntent(intentParam)
+	);
 
 	const [selectedService, setSelectedService] = React.useState<string>(() => {
-		const found = BPO_SERVICES_CATALOG.find((s) => s.id === serviceParam);
-		return found ? found.id : "customer-experience";
+		const found = services.find((s) => s.id === serviceParam);
+		return found ? found.id : services[0]?.id || "customer-experience";
 	});
-	const [seatTier, setSeatTier] = React.useState<string>("6–15 FTE");
-	const [coverageMode, setCoverageMode] = React.useState<string>("24/7 Follow-the-Sun");
-	const [careerHub, setCareerHub] = React.useState<string>("London EMEA");
-	const [careerRole, setCareerRole] = React.useState<string>("Customer Experience Specialist");
+	const [seatTier, setSeatTier] = React.useState<string>(() =>
+		seatsParam && seatTiers.includes(seatsParam) ? seatsParam : seatTiers[1] || "6–15 FTE"
+	);
+	const [coverageMode, setCoverageMode] = React.useState<string>(() =>
+		coverageParam && coverageModes.includes(coverageParam)
+			? coverageParam
+			: coverageModes[coverageModes.length - 1] || "24/7 Follow-the-Sun"
+	);
+	const [careerHub, setCareerHub] = React.useState<string>(() => careerHubs[1] || careerHubs[0] || "London EMEA");
+	const [careerRole, setCareerRole] = React.useState<string>(() => careerRoles[0] || "Customer Experience Specialist");
 
 	const [fullName, setFullName] = React.useState("");
-	const [email, setEmail] = React.useState("");
+	const [email, setEmail] = React.useState(() => emailParam ?? "");
 	const [organization, setOrganization] = React.useState("");
 	const [portfolioUrl, setPortfolioUrl] = React.useState("");
-	const [topic, setTopic] = React.useState("Executive Briefing");
-	const [notes, setNotes] = React.useState("");
+	const [topic, setTopic] = React.useState(() => resolveTopic(intentParam, topicParam));
+	const [notes, setNotes] = React.useState(() =>
+		resolveInitialNotes(intentParam, modelParam, industryParam, estimateParam)
+	);
 	const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
 	const [isSubmitting, setIsSubmitting] = React.useState(false);
 	const [receiptRef, setReceiptRef] = React.useState<string | null>(null);
 
 	// Sync state cleanly if user navigates between ?service= or ?intent= links
 	React.useEffect(() => {
-		if (intentParam === "careers" || intentParam === "general") {
-			setIntent(intentParam);
+		if (intentParam === "careers" || intentParam === "general" || intentParam === "security") {
+			setIntent(resolveIntent(intentParam));
+			setTopic(resolveTopic(intentParam, topicParam));
 		} else if (serviceParam) {
 			setIntent("proposal");
-			const match = BPO_SERVICES_CATALOG.find((s) => s.id === serviceParam);
+			const match = services.find((s) => s.id === serviceParam);
 			if (match) setSelectedService(match.id);
 		}
-	}, [serviceParam, intentParam]);
+		if (topicParam) setTopic(resolveTopic(intentParam, topicParam));
+	}, [serviceParam, intentParam, topicParam, services]);
 
-	const activeServiceObj = BPO_SERVICES_CATALOG.find(
-		(s) => s.id === selectedService
-	);
+	const activeServiceObj = services.find((s) => s.id === selectedService);
 
-	const handleSubmit = (e: React.FormEvent) => {
+	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
 		setErrorMessage(null);
 
@@ -138,12 +247,48 @@ export function ContactFormSection() {
 		}
 
 		setIsSubmitting(true);
-		// Simulate brief handoff confirmation while strictly client-side
-		setTimeout(() => {
-			const randomCode = Math.floor(1000 + Math.random() * 9000);
-			setReceiptRef(`AURA-${intent.toUpperCase().slice(0, 3)}-${randomCode}`);
+		try {
+			const res = await fetch("/api/leads", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					intent,
+					fullName: fullName.trim(),
+					workEmail: email.trim(),
+					company:
+						intent === "careers"
+							? `${careerHub} Hub`
+							: organization.trim() || "General Inquiry",
+					roleTitle: intent === "careers" ? careerRole : topic,
+					serviceInterest:
+						intent === "proposal"
+							? activeServiceObj?.title || "Customer Experience"
+							: intent === "careers"
+								? careerRole
+								: topic,
+					engagementModel: modelParam ? (MODEL_LABELS[modelParam] ?? modelParam) : "",
+					estimatedSeats: intent === "proposal" ? seatTier : "",
+					coverageWindow: intent === "proposal" ? coverageMode : "",
+					timeline: modelParam || "Standard",
+					message: portfolioUrl ? `${notes.trim()}\nReference: ${portfolioUrl}` : notes.trim(),
+					sourcePage: "/contact",
+				}),
+			});
+			const data = (await res.json()) as {
+				ok?: boolean;
+				referenceCode?: string;
+				error?: string;
+			};
+			if (!res.ok || !data.referenceCode) {
+				setErrorMessage(data.error || "Unable to submit inquiry. Please retry.");
+				return;
+			}
+			setReceiptRef(data.referenceCode);
+		} catch {
+			setErrorMessage("Network error while submitting your inquiry.");
+		} finally {
 			setIsSubmitting(false);
-		}, 350);
+		}
 	};
 
 	const resetForm = () => {
@@ -159,66 +304,112 @@ export function ContactFormSection() {
 					{/* ── Left Column: Editorial Lead-In, SLA Process & Direct Channels ── */}
 					<div className="lg:col-span-5 flex flex-col">
 						<span className="font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-forest-surface dark:text-primary mb-3 block">
-							Contact Operations
+							{pageConfig?.eyebrow || "Contact Operations"}
 						</span>
 
-						<h1 className="text-4xl sm:text-5xl font-bold font-heading tracking-tight text-foreground leading-[1.08] mb-5">
-							Speak directly with our solutions directors.
+						<h1 className="text-3xl sm:text-4xl lg:text-[2.7rem] font-bold font-heading tracking-[-0.005em] text-foreground leading-[1.18] mb-5">
+							{pageConfig?.headline || "Speak directly with our solutions directors."}
 						</h1>
 
 						<p className="text-base sm:text-lg text-muted-foreground leading-relaxed mb-8 font-normal">
-							Zero generic call loops or automated sales delays. Every operational brief is reviewed directly by a senior delivery lead.
+							{pageConfig?.subtext ||
+								"Zero generic call loops or automated sales delays. Every operational brief is reviewed directly by a senior delivery lead."}
 						</p>
 
-						{/* Direct Channels Ledger */}
+						{/* Direct Channels Ledger (Dynamic from Site Settings or Contact Page fallback) */}
 						<div className="rounded-xl border border-border/75 bg-muted/25 divide-y divide-border/60 mb-10">
-							<div className="p-4 sm:p-5 flex items-start gap-3.5">
-								<div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-background border border-border/70 text-foreground">
-									<HugeiconsIcon icon={Call02Icon} strokeWidth={2} className="size-4" />
-								</div>
-								<div>
-									<span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground block">
-										Enterprise Desk
-									</span>
-									<a
-										href="tel:+18004822872"
-										className="text-sm font-semibold text-foreground hover:text-forest-surface dark:hover:text-primary transition-colors mt-0.5 block"
-									>
-										+1 (800) 482-AURA
-									</a>
-								</div>
-							</div>
+							{contacts && contacts.length > 0 ? (
+								contacts.map((c) => {
+									const icon =
+										c.kind === "phone"
+											? Call02Icon
+											: c.kind === "email"
+												? Mail01Icon
+												: c.kind === "address"
+													? Location01Icon
+													: Clock01Icon;
+									const href =
+										c.kind === "phone"
+											? `tel:${c.value.replace(/[^\d+]/g, "")}`
+											: c.kind === "email"
+												? `mailto:${c.value}`
+												: null;
+									return (
+										<div key={c.id} className="p-4 sm:p-5 flex items-start gap-3.5">
+											<div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-background border border-border/70 text-foreground">
+												<HugeiconsIcon icon={icon} strokeWidth={2} className="size-4" />
+											</div>
+											<div>
+												<span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground block">
+													{c.label}
+												</span>
+												{href ? (
+													<a
+														href={href}
+														className="text-sm font-semibold text-foreground hover:text-forest-surface dark:hover:text-primary transition-colors mt-0.5 block"
+													>
+														{c.value}
+													</a>
+												) : (
+													<span className="text-sm font-semibold text-foreground mt-0.5 block">
+														{c.value}
+													</span>
+												)}
+											</div>
+										</div>
+									);
+								})
+							) : (
+								<>
+									<div className="p-4 sm:p-5 flex items-start gap-3.5">
+										<div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-background border border-border/70 text-foreground">
+											<HugeiconsIcon icon={Call02Icon} strokeWidth={2} className="size-4" />
+										</div>
+										<div>
+											<span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground block">
+												Enterprise Desk
+											</span>
+											<a
+												href={`tel:${(pageConfig?.phoneDisplay || "+18004822872").replace(/[^+\d]/g, "")}`}
+												className="text-sm font-semibold text-foreground hover:text-forest-surface dark:hover:text-primary transition-colors mt-0.5 block"
+											>
+												{pageConfig?.phoneDisplay || "+1 (800) 482-AURA"}
+											</a>
+										</div>
+									</div>
 
-							<div className="p-4 sm:p-5 flex items-start gap-3.5">
-								<div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-background border border-border/70 text-foreground">
-									<HugeiconsIcon icon={Mail01Icon} strokeWidth={2} className="size-4" />
-								</div>
-								<div>
-									<span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground block">
-										Client Scoping &amp; Proposals
-									</span>
-									<a
-										href="mailto:enterprise@aura.com"
-										className="text-sm font-semibold text-foreground hover:text-forest-surface dark:hover:text-primary transition-colors mt-0.5 block"
-									>
-										enterprise@aura.com
-									</a>
-								</div>
-							</div>
+									<div className="p-4 sm:p-5 flex items-start gap-3.5">
+										<div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-background border border-border/70 text-foreground">
+											<HugeiconsIcon icon={Mail01Icon} strokeWidth={2} className="size-4" />
+										</div>
+										<div>
+											<span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground block">
+												Client Scoping &amp; Proposals
+											</span>
+											<a
+												href={`mailto:${pageConfig?.emailDisplay || "enterprise@aura.com"}`}
+												className="text-sm font-semibold text-foreground hover:text-forest-surface dark:hover:text-primary transition-colors mt-0.5 block"
+											>
+												{pageConfig?.emailDisplay || "enterprise@aura.com"}
+											</a>
+										</div>
+									</div>
 
-							<div className="p-4 sm:p-5 flex items-start gap-3.5">
-								<div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-background border border-border/70 text-foreground">
-									<HugeiconsIcon icon={Clock01Icon} strokeWidth={2} className="size-4" />
-								</div>
-								<div>
-									<span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground block">
-										First-Response SLA
-									</span>
-									<span className="text-sm font-semibold text-foreground mt-0.5 block">
-										Under 15 minutes during business coverage
-									</span>
-								</div>
-							</div>
+									<div className="p-4 sm:p-5 flex items-start gap-3.5">
+										<div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-background border border-border/70 text-foreground">
+											<HugeiconsIcon icon={Clock01Icon} strokeWidth={2} className="size-4" />
+										</div>
+										<div>
+											<span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground block">
+												First-Response SLA
+											</span>
+											<span className="text-sm font-semibold text-foreground mt-0.5 block">
+												{pageConfig?.slaTargetText || "Under 15 minutes during business coverage"}
+											</span>
+										</div>
+									</div>
+								</>
+							)}
 						</div>
 
 						{/* What Happens Next Timeline */}
@@ -227,13 +418,13 @@ export function ContactFormSection() {
 								What Happens After Submission
 							</span>
 							<div className="space-y-4 border-l border-border/75 pl-4">
-								{NEXT_STEPS.map((item) => (
+								{nextSteps.map((item) => (
 									<div key={item.step}>
 										<div className="flex items-baseline gap-2.5">
 											<span className="font-mono text-xs font-bold text-forest-surface dark:text-primary">
 												{item.step}
 											</span>
-											<h2 className="text-sm font-bold font-heading text-foreground">
+											<h2 className="text-xs sm:text-sm font-medium font-heading tracking-[-0.005em] text-foreground">
 												{item.title}
 											</h2>
 										</div>
@@ -249,37 +440,32 @@ export function ContactFormSection() {
 					{/* ── Right Column: Multi-Intent Architectural Form Panel ── */}
 					<div className="lg:col-span-7 w-full">
 						<div className="rounded-xl border border-border/75 bg-card p-6 sm:p-8 lg:p-10">
-							{/* Intent Switcher Tabs (Architectural Underline Pattern) */}
-							<div
-								role="tablist"
-								aria-label="Select inquiry type"
-								className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-border/60 mb-8"
+							{/* Intent Switcher Tabs (@workspace/ui Tabs line variant) */}
+							<Tabs
+								value={intent}
+								onValueChange={(value) => {
+									setIntent(value as InquiryIntent);
+									setErrorMessage(null);
+									setReceiptRef(null);
+								}}
+								className="mb-8"
 							>
-								{INTENT_TABS.map((tab) => {
-									const isActive = intent === tab.value;
-									return (
-										<button
+								<TabsList
+									variant="line"
+									aria-label="Select inquiry type"
+									className="w-full justify-start gap-x-6 flex-wrap h-auto rounded-none p-0 pb-0"
+								>
+									{intentTabs.map((tab) => (
+										<TabsTrigger
 											key={tab.value}
-											role="tab"
-											type="button"
-											aria-selected={isActive}
-											onClick={() => {
-												setIntent(tab.value);
-												setErrorMessage(null);
-												setReceiptRef(null);
-											}}
-											className={cn(
-												"pb-3 text-xs sm:text-sm font-medium border-b-2 transition-colors cursor-pointer whitespace-nowrap",
-												isActive
-													? "border-foreground text-foreground font-semibold dark:border-primary dark:text-primary"
-													: "border-transparent text-muted-foreground hover:text-foreground"
-											)}
+											value={tab.value}
+											className="flex-none pb-3 pt-0 px-0 text-xs sm:text-sm cursor-pointer data-active:font-semibold"
 										>
 											{tab.label}
-										</button>
-									);
-								})}
-							</div>
+										</TabsTrigger>
+									))}
+								</TabsList>
+							</Tabs>
 
 							{/* ── Confirmation State Card ── */}
 							{receiptRef ? (
@@ -296,17 +482,13 @@ export function ContactFormSection() {
 											<span className="font-mono text-xs uppercase tracking-wider text-forest-surface dark:text-primary font-bold block mb-1">
 												Brief Logged • Ref {receiptRef}
 											</span>
-											<h2 className="text-2xl font-bold font-heading text-foreground">
-												Thank you, {fullName}.
+											<h2 className="text-xl font-medium font-heading tracking-normal text-foreground">
+												{formConfig?.thankYouTitle || `Thank you, ${fullName}.`}
 											</h2>
 											<p className="text-sm text-muted-foreground mt-1.5 leading-relaxed">
-												Your submission has been routed to our{" "}
-												{intent === "proposal"
-													? "Solutions Engineering Desk"
-													: intent === "careers"
-														? "People Excellence Team"
-														: "Executive Operations Desk"}
-												. Expect a direct response at <span className="text-foreground font-medium">{email}</span>.
+												{formConfig?.thankYouMessage ||
+													`Your submission has been routed to our solutions desk. Expect a direct response at ${email}.`}{" "}
+												Confirmation sent to <span className="text-foreground font-medium">{email}</span>.
 											</p>
 										</div>
 									</div>
@@ -317,7 +499,7 @@ export function ContactFormSection() {
 												Routing Track
 											</span>
 											<span className="font-semibold text-foreground">
-												{INTENT_TABS.find((t) => t.value === intent)?.label}
+												{intentTabs.find((t) => t.value === intent)?.label}
 											</span>
 										</div>
 										{intent === "proposal" && (
@@ -380,7 +562,7 @@ export function ContactFormSection() {
 											<Input
 												id="contact-name"
 												type="text"
-												placeholder="Elena Rostova"
+												placeholder="Jordan Ellis"
 												value={fullName}
 												onChange={(e) => setFullName(e.target.value)}
 												className="h-11 px-3.5 border-border/80 bg-background"
@@ -395,7 +577,7 @@ export function ContactFormSection() {
 											<Input
 												id="contact-email"
 												type="email"
-												placeholder="elena@company.com"
+												placeholder="jordan@company.com"
 												value={email}
 												onChange={(e) => setEmail(e.target.value)}
 												className="h-11 px-3.5 border-border/80 bg-background"
@@ -415,7 +597,7 @@ export function ContactFormSection() {
 													<Input
 														id="contact-company"
 														type="text"
-														placeholder="PayPulse Global"
+														placeholder="Northwind Retail"
 														value={organization}
 														onChange={(e) => setOrganization(e.target.value)}
 														className="h-11 px-3.5 border-border/80 bg-background"
@@ -427,18 +609,30 @@ export function ContactFormSection() {
 													<Label htmlFor="contact-practice">
 														Primary Practice
 													</Label>
-													<select
-														id="contact-practice"
+													<Select
 														value={selectedService}
-														onChange={(e) => setSelectedService(e.target.value)}
-														className="h-11 w-full rounded-lg border border-border/80 bg-background px-3.5 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+														onValueChange={(value) => {
+															if (value !== null) setSelectedService(value);
+														}}
 													>
-														{BPO_SERVICES_CATALOG.map((service) => (
-															<option key={service.id} value={service.id}>
-																{service.number} — {service.title}
-															</option>
-														))}
-													</select>
+														<SelectTrigger
+															id="contact-practice"
+															className="h-11 w-full border-border/80 bg-background px-3.5 text-sm"
+														>
+															<SelectValue>
+																{activeServiceObj
+																	? `${activeServiceObj.number} — ${activeServiceObj.title}`
+																	: "Select practice"}
+															</SelectValue>
+														</SelectTrigger>
+														<SelectContent alignItemWithTrigger={false}>
+															{services.map((service) => (
+																<SelectItem key={service.id} value={service.id}>
+																	{service.number} — {service.title}
+																</SelectItem>
+															))}
+														</SelectContent>
+													</Select>
 												</div>
 											</div>
 
@@ -446,7 +640,7 @@ export function ContactFormSection() {
 											<div className="space-y-2.5">
 												<Label>Estimated Seat Capacity</Label>
 												<div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-													{SEAT_TIERS.map((tier) => (
+													{seatTiers.map((tier) => (
 														<button
 															key={tier}
 															type="button"
@@ -468,7 +662,7 @@ export function ContactFormSection() {
 											<div className="space-y-2.5">
 												<Label>Target Coverage Window</Label>
 												<div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-													{COVERAGE_MODES.map((mode) => (
+													{coverageModes.map((mode) => (
 														<button
 															key={mode}
 															type="button"
@@ -491,37 +685,65 @@ export function ContactFormSection() {
 									{/* Intent 2: Careers & Talent Fields */}
 									{intent === "careers" && (
 										<>
+											<div className="rounded-lg border border-border/75 bg-muted/30 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+												<span className="text-muted-foreground">
+													Looking to apply directly with your CV for an active opening?
+												</span>
+												<Link
+													href="/careers#open-positions"
+													className="inline-flex items-center gap-1 font-semibold text-forest-surface hover:underline shrink-0"
+												>
+													<span>View Live Job Board</span>
+													<HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} className="size-3.5" />
+												</Link>
+											</div>
 											<div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
 												<div className="space-y-2">
 													<Label htmlFor="career-role">Target Role</Label>
-													<select
-														id="career-role"
+													<Select
 														value={careerRole}
-														onChange={(e) => setCareerRole(e.target.value)}
-														className="h-11 w-full rounded-lg border border-border/80 bg-background px-3.5 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+														onValueChange={(value) => {
+															if (value !== null) setCareerRole(value);
+														}}
 													>
-														{CAREER_ROLES.map((role) => (
-															<option key={role} value={role}>
-																{role}
-															</option>
-														))}
-													</select>
+														<SelectTrigger
+															id="career-role"
+															className="h-11 w-full border-border/80 bg-background px-3.5 text-sm"
+														>
+															<SelectValue>{careerRole}</SelectValue>
+														</SelectTrigger>
+														<SelectContent alignItemWithTrigger={false}>
+															{careerRoles.map((role) => (
+																<SelectItem key={role} value={role}>
+																	{role}
+																</SelectItem>
+															))}
+														</SelectContent>
+													</Select>
 												</div>
 
 												<div className="space-y-2">
 													<Label htmlFor="career-hub">Preferred Hub</Label>
-													<select
-														id="career-hub"
+													<Select
 														value={careerHub}
-														onChange={(e) => setCareerHub(e.target.value)}
-														className="h-11 w-full rounded-lg border border-border/80 bg-background px-3.5 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+														onValueChange={(value) => {
+															if (value !== null) setCareerHub(value);
+														}}
 													>
-														{CAREER_HUBS.map((hub) => (
-															<option key={hub} value={hub}>
-																{hub}
-															</option>
-														))}
-													</select>
+														<SelectTrigger
+															id="career-hub"
+															className="h-11 w-full border-border/80 bg-background px-3.5 text-sm"
+														>
+															<SelectValue>{careerHub}</SelectValue>
+														</SelectTrigger>
+														<SelectContent alignItemWithTrigger={false}>
+															{careerHubs.map((hub) => (
+																<SelectItem key={hub} value={hub}>
+																	{hub}
+																</SelectItem>
+															))}
+														</SelectContent>
+													</Select>
 												</div>
 											</div>
 
@@ -558,17 +780,26 @@ export function ContactFormSection() {
 
 											<div className="space-y-2">
 												<Label htmlFor="general-topic">Inquiry Topic</Label>
-												<select
-													id="general-topic"
+												<Select
 													value={topic}
-													onChange={(e) => setTopic(e.target.value)}
-													className="h-11 w-full rounded-lg border border-border/80 bg-background px-3.5 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+													onValueChange={(value) => {
+														if (value !== null) setTopic(value);
+													}}
 												>
-													<option value="Executive Briefing">Executive Briefing</option>
-													<option value="Compliance & Security Packet">Compliance &amp; Security Packet</option>
-													<option value="Press & Media">Press &amp; Media</option>
-													<option value="Strategic Partnership">Strategic Partnership</option>
-												</select>
+													<SelectTrigger
+														id="general-topic"
+														className="h-11 w-full border-border/80 bg-background px-3.5 text-sm"
+													>
+														<SelectValue>{topic}</SelectValue>
+													</SelectTrigger>
+													<SelectContent alignItemWithTrigger={false}>
+														{generalTopics.map((option) => (
+															<SelectItem key={option} value={option}>
+																{option}
+															</SelectItem>
+														))}
+													</SelectContent>
+												</Select>
 											</div>
 										</div>
 									)}

@@ -1,18 +1,51 @@
-import { PlannedPageShell } from "@/components/marketing/layout/planned-page-shell";
+import { notFound } from "next/navigation";
+import type { SiteSettingsPayload } from "@workspace/db";
+import {
+	CareersHeroSection,
+	CareersJobBoard,
+	CareersAcademySection,
+	CareersStandardsSection,
+} from "@/components/marketing/careers";
+import { CAREER_DEPARTMENTS, CAREER_HUBS } from "@/lib/cms/careers-data";
+import { getCachedJobs, getCachedSection } from "@/lib/cms/server";
 
 export const metadata = {
-	title: "Careers | Aura BPO",
+	title: "Careers & Open Positions | Aura BPO",
 	description:
-		"Join Aura's global operations teams across customer experience, technical support, QA governance, and delivery management.",
+		"Explore open operations, technical support, QA coaching, and leadership roles across Aura's New York, London, Singapore, Manila, and remote hubs.",
 };
 
-export default function CareersPage() {
+export default async function CareersPage() {
+	const [jobs, settings] = await Promise.all([
+		getCachedJobs(),
+		getCachedSection<SiteSettingsPayload>("site.settings"),
+	]);
+
+	if (settings?.visibility?.pages?.careers === false) {
+		notFound();
+	}
+
+	const vis = settings?.visibility?.careersSections;
+
 	return (
-		<PlannedPageShell
-			eyebrow="Global Talent"
-			title="Build your career at the forefront of customer operations."
-			description="Aura invests in long-term operational specialists, QA coaches, and multilingual pod leads across our New York, London, Singapore, and Manila hubs."
-			statusNote="Our dedicated Talent & Careers portal is coming soon — submit your inquiry directly to connect with our hiring leads."
-		/>
+		<div className="flex flex-col w-full overflow-hidden">
+			{/* Section 1: Editorial Careers Hero + Benchmarks */}
+			{vis?.hero !== false && <CareersHeroSection openRolesCount={jobs.length} />}
+
+			{/* Section 2: Searchable & Filterable Live Job Board */}
+			{vis?.jobBoard !== false && (
+				<CareersJobBoard
+					jobs={jobs}
+					departments={CAREER_DEPARTMENTS}
+					hubs={CAREER_HUBS}
+				/>
+			)}
+
+			{/* Section 3: Aura Academy & 4-Stage Career Progression Ladder */}
+			{vis?.academy !== false && <CareersAcademySection />}
+
+			{/* Section 4: Benefits, 4-Step Hiring Process & Recruitment Safety Notice */}
+			{vis?.standards !== false && <CareersStandardsSection />}
+		</div>
 	);
 }

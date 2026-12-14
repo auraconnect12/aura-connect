@@ -15,142 +15,134 @@ export interface TeamMember {
   role: string;
   specialty: string;
   image: string;
-  socials: {
+  socials?: {
     icon: React.ReactNode;
     label: string;
     link: string;
   }[];
+  linkedinUrl?: string;
+  xUrl?: string;
+  githubUrl?: string;
+  email?: string;
 }
 
+type SocialKind = "x" | "github";
+
+function resolveMemberSocials(member: TeamMember): NonNullable<TeamMember["socials"]> {
+  if (member.socials && member.socials.length > 0) {
+    return member.socials;
+  }
+  const items: NonNullable<TeamMember["socials"]> = [];
+  if (member.linkedinUrl) {
+    items.push({
+      icon: <HugeiconsIcon icon={Linkedin01Icon} strokeWidth={2} className="size-4" />,
+      label: `${member.name} on LinkedIn`,
+      link: member.linkedinUrl,
+    });
+  }
+  if (member.xUrl) {
+    items.push({
+      icon: <HugeiconsIcon icon={NewTwitterIcon} strokeWidth={2} className="size-4" />,
+      label: `${member.name} on X`,
+      link: member.xUrl,
+    });
+  }
+  if (member.githubUrl) {
+    items.push({
+      icon: <HugeiconsIcon icon={GithubIcon} strokeWidth={2} className="size-4" />,
+      label: `${member.name} on GitHub`,
+      link: member.githubUrl,
+    });
+  }
+  if (member.email) {
+    items.push({
+      icon: <HugeiconsIcon icon={Mail01Icon} strokeWidth={2} className="size-4" />,
+      label: `Email ${member.name}`,
+      link: `mailto:${member.email}`,
+    });
+  }
+  return items;
+}
+
+function buildSocials(name: string, email: string, third: SocialKind): TeamMember["socials"] {
+  return [
+    {
+      icon: <HugeiconsIcon icon={Linkedin01Icon} strokeWidth={2} className="size-4" />,
+      label: `${name} on LinkedIn`,
+      link: "https://linkedin.com",
+    },
+    third === "x"
+      ? {
+          icon: <HugeiconsIcon icon={NewTwitterIcon} strokeWidth={2} className="size-4" />,
+          label: `${name} on X`,
+          link: "https://x.com",
+        }
+      : {
+          icon: <HugeiconsIcon icon={GithubIcon} strokeWidth={2} className="size-4" />,
+          label: `${name} on GitHub`,
+          link: "https://github.com",
+        },
+    {
+      icon: <HugeiconsIcon icon={Mail01Icon} strokeWidth={2} className="size-4" />,
+      label: `Email ${name}`,
+      link: `mailto:${email}`,
+    },
+  ];
+}
+
+// Leadership identities are intentionally distinct from client testimonial
+// authors so no person appears as both Aura staff and an external client.
 export const DEFAULT_BPO_TEAM: TeamMember[] = [
   {
-    name: "Marcus Vance",
+    name: "Daniel Whitmore",
     role: "Chief Operating Officer",
-    specialty: "Ex-Zendesk • 16 yrs CX Operations",
+    specialty: "16 yrs Global CX Operations",
     image:
-      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80",
-    socials: [
-      {
-        icon: (
-          <HugeiconsIcon icon={Linkedin01Icon} strokeWidth={2} className="size-4" />
-        ),
-        label: "Marcus Vance on LinkedIn",
-        link: "https://linkedin.com",
-      },
-      {
-        icon: (
-          <HugeiconsIcon icon={NewTwitterIcon} strokeWidth={2} className="size-4" />
-        ),
-        label: "Marcus Vance on X",
-        link: "https://x.com",
-      },
-      {
-        icon: (
-          <HugeiconsIcon icon={Mail01Icon} strokeWidth={2} className="size-4" />
-        ),
-        label: "Email Marcus Vance",
-        link: "mailto:marcus@aura.com",
-      },
-    ],
+      "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=800&q=80",
+    socials: buildSocials("Daniel Whitmore", "daniel@aura.com", "x"),
   },
   {
-    name: "Elena Rostova",
+    name: "Amara Okafor",
     role: "VP of Workforce & QA",
     specialty: "Specialized in 24/7 Elastic Capacity",
     image:
-      "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=80",
-    socials: [
-      {
-        icon: (
-          <HugeiconsIcon icon={Linkedin01Icon} strokeWidth={2} className="size-4" />
-        ),
-        label: "Elena Rostova on LinkedIn",
-        link: "https://linkedin.com",
-      },
-      {
-        icon: (
-          <HugeiconsIcon icon={NewTwitterIcon} strokeWidth={2} className="size-4" />
-        ),
-        label: "Elena Rostova on X",
-        link: "https://x.com",
-      },
-      {
-        icon: (
-          <HugeiconsIcon icon={Mail01Icon} strokeWidth={2} className="size-4" />
-        ),
-        label: "Email Elena Rostova",
-        link: "mailto:elena@aura.com",
-      },
-    ],
+      "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=800&q=80",
+    socials: buildSocials("Amara Okafor", "amara@aura.com", "x"),
   },
   {
-    name: "Tariq Al-Mansoor",
+    name: "Imran Siddiqui",
     role: "Head of SLA & Governance",
     specialty: "Fintech & Incident Triage Lead",
     image:
-      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=800&q=80",
-    socials: [
-      {
-        icon: (
-          <HugeiconsIcon icon={Linkedin01Icon} strokeWidth={2} className="size-4" />
-        ),
-        label: "Tariq Al-Mansoor on LinkedIn",
-        link: "https://linkedin.com",
-      },
-      {
-        icon: (
-          <HugeiconsIcon icon={GithubIcon} strokeWidth={2} className="size-4" />
-        ),
-        label: "Tariq Al-Mansoor on GitHub",
-        link: "https://github.com",
-      },
-      {
-        icon: (
-          <HugeiconsIcon icon={Mail01Icon} strokeWidth={2} className="size-4" />
-        ),
-        label: "Email Tariq Al-Mansoor",
-        link: "mailto:tariq@aura.com",
-      },
-    ],
+      "https://images.unsplash.com/photo-1547425260-76bcadfb4f2c?auto=format&fit=crop&w=800&q=80",
+    socials: buildSocials("Imran Siddiqui", "imran@aura.com", "github"),
   },
   {
-    name: "Sarah Jenkins",
+    name: "Nadia Laurent",
     role: "Director of Global Delivery",
-    specialty: "Multilingual Follow-the-Sun Pods",
+    specialty: "Multilingual 24/7 Operations",
     image:
-      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
-    socials: [
-      {
-        icon: (
-          <HugeiconsIcon icon={Linkedin01Icon} strokeWidth={2} className="size-4" />
-        ),
-        label: "Sarah Jenkins on LinkedIn",
-        link: "https://linkedin.com",
-      },
-      {
-        icon: (
-          <HugeiconsIcon icon={NewTwitterIcon} strokeWidth={2} className="size-4" />
-        ),
-        label: "Sarah Jenkins on X",
-        link: "https://x.com",
-      },
-      {
-        icon: (
-          <HugeiconsIcon icon={Mail01Icon} strokeWidth={2} className="size-4" />
-        ),
-        label: "Email Sarah Jenkins",
-        link: "mailto:sarah@aura.com",
-      },
-    ],
+      "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=800&q=80",
+    socials: buildSocials("Nadia Laurent", "nadia@aura.com", "x"),
   },
 ];
 
+
 interface Team02Props {
   team?: TeamMember[];
+  eyebrow?: string;
+  headline?: string;
+  subtext?: string;
   className?: string;
 }
 
-export function Team02({ team = DEFAULT_BPO_TEAM, className }: Team02Props) {
+export function Team02({
+  team = DEFAULT_BPO_TEAM,
+  eyebrow,
+  headline,
+  subtext,
+  className,
+}: Team02Props) {
   return (
     <section
       id="team"
@@ -173,14 +165,15 @@ export function Team02({ team = DEFAULT_BPO_TEAM, className }: Team02Props) {
           >
             <div className="max-w-2xl">
               <span className="text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-forest-surface dark:text-primary font-mono mb-3 block">
-                Executive Leadership
+                {eyebrow || "Executive Leadership"}
               </span>
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-foreground font-heading leading-[1.15]">
-                Engineered by veterans of enterprise scale.
+              <h2 className="text-2xl sm:text-3xl lg:text-[2.3rem] font-bold tracking-[-0.005em] text-foreground font-heading leading-[1.2]">
+                {headline || "Engineered by veterans of enterprise scale."}
               </h2>
             </div>
             <p className="text-base sm:text-lg text-muted-foreground max-w-md leading-relaxed">
-              Our operations directors and QA architects bring decades of collective governance across high-stakes customer care and technical helpdesks.
+              {subtext ||
+                "Our operations directors and QA architects bring decades of collective governance across high-stakes customer care and technical helpdesks."}
             </p>
           </motion.div>
 
@@ -218,7 +211,7 @@ export function Team02({ team = DEFAULT_BPO_TEAM, className }: Team02Props) {
 
                     {/* Social Action Buttons */}
                     <div className="flex items-center gap-1.5 shrink-0">
-                      {member.socials.map((social, idx) => (
+                      {resolveMemberSocials(member).map((social, idx) => (
                         <a
                           key={idx}
                           href={social.link}
@@ -236,7 +229,7 @@ export function Team02({ team = DEFAULT_BPO_TEAM, className }: Team02Props) {
 
                 {/* Name, Role & Specialty Details */}
                 <div className="flex flex-col mt-3.5 sm:mt-4 w-full">
-                  <h3 className="text-lg sm:text-xl font-bold text-foreground font-heading tracking-tight leading-snug group-hover:text-primary transition-colors">
+                  <h3 className="text-base sm:text-lg font-medium text-foreground font-heading tracking-normal leading-snug group-hover:text-primary transition-colors">
                     {member.name}
                   </h3>
                   <p className="text-xs sm:text-[13px] font-mono font-medium text-forest-surface dark:text-primary mt-0.5">

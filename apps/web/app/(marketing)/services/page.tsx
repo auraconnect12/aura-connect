@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import {
 	ServicesHeroSection,
 	ServicesCatalogSection,
@@ -5,7 +6,14 @@ import {
 	ServiceDeploymentSection,
 	ServiceFaqSection,
 } from "@/components/marketing/services";
+import { PodRoiEstimator } from "@/components/marketing/estimator/pod-roi-estimator";
 import { CtaSection } from "@/components/marketing/home/cta-section";
+import type { ServicesPagePayload, SiteSettingsPayload } from "@workspace/db";
+import {
+	getCachedSection,
+	getCachedServices,
+	type HomeCtaPayload,
+} from "@/lib/cms/server";
 
 export const metadata = {
 	title: "Services & Capabilities | Aura BPO",
@@ -13,26 +21,42 @@ export const metadata = {
 		"Explore Aura's seven dedicated BPO practices: Customer Experience, Lead Generation, Technical Support, Back-Office Operations, Finance, HR Support, and Digital Creative.",
 };
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+	const [services, servicesPage, cta, settings] = await Promise.all([
+		getCachedServices(),
+		getCachedSection<ServicesPagePayload>("services.page"),
+		getCachedSection<HomeCtaPayload>("home.cta"),
+		getCachedSection<SiteSettingsPayload>("site.settings"),
+	]);
+
+	if (settings?.visibility?.pages?.services === false) {
+		notFound();
+	}
+
+	const vis = settings?.visibility?.servicesSections;
+
 	return (
 		<div className="flex flex-col w-full overflow-hidden">
 			{/* Section 1: Architectural Editorial Hero & Operations Mosaic */}
-			<ServicesHeroSection />
+			{vis?.hero !== false && <ServicesHeroSection content={servicesPage} />}
 
-			{/* Section 2: Filterable 7-Practice Catalog (Featured Card + Symmetrical Grid) */}
-			<ServicesCatalogSection />
+			{/* Section 2: Filterable 7-Practice Catalog */}
+			{vis?.catalog !== false && <ServicesCatalogSection services={services} />}
 
 			{/* Section 3: Dark Forest Enterprise Operational Governance */}
-			<ServiceDeliverySection />
+			{vis?.delivery !== false && <ServiceDeliverySection content={servicesPage} />}
 
 			{/* Section 4: 14-Day Launch Cadence */}
-			<ServiceDeploymentSection />
+			{vis?.deployment !== false && <ServiceDeploymentSection content={servicesPage} />}
 
 			{/* Section 5: Procurement & Operations FAQ */}
-			<ServiceFaqSection />
+			{vis?.faq !== false && <ServiceFaqSection />}
 
-			{/* Section 6: Closing Enterprise Action Card */}
-			<CtaSection />
+			{/* Section 6: Interactive Pod & ROI Estimator */}
+			{vis?.estimator !== false && <PodRoiEstimator />}
+
+			{/* Section 7: Closing Enterprise Action Card */}
+			{vis?.cta !== false && <CtaSection content={cta} />}
 		</div>
 	);
 }

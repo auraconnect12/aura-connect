@@ -186,10 +186,10 @@ export function HalftonePatternHero({
 
   const isDark = SITE_FEATURES.enableDarkMode && mounted && resolvedTheme === "dark";
 
-  // Light mode: Deep forest pine (#112B1B) with Electric Parrot (#C7E96B) hover
-  // Dark mode: Soft sage (#C4D6C8) with Electric Parrot (#C7E96B) hover
-  const activeInkHex = palette?.ink || (isDark ? "#C4D6C8" : "#112B1B");
-  const activeWarmHex = palette?.warm || "#C7E96B";
+  // Light mode: Midnight Navy (#0F1523) with Ocean Cyan (#17ACBA) hover
+  // Dark mode: Cool slate (#CBD5E1) with Ocean Cyan (#17ACBA) hover
+  const activeInkHex = palette?.ink || (isDark ? "#CBD5E1" : "#0F1523");
+  const activeWarmHex = palette?.warm || "#17ACBA";
 
   React.useEffect(() => {
     const container = containerRef.current;

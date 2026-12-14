@@ -27,44 +27,44 @@ const ENGAGEMENT_MODELS: EngagementModel[] = [
 		title: "Dedicated Teams",
 		hook: "100% full-time specialists tailored exclusively to your brand.",
 		description:
-			"Engineered for high-growth tech scaleups and enterprise brands requiring complete brand voice immersion, direct ticketing access, and dedicated team leadership.",
+			"Built for growing businesses and established enterprises that need full brand immersion, direct helpdesk workflows, and hands-on team leadership.",
 		specs: [
 			{ label: "Commitment", value: "100% Dedicated FTEs" },
-			{ label: "Management", value: "Dedicated Pod Lead & QA Coach" },
-			{ label: "Integration", value: "Direct Slack & Native CRM" },
-			{ label: "Structure", value: "Dedicated monthly retainer" },
+			{ label: "Management", value: "Dedicated Team Lead & QA Coach" },
+			{ label: "Integration", value: "Native CRM & Helpdesk" },
+			{ label: "Structure", value: "Predictable monthly retainer" },
 			{ label: "Ramp-Up Time", value: "14 days to go-live" },
 		],
 		highlights: [
-			"Zero client-sharing — agents work exclusively for you",
-			"Bespoke QA calibration & weekly executive reporting",
-			"Elastic scale: add +5 to +50 specialists seamlessly",
+			"Zero client-sharing — agents work exclusively for your brand",
+			"Weekly QA reviews & clear executive performance scorecards",
+			"Flexible growth: add +5 to +50 specialists as volume grows",
 		],
-		ctaText: "Configure dedicated pod",
+		ctaText: "Scope a dedicated team",
 		ctaHref: "/contact?model=dedicated",
 		isPrimary: true,
 	},
 	{
 		id: "shared",
 		number: "02",
-		badge: "Elastic Multi-Tenant",
+		badge: "Flexible Multi-Client",
 		title: "Shared Operations",
-		hook: "Fractional certified specialists handling surge & after-hours queues.",
+		hook: "Trained specialists covering peak surges, weekends, and after-hours queues.",
 		description:
-			"Optimized for seasonal volume spikes, weekend coverage, and 24/7/365 coverage without paying for idle overnight agent downtime.",
+			"Ideal for seasonal demand spikes, overnight inquiries, and 24/7 customer coverage without paying for idle full-time seats during quiet hours.",
 		specs: [
-			{ label: "Commitment", value: "Fractional / Shared Capacity" },
+			{ label: "Commitment", value: "Shared / Fractional Capacity" },
 			{ label: "Availability", value: "24/7/365 Omnichannel" },
-			{ label: "Supervision", value: "Dedicated QA & shift leads" },
-			{ label: "Structure", value: "Flexible fractional allocation" },
+			{ label: "Supervision", value: "Assigned QA & shift leads" },
+			{ label: "Structure", value: "Flexible monthly allocation" },
 			{ label: "Ramp-Up Time", value: "Rapid 5–7 day onboarding" },
 		],
 		highlights: [
-			"Strict contractual sub-60s live response SLAs",
-			"Pay only for active resolved customer interactions",
-			"Seamless shift handover to your daytime team",
+			"Contractual sub-60s live response SLAs across channels",
+			"Pay only for active support hours and resolved queues",
+			"Clean daily shift handovers back to your daytime staff",
 		],
-		ctaText: "Explore shared tiers",
+		ctaText: "Explore shared plans",
 		ctaHref: "/contact?model=shared",
 		isPrimary: false,
 	},
@@ -73,20 +73,20 @@ const ENGAGEMENT_MODELS: EngagementModel[] = [
 		number: "03",
 		badge: "Fixed Outcome Sprint",
 		title: "Project-Based",
-		hook: "Time-bound operational sprints with guaranteed deliverables.",
+		hook: "Focused short-term operations sprints with clear deliverables.",
 		description:
-			"Targeted operational initiatives executed by senior operators — from historical ticket backlogs and compliance audits to CRM migrations and workflow playbooks.",
+			"Time-bound initiatives led by experienced operators — from clearing ticket backlogs and catalog audits to data cleanup and CRM migrations.",
 		specs: [
-			{ label: "Commitment", value: "Dedicated sprint squad" },
-			{ label: "Scope", value: "Contractual SOW & criteria" },
-			{ label: "Deliverables", value: "Audited data & process playbooks" },
-			{ label: "Structure", value: "Fixed-scope milestone delivery" },
-			{ label: "Duration", value: "2 to 12 week sprints" },
+			{ label: "Commitment", value: "Dedicated project team" },
+			{ label: "Scope", value: "Clear SOW & accuracy targets" },
+			{ label: "Deliverables", value: "Verified data & process docs" },
+			{ label: "Structure", value: "Fixed-scope milestone billing" },
+			{ label: "Duration", value: "2 to 12 week engagements" },
 		],
 		highlights: [
-			"Zero recurring operational overhead or long-term lock-in",
-			"Weekly milestone demos with transparent sprint logs",
-			"100% acceptance criteria SLA guarantee",
+			"No long-term headcount commitment or recurring overhead",
+			"Weekly progress reviews with transparent accuracy logs",
+			"Guaranteed sign-off criteria before final handover",
 		],
 		ctaText: "Request project scope",
 		ctaHref: "/contact?model=project",
@@ -94,7 +94,17 @@ const ENGAGEMENT_MODELS: EngagementModel[] = [
 	},
 ];
 
-export function EngagementModelsSection() {
+export interface EngagementModelsContent {
+	eyebrow?: string;
+	headline?: string;
+	subtext?: string;
+}
+
+export function EngagementModelsSection({
+	content,
+}: {
+	content?: EngagementModelsContent;
+}) {
 	return (
 		<section
 			id="engagement-models"
@@ -106,22 +116,22 @@ export function EngagementModelsSection() {
 				<div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 sm:mb-16">
 					<div className="max-w-2xl">
 						<span className="text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-primary font-mono mb-3 block">
-							Engagement Models
+							{content?.eyebrow || "Engagement Models"}
 						</span>
 						<h2
 							id="models-heading"
-							className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white font-heading leading-[1.15]"
+							className="text-2xl sm:text-3xl lg:text-[2.2rem] font-bold tracking-[-0.005em] text-white font-heading leading-[1.22]"
 						>
-							Capacity structured for your operational rhythm.
+							{content?.headline || "Capacity structured for your operational rhythm."}
 						</h2>
 						<p className="mt-4 text-base sm:text-lg text-forest-muted leading-relaxed">
-							Choose the exact operational framework that fits your ticket volumes, staffing flexibility, and enterprise compliance requirements.
+							{content?.subtext ||
+								"Choose the exact operational framework that fits your ticket volumes, staffing flexibility, and enterprise compliance requirements."}
 						</p>
 					</div>
 
-					<div className="hidden md:flex items-center gap-2.5 text-xs font-mono text-forest-muted border border-white/10 rounded-full px-4 py-2 bg-white/[0.03] shrink-0">
-						<span className="size-2 rounded-full bg-emerald-400" />
-						<span>SOC2 Type II &amp; HIPAA Certified</span>
+					<div className="hidden md:block text-xs font-mono text-forest-muted shrink-0">
+						SOC-2 Type II &amp; HIPAA Certified
 					</div>
 				</div>
 
@@ -139,13 +149,13 @@ export function EngagementModelsSection() {
 									<span className="text-xs font-mono font-bold tracking-widest text-primary uppercase">
 										{model.number} // MODEL
 									</span>
-									<span className="text-[11px] font-mono uppercase tracking-wider text-forest-muted border border-white/10 rounded-full px-2.5 py-0.5 bg-white/[0.02]">
+									<span className="text-[11px] font-mono uppercase tracking-wider text-forest-muted">
 										{model.badge}
 									</span>
 								</div>
 
 								{/* Model Title */}
-								<h3 className="text-2xl sm:text-3xl font-bold font-heading text-white tracking-tight mb-2.5">
+								<h3 className="text-lg sm:text-xl font-medium font-heading text-white tracking-normal mb-2.5">
 									{model.title}
 								</h3>
 

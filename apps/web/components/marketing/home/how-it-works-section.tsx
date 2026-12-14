@@ -36,12 +36,22 @@ const HOW_IT_WORKS_STEPS: StepItem[] = [
 		step: "Step 4",
 		title: "24/7 Live Deployment & Continuous Governance",
 		description:
-			"Complete operational handover under strict contractual SLAs. You receive transparent weekly performance scorecards, continuous QA audits, and rapid pod scaling on demand.",
+			"Complete operational handover under strict contractual SLAs. You receive transparent weekly performance scorecards, continuous QA audits, and rapid team scaling on demand.",
 	},
 ];
 
+export interface HowItWorksContent {
+	eyebrow?: string;
+	headline?: string;
+	subtext?: string;
+	ctaLabel?: string;
+	steps?: StepItem[];
+}
+
 // ── Main How It Works Section ──────────────────────────────────────
-export function HowItWorksSection() {
+export function HowItWorksSection({ content }: { content?: HowItWorksContent }) {
+	const stepsToRender =
+		content?.steps && content.steps.length > 0 ? content.steps : HOW_IT_WORKS_STEPS;
 	const sectionRef = React.useRef<HTMLDivElement>(null);
 	const [targetInset, setTargetInset] = React.useState<number>(24);
 
@@ -99,22 +109,20 @@ export function HowItWorksSection() {
 						{/* ── Left Column: Headline, Pill, Action Button & Precision-Framed 3D Torus Arch ── */}
 						<div className="lg:col-span-5 xl:col-span-5 flex flex-col justify-between self-stretch relative">
 							<div>
-								{/* Pill (Dribbble style) */}
-								<div className="inline-flex items-center gap-2 rounded-full bg-forest-surface border border-forest-surface/80 px-3.5 py-1.5 text-xs font-semibold text-primary shadow-2xs mb-5 select-none">
-									<span className="size-2 rounded-full bg-primary" />
-									<span className="font-mono uppercase tracking-wider">
-										How It Works
-									</span>
-								</div>
+								{/* Section Kicker */}
+								<span className="font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-primary mb-5 block select-none">
+									{content?.eyebrow || "How It Works"}
+								</span>
 
 								{/* Large, Clean Headline */}
-								<h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white font-heading tracking-tight leading-[1.12] mb-4">
-									From Discovery to Full Operational Handover.
+								<h2 className="text-2xl sm:text-3xl lg:text-[2.2rem] font-bold text-white font-heading tracking-[-0.005em] leading-[1.22] mb-4">
+									{content?.headline || "From Discovery to Full Operational Handover."}
 								</h2>
 
 								{/* Narrative Subtext in Forest Sage */}
 								<p className="text-base sm:text-lg text-forest-muted leading-relaxed max-w-lg mb-7">
-									In as fast as 14 days, Aura recruits, trains, and integrates dedicated certified teams into your operations with zero workflow disruption.
+									{content?.subtext ||
+										"In as fast as 14 days, Aura recruits, trains, and integrates dedicated certified teams into your operations with zero workflow disruption."}
 								</p>
 
 								{/* Solid Primary Button */}
@@ -123,7 +131,7 @@ export function HowItWorksSection() {
 										href="/contact"
 										className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary-hover active:translate-y-px"
 									>
-										<span>Schedule an Onboarding Briefing</span>
+										<span>{content?.ctaLabel || "Schedule an Onboarding Briefing"}</span>
 										<HugeiconsIcon
 											icon={ArrowRight01Icon}
 											strokeWidth={2}
@@ -148,8 +156,8 @@ export function HowItWorksSection() {
 						{/* ── Right Column: Step-by-Step Vertical Timeline (100% Centered Spine, No Overlay) ── */}
 						<div className="lg:col-span-7 xl:col-span-7 flex flex-col justify-center">
 							<div className="space-y-0">
-								{HOW_IT_WORKS_STEPS.map((step, index) => {
-									const isLast = index === HOW_IT_WORKS_STEPS.length - 1;
+								{stepsToRender.map((step, index) => {
+									const isLast = index === stepsToRender.length - 1;
 									return (
 										<div
 											key={index}
@@ -171,7 +179,7 @@ export function HowItWorksSection() {
 												<span className="text-xs font-mono font-medium text-forest-muted uppercase tracking-wider block mb-1">
 													{step.step}
 												</span>
-												<h3 className="text-xl sm:text-2xl font-bold font-heading text-white tracking-tight leading-snug mb-2">
+												<h3 className="text-base sm:text-lg font-medium font-heading text-white tracking-normal leading-snug mb-2">
 													{step.title}
 												</h3>
 												<p className="text-sm sm:text-base text-forest-muted leading-relaxed max-w-xl">
