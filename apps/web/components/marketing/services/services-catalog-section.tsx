@@ -13,8 +13,7 @@ import {
 
 type FilterValue = "all" | ServiceCategory;
 
-const FILTER_TABS: { value: FilterValue; label: string }[] = [
-	{ value: "all", label: "All Practices (07)" },
+const FILTER_CATEGORIES: { value: Exclude<FilterValue, "all">; label: string }[] = [
 	{ value: "front-office", label: "Front-Office & Growth" },
 	{ value: "technical-data", label: "Technical & Data" },
 	{ value: "corporate-creative", label: "Corporate & Creative" },
@@ -203,7 +202,19 @@ export function ServicesCatalogSection({
 
 	const isShowingAll = activeFilter === "all";
 	const flagshipService = isShowingAll ? filteredServices[0] : undefined;
-	const gridServices = isShowingAll ? filteredServices.slice(1) : filteredServices;
+	const remainingServices = isShowingAll ? filteredServices.slice(1) : filteredServices;
+	const trailingSpotlight =
+		isShowingAll && remainingServices.length > 1 && remainingServices.length % 3 === 1
+			? remainingServices[remainingServices.length - 1]
+			: undefined;
+	const gridServices = trailingSpotlight
+		? remainingServices.slice(0, -1)
+		: remainingServices;
+
+	const filterTabs: { value: FilterValue; label: string }[] = [
+		{ value: "all", label: `All Practices (${String(catalog.length).padStart(2, "0")})` },
+		...FILTER_CATEGORIES,
+	];
 
 	return (
 		<section
@@ -218,7 +229,7 @@ export function ServicesCatalogSection({
 							Core BPO Catalog
 						</span>
 						<h2 className="text-2xl sm:text-3xl lg:text-[2.3rem] font-bold font-heading tracking-[-0.005em] text-foreground leading-[1.2]">
-							Seven practices. One unified standard.
+							{catalog.length === 8 ? "Eight" : `${catalog.length}`} practices. One unified standard.
 						</h2>
 					</div>
 
@@ -228,7 +239,7 @@ export function ServicesCatalogSection({
 						aria-label="Filter BPO practices by category"
 						className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-border/40 lg:border-none"
 					>
-						{FILTER_TABS.map((tab) => {
+						{filterTabs.map((tab) => {
 							const isActive = activeFilter === tab.value;
 							return (
 								<button
@@ -255,7 +266,7 @@ export function ServicesCatalogSection({
 				<div
 					className={cn(
 						"grid gap-6 lg:gap-7",
-						!isShowingAll && gridServices.length === 2
+						!isShowingAll && (gridServices.length === 2 || gridServices.length === 4)
 							? "grid-cols-1 md:grid-cols-2"
 							: "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
 					)}
@@ -264,6 +275,7 @@ export function ServicesCatalogSection({
 					{gridServices.map((service) => (
 						<StandardServiceCard key={service.id} service={service} />
 					))}
+					{trailingSpotlight && <FlagshipServiceCard service={trailingSpotlight} />}
 				</div>
 			</div>
 		</section>

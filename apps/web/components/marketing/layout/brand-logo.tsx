@@ -42,7 +42,7 @@ export function BrandLogo({
         alt={alt}
         onError={() => setFailed(true)}
         style={{ height: `${Math.min(Math.max(heightPx, 20), 64)}px` }}
-        className="w-auto max-w-[190px] object-contain shrink-0"
+        className="block w-auto max-w-[230px] object-contain shrink-0"
       />
     );
   }

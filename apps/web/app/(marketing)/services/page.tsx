@@ -18,7 +18,7 @@ import {
 export const metadata = {
 	title: "Services & Capabilities | Aura BPO",
 	description:
-		"Explore Aura's seven dedicated BPO practices: Customer Experience, Lead Generation, Technical Support, Back-Office Operations, Finance, HR Support, and Digital Creative.",
+		"Explore Aura's eight dedicated BPO practices: Customer Experience, Lead Generation, Technical Support, Back-Office Operations, Finance, HR Support, Digital Creative, and UK Accountancy.",
 };
 
 export default async function ServicesPage() {

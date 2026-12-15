@@ -850,4 +850,120 @@ export const DEFAULT_SERVICES: BpoServiceRecord[] = [
     sortOrder: 7,
     published: true,
   },
+  {
+    id: "uk-accountancy",
+    number: "08",
+    category: "corporate-creative",
+    categoryLabel: "Corporate & Specialized",
+    title: "UK Accountancy",
+    tag: "HMRC & Companies House • MTD VAT, CT600, PAYE & Year-End",
+    description:
+      "Dedicated UK-trained accounting specialists delivering MTD VAT returns, monthly bookkeeping, RTI payroll, CIS, SA100/CT600 prep, and statutory accounts.",
+    image:
+      "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=900&q=80",
+    link: "/services/uk-accountancy",
+    contactHref: "/contact?service=uk-accountancy",
+    metricLabel: "Working Paper Accuracy",
+    metricValue: "99.9%",
+    slaSummary: "UK GAAP & HMRC ready",
+    deliverables: [
+      "Monthly Bookkeeping & Management Accounts",
+      "MTD VAT Preparation & Digital Submissions",
+      "Statutory Year-End Accounts (FRS 102 / 105)",
+      "Corporation Tax (CT600) & SA100 Drafts",
+      "UK PAYE, RTI Payroll & Auto-Enrolment",
+      "CIS Deductions & Companies House Filings",
+    ],
+    detailHeadline:
+      "UK accountancy and practice support built for HMRC precision.",
+    longDescription:
+      "Peak Self Assessment surges before 31 January, statutory 9-month Companies House deadlines, and continuous Making Tax Digital reporting quickly overload both UK Chartered practices and growing SME finance desks. Aura embeds dedicated UK-trained accountants fluent in UK GAAP (FRS 102 and FRS 105), MTD for VAT and Income Tax, PAYE/RTI payroll, and CIS compliance—working cleanly inside your existing cloud ledgers and tax suites under strict UK GDPR governance.",
+    deploymentWindow: "14–18 Days",
+    coverageWindow: "UK GMT / BST Hours",
+    workflows: [
+      {
+        number: "01",
+        title: "Digital Bookkeeping, Management Accounts & MTD VAT",
+        description:
+          "Daily bank feed reconciliations, supplier and sales ledger coding, CIS Domestic Reverse Charge verification, and monthly or quarterly MTD-compliant VAT schedules built with complete digital links for HMRC review.",
+        slaTarget: "MTD-ready monthly close",
+      },
+      {
+        number: "02",
+        title: "Statutory Year-End Accounts (FRS 102 & FRS 105)",
+        description:
+          "Trial balance cleanup, fixed asset schedules, accruals and prepayments, director loan reconciliations, and compliant micro-entity (FRS 105) or small-company (FRS 102 Section 1A) draft statutory accounts ready for partner sign-off and Companies House submission.",
+        slaTarget: "5–7 day draft pack",
+      },
+      {
+        number: "03",
+        title: "Corporation Tax (CT600), Self Assessment (SA100) & CIS",
+        description:
+          "Tax-adjusted profit computations, Capital Allowances schedules, draft CT600 packs with iXBRL tagging workflows, high-volume SA100 returns for directors, sole traders, and landlords, plus monthly Construction Industry Scheme (CIS) subcontractor verification and returns.",
+        slaTarget: "Zero missed deadlines",
+      },
+      {
+        number: "04",
+        title: "UK Payroll (PAYE / RTI), Auto-Enrolment & Secretarial",
+        description:
+          "Accurate weekly and monthly gross-to-net UK payroll, SSP/SMP calculations, workplace pension auto-enrolment assessments, Full Payment Submissions (FPS) and EPS on or before payday, P60/P11D prep, and Companies House Confirmation Statement (CS01) tracking.",
+        slaTarget: "On-or-before payday RTI",
+      },
+    ],
+    podRoles: [
+      {
+        code: "01 // ACCOUNTS & TAX",
+        role: "UK Bookkeeping & Tax Semi-Seniors",
+        focus:
+          "ACCA/CIMA-track and finance professionals trained specifically in UK GAAP, HMRC VAT schemes, CT600/SA100 computations, CIS, and RTI payroll rules.",
+      },
+      {
+        code: "02 // TECHNICAL QA",
+        role: "Senior UK Accounts Reviewer",
+        focus:
+          "Audits working paper files against FRS 102/105 checklists, validates VAT and PAYE control reconciliations, and prepares crisp query logs for your UK partner or Finance Director.",
+      },
+      {
+        code: "03 // GOVERNANCE",
+        role: "Accountancy Delivery Lead",
+        focus:
+          "Manages statutory filing calendars across VAT quarters, 9-month Companies House windows, and January Self Assessment surges while enforcing strict UK GDPR controls.",
+      },
+    ],
+    impactMetrics: [
+      { label: "Working Paper & Tax Draft Accuracy", baseline: "94% seasonal backlog", withAura: "99.9% reviewed drafts" },
+      { label: "Year-End Statutory Draft Turnaround", baseline: "4–6 weeks partner wait", withAura: "5–7 business days" },
+      { label: "Peak Self Assessment Throughput", baseline: "Overtime & capacity cap", withAura: "3x Jan-31 volume" },
+      { label: "UK Practice & Finance Overhead", baseline: "100% onshore salary + NI", withAura: "Up to 48% saved" },
+    ],
+    faqs: [
+      {
+        question: "Do you support UK accountancy practices as well as direct UK businesses?",
+        answer:
+          "Yes. We operate white-label back-office delivery pods for UK Chartered and Certified practices—preparing draft accounts, CT600/SA100 computations, and VAT packs for partner sign-off—as well as dedicated bookkeeping and payroll desks for UK companies.",
+      },
+      {
+        question: "Are your accountants trained in UK GAAP (FRS 102 / FRS 105) and HMRC MTD rules?",
+        answer:
+          "Yes. Specialists undergo structured training on FRS 102 Section 1A, FRS 105 micro-entity reporting, Making Tax Digital (VAT and ITSA readiness), CIS Domestic Reverse Charge, PAYE Real Time Information, and Companies House deadlines.",
+      },
+      {
+        question: "Will our clients need to switch UK accounting or tax software?",
+        answer:
+          "Not at all. Our UK Accountancy teams log directly into your existing cloud ledgers, practice management portals, receipt-capture tools, and tax filing suites via secure SSO/VPN access—keeping all client data inside your environment.",
+      },
+      {
+        question: "How do you maintain UK GDPR and HMRC client confidentiality?",
+        answer:
+          "Every specialist works inside ISO 27001 and SOC-2 Type II audited clean-desk wings with UK GDPR data processing addendums, encrypted virtual desktops, zero local file storage, and dual-review access governance.",
+      },
+      {
+        question: "Can we scale capacity for the January 31 Self Assessment deadline or VAT quarter-end?",
+        answer:
+          "Yes. We align staffing forecasts with your practice calendar ahead of Q4/January Self Assessment peaks and corporate year-end waves so turnaround times stay within 5–7 business days year-round.",
+      },
+    ],
+    sortOrder: 8,
+    published: true,
+  },
 ];

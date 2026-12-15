@@ -102,6 +102,12 @@ export function PlayStudioShell() {
           }`}
         >
           <HugeiconsIcon icon={ArrowLeft01Icon} className="size-4 sm:size-3.5" strokeWidth={2} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/logo/logo-icon.svg"
+            alt=""
+            className="size-4 object-contain shrink-0"
+          />
           <span className="hidden sm:inline">Return to Aura</span>
         </Link>
 

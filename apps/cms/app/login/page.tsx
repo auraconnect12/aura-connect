@@ -59,10 +59,13 @@ function LoginFormInner() {
       {/* Left Brand Architectural Panel */}
       <div className="hidden lg:flex lg:col-span-6 bg-forest text-white p-12 xl:p-16 flex-col justify-between">
         <div>
-          <div className="flex items-center gap-3">
-            <span className="text-2xl font-bold font-heading lowercase tracking-[0.015em] text-white">
-              aura
-            </span>
+          <div className="flex items-center gap-3.5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logo/logo-light.svg"
+              alt="Aura Connect"
+              className="h-9 w-auto max-w-[165px] object-contain"
+            />
             <span className="rounded-md bg-primary/15 border border-primary/30 px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-widest text-primary">
               CMS Portal
             </span>
@@ -99,10 +102,13 @@ function LoginFormInner() {
       <div className="lg:col-span-6 flex items-center justify-center p-6 sm:p-10">
         <Card className="w-full max-w-md border-border/80 shadow-sm">
           <CardHeader className="space-y-2 pb-4">
-            <div className="flex items-center gap-2 lg:hidden mb-2">
-              <span className="text-xl font-bold font-heading lowercase text-foreground">
-                aura
-              </span>
+            <div className="flex items-center gap-2.5 lg:hidden mb-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/logo/logo-primary.svg"
+                alt="Aura Connect"
+                className="h-8 w-auto max-w-[150px] object-contain"
+              />
               <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-primary">
                 CMS Admin
               </span>

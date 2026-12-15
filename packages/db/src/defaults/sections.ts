@@ -532,13 +532,13 @@ export const DEFAULT_SITE_SECTIONS: SiteSectionDefault[] = [
       eyebrow: "BPO Services & Capabilities",
       headline: "Dedicated BPO teams built for consistent, scalable service.",
       subtext:
-        "Seven specialized outsourcing practices—from 24/7 omnichannel customer care and technical support to back-office, finance, HR, and creative operations.",
+        "Eight specialized outsourcing practices—from 24/7 omnichannel customer care and technical support to UK accountancy, finance, back-office, HR, and creative operations.",
       primaryCta: "Scope a Dedicated Team",
-      secondaryCta: "Browse 7 Services",
+      secondaryCta: "Browse 8 Services",
       heroImage:
         "https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=1200&q=80",
       benchmarks: [
-        { value: "07", label: "Core BPO Service Lines" },
+        { value: "08", label: "Core BPO Service Lines" },
         { value: "14 Days", label: "Standard Team Launch" },
         { value: "99.4%", label: "Audited SLA Adherence" },
         { value: "24/7/365", label: "Follow-the-Sun Coverage" },
@@ -801,11 +801,11 @@ export const DEFAULT_SITE_SECTIONS: SiteSectionDefault[] = [
     category: "global",
     payload: {
       branding: {
-        logoLightUrl: "",
-        logoDarkUrl: "",
-        logoAlt: "Aura Operations",
-        headerLogoHeightPx: 32,
-        footerLogoHeightPx: 34,
+        logoLightUrl: "/logo/logo-primary.svg",
+        logoDarkUrl: "/logo/logo-light.svg",
+        logoAlt: "Aura Connect",
+        headerLogoHeightPx: 40,
+        footerLogoHeightPx: 44,
         headerLogoAlign: "left",
         footerLogoAlign: "left",
       },

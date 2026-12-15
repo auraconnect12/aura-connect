@@ -33,6 +33,11 @@ export const metadata: Metadata = {
   title: "Aura CMS | Enterprise Content & Operations Portal",
   description:
     "Manage services, industries, case studies, insights, careers, candidate applications, leads, and media assets with instant live publishing.",
+  icons: {
+    icon: "/logo/logo-icon.svg",
+    shortcut: "/logo/logo-icon.svg",
+    apple: "/logo/logo-icon.svg",
+  },
 };
 
 export default function RootLayout({

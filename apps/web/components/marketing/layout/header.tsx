@@ -289,10 +289,14 @@ export function MarketingHeader({
 					)}
 				>
 					<BrandLogo
-						logoUrl={settings?.branding?.logoLightUrl}
+						logoUrl={
+							isDark
+								? settings?.branding?.logoDarkUrl || "/logo/logo-light.svg"
+								: settings?.branding?.logoLightUrl || "/logo/logo-primary.svg"
+						}
 						alt={settings?.branding?.logoAlt || "Aura"}
 						brandName={global?.brandName || "aura"}
-						heightPx={settings?.branding?.headerLogoHeightPx || 32}
+						heightPx={settings?.branding?.headerLogoHeightPx || 40}
 						textClassName="text-foreground transition-opacity group-hover:opacity-80"
 					/>
 				</Link>
@@ -526,10 +530,14 @@ export function MarketingHeader({
 									<SheetHeader className="p-0 mb-6 text-left">
 										<SheetTitle className="text-xl font-medium font-heading lowercase tracking-[0.015em] text-foreground">
 											<BrandLogo
-												logoUrl={settings?.branding?.logoLightUrl}
+												logoUrl={
+													isDark
+														? settings?.branding?.logoDarkUrl || "/logo/logo-light.svg"
+														: settings?.branding?.logoLightUrl || "/logo/logo-primary.svg"
+												}
 												alt={settings?.branding?.logoAlt || "Aura"}
 												brandName={global?.brandName || "aura"}
-												heightPx={28}
+												heightPx={32}
 												textClassName="text-foreground"
 											/>
 										</SheetTitle>
@@ -546,7 +554,7 @@ export function MarketingHeader({
 
 										{showServices && (
 											<MobileNavGroup
-												label="Services (07)"
+												label={`Services (${String(HEADER_SERVICES_ITEMS.length).padStart(2, "0")})`}
 												items={HEADER_SERVICES_ITEMS}
 												isOpen={mobileGroup === "services"}
 												onToggle={() =>
@@ -724,13 +732,13 @@ export function MarketingHeader({
 					className="hidden lg:block absolute left-0 right-0 top-full z-40 border-b border-border/70 bg-popover text-popover-foreground shadow-xl"
 				>
 					<div className="mx-auto max-w-7xl xl:max-w-[1480px] px-4 sm:px-6 lg:px-8 py-6">
-						{/* Services Mega-Menu: 7 Practices + Forest Engagement Panel */}
+						{/* Services Mega-Menu: Core Practices + Forest Engagement Panel */}
 						{openMenu === "services" && (
 							<div className="grid grid-cols-12 gap-8 items-stretch">
 								<div className="col-span-8">
 									<div className="flex items-center justify-between pb-3 mb-3 border-b border-border/60">
 										<span className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
-											Core BPO Practices (07)
+											Core BPO Practices ({String(HEADER_SERVICES_ITEMS.length).padStart(2, "0")})
 										</span>
 										<Link
 											href="/services"

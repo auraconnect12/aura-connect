@@ -4,7 +4,7 @@ import { ArrowRight01Icon, ArrowUpRight01Icon } from "@hugeicons/core-free-icons
 import type { ServicesPagePayload } from "@workspace/db";
 
 const BENCHMARKS = [
-	{ value: "07", label: "Core BPO Practices" },
+	{ value: "08", label: "Core BPO Practices" },
 	{ value: "14 Days", label: "Standard Team Launch" },
 	{ value: "99.4%", label: "Audited SLA Adherence" },
 	{ value: "24/7/365", label: "Follow-the-Sun Delivery" },
@@ -29,7 +29,7 @@ export function ServicesHeroSection({ content }: { content?: ServicesPagePayload
 
 						<p className="text-base sm:text-lg lg:text-xl text-muted-foreground leading-relaxed max-w-xl mb-8 sm:mb-10 font-normal">
 							{content?.subtext ||
-								"Seven specialized BPO practices built around dedicated human teams, strict SLA governance, and seamless alignment with your internal operational workflows."}
+								"Eight specialized BPO practices built around dedicated human teams, strict SLA governance, and seamless alignment with your internal operational workflows."}
 						</p>
 
 						<div className="flex flex-wrap items-center gap-3.5 w-full sm:w-auto">
@@ -48,7 +48,7 @@ export function ServicesHeroSection({ content }: { content?: ServicesPagePayload
 								href="#capabilities"
 								className="inline-flex w-full sm:w-auto items-center justify-center rounded-lg border border-border bg-background px-6 py-3.5 text-sm sm:text-base font-medium text-foreground transition-colors hover:bg-muted active:translate-y-px"
 							>
-								{content?.secondaryCta || "Browse 7 Practices"}
+								{content?.secondaryCta || "Browse 8 Practices"}
 							</a>
 						</div>
 					</div>
@@ -105,7 +105,7 @@ export function ServicesHeroSection({ content }: { content?: ServicesPagePayload
 								</div>
 
 								<div className="pt-2.5 border-t border-white/12 flex items-center justify-between text-[11px] font-mono text-white/85">
-									<span>07 Core Practices</span>
+									<span>{benchmarks[0]?.value || "08"} Core Practices</span>
 									<span className="text-primary">Explore &darr;</span>
 								</div>
 							</a>

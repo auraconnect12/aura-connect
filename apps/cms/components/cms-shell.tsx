@@ -80,7 +80,7 @@ export function CmsShell({
     {
       label: "BPO Catalog",
       items: [
-        { title: "Services (07)", href: "/services", icon: Layers01Icon },
+        { title: "Services (08)", href: "/services", icon: Layers01Icon },
         { title: "Industries (06)", href: "/industries", icon: Building03Icon },
         { title: "Case Studies", href: "/case-studies", icon: File01Icon },
         { title: "Blog & Insights", href: "/blog", icon: BookOpen02Icon },
@@ -144,15 +144,21 @@ export function CmsShell({
       <Sidebar collapsible="icon" className="border-r border-white/10">
         <SidebarHeader className="px-4 py-4 border-b border-white/10">
           <Link href="/" className="flex items-center gap-2.5 overflow-hidden">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-white font-heading font-bold text-sm">
-              A
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logo/logo-icon.svg"
+              alt="Aura"
+              className="hidden group-data-[collapsible=icon]:block size-7 object-contain shrink-0"
+            />
             <div className="flex flex-col min-w-0 group-data-[collapsible=icon]:hidden">
-              <span className="font-heading text-base font-bold lowercase tracking-[0.015em] text-white leading-none">
-                aura cms
-              </span>
-              <span className="font-mono text-[10px] uppercase tracking-widest text-primary mt-1">
-                Operations Studio
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/logo/logo-light.svg"
+                alt="Aura Connect"
+                className="h-8 w-auto max-w-[155px] object-contain"
+              />
+              <span className="font-mono text-[10px] uppercase tracking-widest text-primary mt-1.5">
+                CMS Operations Studio
               </span>
             </div>
           </Link>

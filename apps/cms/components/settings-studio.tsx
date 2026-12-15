@@ -193,7 +193,7 @@ export function SettingsStudio({
                   accept="image/*,.svg,.pdf"
                   allowClear
                   previewFit="contain"
-                  emptyText="Uses typographic Aura logo"
+                  emptyText="Uses /logo/logo-primary.svg"
                 />
 
                 <div className="grid grid-cols-2 gap-4">
@@ -271,7 +271,7 @@ export function SettingsStudio({
                   accept="image/*,.svg,.pdf"
                   allowClear
                   previewFit="contain"
-                  emptyText="Uses white Aura logo"
+                  emptyText="Uses /logo/logo-light.svg"
                 />
 
                 <div className="grid grid-cols-2 gap-4">
@@ -324,33 +324,27 @@ export function SettingsStudio({
             </CardHeader>
             <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="rounded-xl border p-5 bg-white text-[#0F1523] flex items-center justify-between">
-                {settings.branding.logoLightUrl ? (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img
-                    src={resolveMediaPreviewUrl(settings.branding.logoLightUrl)}
-                    alt={settings.branding.logoAlt}
-                    style={{ height: `${settings.branding.headerLogoHeightPx}px` }}
-                    className="w-auto max-w-[200px] object-contain"
-                  />
-                ) : (
-                  <span className="font-heading text-xl font-bold lowercase">aura</span>
-                )}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={resolveMediaPreviewUrl(
+                    settings.branding.logoLightUrl || "/logo/logo-primary.svg"
+                  )}
+                  alt={settings.branding.logoAlt}
+                  style={{ height: `${settings.branding.headerLogoHeightPx}px` }}
+                  className="w-auto max-w-[220px] object-contain"
+                />
                 <span className="text-[11px] font-mono text-slate-400">Header Preview</span>
               </div>
               <div className="rounded-xl border p-5 bg-[#0F1523] text-white flex items-center justify-between">
-                {settings.branding.logoDarkUrl || settings.branding.logoLightUrl ? (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img
-                    src={resolveMediaPreviewUrl(
-                      settings.branding.logoDarkUrl || settings.branding.logoLightUrl
-                    )}
-                    alt={settings.branding.logoAlt}
-                    style={{ height: `${settings.branding.footerLogoHeightPx}px` }}
-                    className="w-auto max-w-[200px] object-contain"
-                  />
-                ) : (
-                  <span className="font-heading text-xl font-bold lowercase">aura</span>
-                )}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={resolveMediaPreviewUrl(
+                    settings.branding.logoDarkUrl || "/logo/logo-light.svg"
+                  )}
+                  alt={settings.branding.logoAlt}
+                  style={{ height: `${settings.branding.footerLogoHeightPx}px` }}
+                  className="w-auto max-w-[220px] object-contain"
+                />
                 <span className="text-[11px] font-mono text-slate-400">Footer Preview</span>
               </div>
             </CardContent>

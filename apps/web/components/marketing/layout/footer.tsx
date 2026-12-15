@@ -16,6 +16,7 @@ const FOOTER_NAV = {
 		{ label: "Finance & Specialized Ops", href: "/services/finance-operations" },
 		{ label: "HR & Business Support", href: "/services/hr-business-support" },
 		{ label: "Digital & Creative Services", href: "/services/digital-creative" },
+		{ label: "UK Accountancy", href: "/services/uk-accountancy" },
 	],
 	industries: [
 		{ label: "Fintech & Banking", href: "/industries/fintech" },
@@ -120,10 +121,10 @@ export function MarketingFooter({
 								}`}
 							>
 								<BrandLogo
-									logoUrl={settings?.branding?.logoDarkUrl || settings?.branding?.logoLightUrl}
+									logoUrl={settings?.branding?.logoDarkUrl || "/logo/logo-light.svg"}
 									alt={settings?.branding?.logoAlt || brand}
 									brandName={brand}
-									heightPx={settings?.branding?.footerLogoHeightPx || 34}
+									heightPx={settings?.branding?.footerLogoHeightPx || 44}
 									textClassName="text-white transition-opacity group-hover:opacity-80"
 								/>
 							</Link>

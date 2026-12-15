@@ -67,6 +67,12 @@ function renderPlainEmailHtml({
     )
     .join("");
 
+  const publicSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "";
+  const hasPublicHttpsLogo = publicSiteUrl.startsWith("https://");
+  const brandHeaderHtml = hasPublicHttpsLogo
+    ? `<img src="${escapeHtml(publicSiteUrl.replace(/\/$/, ""))}/logo/logo-primary.svg" alt="Aura Connect" height="30" style="height: 30px; width: auto; display: inline-block; vertical-align: middle; margin-right: 12px;" />`
+    : `<span style="font-size: 20px; font-weight: 800; letter-spacing: 0.08em; color: #0f1523; text-transform: uppercase;">AURA</span>`;
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -80,8 +86,8 @@ function renderPlainEmailHtml({
     <tr>
       <td>
         <div style="padding-bottom: 22px; border-bottom: 1px solid #e5e7eb; margin-bottom: 28px;">
-          <span style="font-size: 20px; font-weight: 800; letter-spacing: 0.08em; color: #0f1523; text-transform: uppercase;">AURA</span>
-          <span style="margin-left: 10px; font-size: 11px; font-weight: 600; letter-spacing: 0.14em; color: #17acba; text-transform: uppercase;">${escapeHtml(kicker)}</span>
+          ${brandHeaderHtml}
+          <span style="margin-left: ${hasPublicHttpsLogo ? "0" : "10px"}; font-size: 11px; font-weight: 600; letter-spacing: 0.14em; color: #17acba; text-transform: uppercase; vertical-align: middle;">${escapeHtml(kicker)}</span>
         </div>
 
         <h1 style="margin: 0 0 14px; font-size: 21px; font-weight: 700; line-height: 1.3; color: #0f1523;">

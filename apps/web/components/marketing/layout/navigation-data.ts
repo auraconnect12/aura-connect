@@ -4,6 +4,7 @@ import {
 	ComputerSettingsIcon,
 	Database01Icon,
 	Invoice01Icon,
+	Audit02Icon,
 	UserGroupIcon,
 	PaintBoardIcon,
 	BankIcon,
@@ -80,6 +81,13 @@ export const HEADER_SERVICES_ITEMS: MegaMenuLink[] = [
 		description: "UI/UX design systems & brand production",
 		href: "/services/digital-creative",
 		icon: PaintBoardIcon,
+	},
+	{
+		number: "08",
+		title: "UK Accountancy",
+		description: "MTD VAT, CT600, PAYE/RTI & FRS 102/105 accounts",
+		href: "/services/uk-accountancy",
+		icon: Audit02Icon,
 	},
 ];
 

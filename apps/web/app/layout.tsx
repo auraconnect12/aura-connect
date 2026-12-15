@@ -38,6 +38,11 @@ export const metadata: Metadata = {
   title: "Aura | Next-Gen BPO & Customer Experience Solutions",
   description:
     "Omnichannel customer care, 24/7 technical support, and back-office operations for high-growth enterprises.",
+  icons: {
+    icon: "/logo/logo-icon.svg",
+    shortcut: "/logo/logo-icon.svg",
+    apple: "/logo/logo-icon.svg",
+  },
 };
 
 export default function RootLayout({
