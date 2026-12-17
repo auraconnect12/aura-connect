@@ -45,10 +45,10 @@ export const UFO_PATTERNS: PatternDef[] = [
     widthCols: 20,
     targetSlackMs: 140,
     build(b, c) {
-      b.block(c + 4, 0, 2, 2.3);
+      b.block(c + 4, 0, 2, 2.0);
       b.block(c + 4, 6.3, 2, 2.2);
-      b.block(c + 12.5, 0, 2, 1.5);
-      b.block(c + 12.5, 5.5, 2, 3.0);
+      b.block(c + 12.5, 0, 2, 1.4);
+      b.block(c + 12.5, 5.7, 2, 2.8);
       return c + this.widthCols;
     },
   },
@@ -136,11 +136,11 @@ export const UFO_PATTERNS: PatternDef[] = [
     widthCols: 24,
     targetSlackMs: 90,
     build(b, c) {
-      b.block(c + 3, 0, 2, 2.2);
-      b.block(c + 3, 5.6, 2, 2.9);
-      b.sawMoving(c + 10.5, 4.1, 1.8, 3, 0.25, 1.3);
-      b.block(c + 16.5, 0, 2, 2.5);
-      b.block(c + 16.5, 6.0, 2, 2.5);
+      b.block(c + 2.8, 0, 2, 2.0);
+      b.block(c + 2.8, 5.8, 2, 2.7);
+      b.sawMoving(c + 10.8, 4.1, 1.45, 4, 0.25, 1.28);
+      b.block(c + 17.2, 0, 2, 2.3);
+      b.block(c + 17.2, 6.2, 2, 2.3);
       return c + this.widthCols;
     },
   },

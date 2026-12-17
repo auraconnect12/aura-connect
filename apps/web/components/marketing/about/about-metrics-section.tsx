@@ -7,7 +7,7 @@ import type { AboutStoryPayload } from "@workspace/db";
 const METRICS = [
 	{ value: "10M+", label: "Customer inquiries resolved annually" },
 	{ value: "99.4%", label: "Audited SLA adherence across all teams" },
-	{ value: "04", label: "Global delivery hubs: New York, London, Singapore, Manila" },
+	{ value: "24/7", label: "Continuous shift coverage across Americas, EMEA & APAC timezones" },
 	{ value: "14 Days", label: "Average time from kickoff to live production" },
 ];
 

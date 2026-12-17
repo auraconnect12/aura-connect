@@ -1,4 +1,4 @@
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, ilike, or } from "drizzle-orm";
 import { getDb } from "./client";
 import { isDatabaseConfigured } from "./env";
 import {
@@ -441,6 +441,58 @@ export async function getCmsDashboardSummary() {
   };
 }
 
+export interface PlayScoreRow {
+  id: string;
+  playerName: string;
+  score: number;
+  metricPrimary: string;
+  metricSecondary: string;
+  dateKey: string;
+  createdAt: Date;
+}
+
+export interface PlayStandingSummary {
+  id: string;
+  rank: number;
+  playerName: string;
+  score: number;
+  metricPrimary: string;
+  metricSecondary: string;
+  dateKey: string;
+}
+
+export interface PlayLeaderboardPageResult {
+  scores: PlayScoreRow[];
+  totalCount: number;
+  hasMore: boolean;
+  nextOffset: number | null;
+  myStanding: PlayStandingSummary | null;
+}
+
+const PLAY_SCORE_COLUMNS = {
+  id: playScores.id,
+  playerName: playScores.playerName,
+  score: playScores.score,
+  metricPrimary: playScores.metricPrimary,
+  metricSecondary: playScores.metricSecondary,
+  dateKey: playScores.dateKey,
+  createdAt: playScores.createdAt,
+} as const;
+
+function buildPlayBoardWhere(params: {
+  game: string;
+  mode: string;
+  dateKey?: string;
+}) {
+  return params.mode === "daily" && params.dateKey
+    ? and(
+        eq(playScores.game, params.game),
+        eq(playScores.mode, "daily"),
+        eq(playScores.dateKey, params.dateKey)
+      )
+    : and(eq(playScores.game, params.game), eq(playScores.mode, params.mode));
+}
+
 export async function getTopPlayScores(params: {
   game: string;
   mode: string;
@@ -450,31 +502,124 @@ export async function getTopPlayScores(params: {
   const db = getDb();
   if (!db) return [];
   try {
-    const whereClause =
-      params.mode === "daily" && params.dateKey
-        ? and(
-            eq(playScores.game, params.game),
-            eq(playScores.mode, "daily"),
-            eq(playScores.dateKey, params.dateKey)
-          )
-        : and(eq(playScores.game, params.game), eq(playScores.mode, params.mode));
+    const whereClause = buildPlayBoardWhere(params);
 
     return await db
-      .select({
-        id: playScores.id,
-        playerName: playScores.playerName,
-        score: playScores.score,
-        metricPrimary: playScores.metricPrimary,
-        metricSecondary: playScores.metricSecondary,
-        dateKey: playScores.dateKey,
-        createdAt: playScores.createdAt,
-      })
+      .select(PLAY_SCORE_COLUMNS)
       .from(playScores)
       .where(whereClause)
       .orderBy(desc(playScores.score), desc(playScores.createdAt))
       .limit(params.limit ?? 15);
   } catch {
     return [];
+  }
+}
+
+export async function getPlayLeaderboardPage(params: {
+  game: string;
+  mode: string;
+  dateKey?: string;
+  limit?: number;
+  offset?: number;
+  playerName?: string;
+  highlightId?: string;
+}): Promise<PlayLeaderboardPageResult> {
+  const db = getDb();
+  const limit = Math.min(50, Math.max(5, Math.floor(params.limit ?? 20)));
+  const offset = Math.max(0, Math.floor(params.offset ?? 0));
+  if (!db) {
+    return {
+      scores: [],
+      totalCount: 0,
+      hasMore: false,
+      nextOffset: null,
+      myStanding: null,
+    };
+  }
+
+  try {
+    const whereClause = buildPlayBoardWhere(params);
+
+    const [rowsPlusOne, countRes] = await Promise.all([
+      db
+        .select(PLAY_SCORE_COLUMNS)
+        .from(playScores)
+        .where(whereClause)
+        .orderBy(desc(playScores.score), desc(playScores.createdAt))
+        .limit(limit + 1)
+        .offset(offset),
+      db.select({ total: count() }).from(playScores).where(whereClause),
+    ]);
+
+    const hasMore = rowsPlusOne.length > limit;
+    const scores = hasMore ? rowsPlusOne.slice(0, limit) : rowsPlusOne;
+    const totalCount = Number(countRes[0]?.total ?? 0);
+    const nextOffset = hasMore ? offset + scores.length : null;
+
+    let myStanding: PlayStandingSummary | null = null;
+    const cleanName = params.playerName?.trim();
+    const cleanId = params.highlightId?.trim();
+
+    if (offset === 0 && (cleanId || cleanName)) {
+      let targetRow: PlayScoreRow | undefined;
+
+      if (cleanId) {
+        const [byId] = await db
+          .select(PLAY_SCORE_COLUMNS)
+          .from(playScores)
+          .where(and(whereClause, eq(playScores.id, cleanId)))
+          .limit(1);
+        targetRow = byId;
+      }
+
+      if (!targetRow && cleanName) {
+        const [byName] = await db
+          .select(PLAY_SCORE_COLUMNS)
+          .from(playScores)
+          .where(and(whereClause, ilike(playScores.playerName, cleanName)))
+          .orderBy(desc(playScores.score), desc(playScores.createdAt))
+          .limit(1);
+        targetRow = byName;
+      }
+
+      if (targetRow) {
+        const [aheadRes] = await db
+          .select({ ahead: count() })
+          .from(playScores)
+          .where(
+            and(
+              whereClause,
+              or(
+                gt(playScores.score, targetRow.score),
+                and(
+                  eq(playScores.score, targetRow.score),
+                  gt(playScores.createdAt, targetRow.createdAt)
+                )
+              )
+            )
+          );
+        const rank = 1 + Number(aheadRes?.ahead ?? 0);
+        myStanding = {
+          id: targetRow.id,
+          rank,
+          playerName: targetRow.playerName,
+          score: targetRow.score,
+          metricPrimary: targetRow.metricPrimary,
+          metricSecondary: targetRow.metricSecondary,
+          dateKey: targetRow.dateKey,
+        };
+      }
+    }
+
+    return { scores, totalCount, hasMore, nextOffset, myStanding };
+  } catch {
+    return {
+      scores: [],
+      totalCount: 0,
+      hasMore: false,
+      nextOffset: null,
+      myStanding: null,
+    };
   }
 }
 

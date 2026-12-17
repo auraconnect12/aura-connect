@@ -44,11 +44,15 @@ export const ballVehicleStrategy: VehicleStrategy = {
     }
     ctx.squashY += (1 - ctx.squashY) * Math.min(1, dt * 18);
 
-    // Ball flips gravity on discrete surface press (buffered via jumpBufferTimer only)
-    if (ctx.isGrounded && ctx.jumpBufferTimer > 0) {
+    // Ball flips gravity on discrete surface press (with subtle 45ms edge coyote grace)
+    if (
+      (ctx.isGrounded || (ctx.coyoteTimer > 0.035 && ctx.playerVy * ctx.gravityDirection >= 0)) &&
+      ctx.jumpBufferTimer > 0
+    ) {
       ctx.gravityDirection = ctx.gravityDirection === 1 ? -1 : 1;
       ctx.playerVy = BALL_FLIP_VELOCITY * ctx.gravityDirection;
       ctx.isGrounded = false;
+      ctx.coyoteTimer = 0;
       ctx.jumpBufferTimer = 0;
       ctx.orbBufferArmed = false;
       ctx.squashY = 1.18;

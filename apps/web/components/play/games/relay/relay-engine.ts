@@ -212,9 +212,9 @@ export class RelayEngine {
 
     this.hubs = [
       {
-        id: "hub-nyc",
-        code: "NYC",
-        city: "New York",
+        id: "hub-cx",
+        code: "CX-1",
+        city: "Care Desk",
         shape: "circle",
         nx: clamp(0.22 + jitter(), 0.14, 0.3),
         ny: clamp(0.32 + jitter(), 0.22, 0.42),
@@ -226,9 +226,9 @@ export class RelayEngine {
         resolvedCount: 0,
       },
       {
-        id: "hub-ldn",
-        code: "LDN",
-        city: "London",
+        id: "hub-tech",
+        code: "TECH",
+        city: "Tier-2 Ops",
         shape: "square",
         nx: clamp(0.78 + jitter(), 0.7, 0.86),
         ny: clamp(0.68 + jitter(), 0.58, 0.78),
@@ -240,9 +240,9 @@ export class RelayEngine {
         resolvedCount: 0,
       },
       {
-        id: "hub-sgp",
-        code: "SGP",
-        city: "Singapore",
+        id: "hub-fin",
+        code: "ACCT",
+        city: "Finance",
         shape: "triangle",
         nx: clamp(0.76 + jitter(), 0.68, 0.86),
         ny: clamp(0.28 + jitter(), 0.2, 0.38),
@@ -254,9 +254,9 @@ export class RelayEngine {
         resolvedCount: 0,
       },
       {
-        id: "hub-mnl",
-        code: "MNL",
-        city: "Manila",
+        id: "hub-vip",
+        code: "VIP",
+        city: "Escalations",
         shape: "diamond",
         nx: clamp(0.24 + jitter(), 0.14, 0.32),
         ny: clamp(0.72 + jitter(), 0.62, 0.8),

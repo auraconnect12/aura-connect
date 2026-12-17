@@ -1,7 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DashEngine } from "../../dash-engine";
-import { DASH_STAGES, type DashObject } from "../../dash-levels";
+import {
+  DASH_STAGES,
+  buildDailyStage,
+  type DashObject,
+} from "../../dash-levels";
 import {
   BASE_SPEED_PX,
   DASH_SPEEDS,
@@ -9,6 +13,8 @@ import {
   GRAVITY,
   JUMP_VELOCITY_MAG,
   MINI_SCALE,
+  ORB_BLACK_SLAM_MAG,
+  ORB_DASH_DURATION,
   ORB_FLIP_VELOCITY_MAG,
   ORB_GREEN_VELOCITY_MAG,
   ORB_PINK_VELOCITY_MAG,
@@ -17,6 +23,7 @@ import {
   ORB_VELOCITY_MAG,
   PAD_BLUE_VELOCITY_MAG,
   PAD_LOW_VELOCITY_MAG,
+  PAD_RED_VELOCITY_MAG,
   PAD_VELOCITY_MAG,
   PLAYER_SIZE,
   PRACTICE_RESPAWN_DELAY,
@@ -29,6 +36,7 @@ import {
   computeFadingBlockAlpha,
   computeMaxObjectWidth,
   computeMovingSawRow,
+  computePistonRow,
   sortObjectsByCol,
 } from "../collision";
 import {
@@ -473,4 +481,203 @@ test("Secret coins collect cleanly, reset on crash, and persist only on Normal c
   }).nextSave;
   assert.deepEqual(save.stages.dawn!.coins, [true, false, true]);
   assert.equal(save.stages.dawn!.stars, 2);
+});
+
+test("Phase 5 adaptive quality budget, inversion tilt & theme cue crossfades", () => {
+  const engine = new DashEngine(undefined, { silent: true });
+  engine.selectStage("inversion", true);
+
+  // Default auto quality starts at high when frames <= 18ms
+  for (let i = 0; i < 60; i++) engine.update(1 / 60);
+  assert.equal(engine.getRenderQualityTier(), "high");
+
+  // Sustained slow frames degrade gracefully: >18ms -> medium, >24ms -> low
+  for (let i = 0; i < 60; i++) engine.update(0.021);
+  assert.equal(engine.getRenderQualityTier(), "medium");
+
+  for (let i = 0; i < 60; i++) engine.update(0.03);
+  assert.equal(engine.getRenderQualityTier(), "low");
+
+  // Explicit override ignores slow history
+  engine.applySettings({ quality: "high" }, false);
+  assert.equal(engine.getRenderQualityTier(), "high");
+
+  // Inversion tilt rises toward 3 degrees when gravity is flipped and disabled by reducedMotion
+  engine.gravityDirection = -1;
+  for (let i = 0; i < 45; i++) engine.update(1 / 60);
+  assert.ok(engine.cameraTiltDeg > 2.5, `Expected ~3° tilt, got ${engine.cameraTiltDeg}`);
+
+  engine.applySettings({ reducedMotion: true }, false);
+  for (let i = 0; i < 45; i++) engine.update(1 / 60);
+  assert.ok(engine.cameraTiltDeg < 0.2, `Expected 0° tilt under reducedMotion, got ${engine.cameraTiltDeg}`);
+});
+
+test("Phase 7 mechanics: Robot variable jump, pad_red, orb_black, orb_dash, pistons & Daily stage", () => {
+  const engine = new DashEngine(undefined, { silent: true });
+  engine.selectStage("forge", true);
+  engine.objects = sortObjectsByCol([
+    { id: "p-rob", type: "portal_robot", col: 1, row: 0, w: 1, h: 8.5 },
+  ]);
+
+  for (let i = 0; i < 40; i++) engine.stepFixed(FIXED_DT);
+  assert.equal(engine.vehicleMode, "robot");
+
+  // 1. Short tap apex (~1.21 tiles)
+  let minTapY = 0;
+  engine.pressJump();
+  engine.stepFixed(FIXED_DT);
+  engine.releaseJump();
+  for (let i = 0; i < 110; i++) {
+    engine.stepFixed(FIXED_DT);
+    minTapY = Math.min(minTapY, engine.playerY + PLAYER_SIZE);
+  }
+  const tapApexTiles = -minTapY / TILE_SIZE;
+  assert.ok(
+    tapApexTiles >= 1.1 && tapApexTiles <= 1.4,
+    `Expected Robot tap apex ~1.21t, got ${tapApexTiles.toFixed(2)}t`
+  );
+
+  // 2. Full 0.35s hold apex (~3.04 tiles)
+  let minHoldY = 0;
+  engine.pressJump();
+  for (let i = 0; i < 95; i++) {
+    engine.stepFixed(FIXED_DT);
+    minHoldY = Math.min(minHoldY, engine.playerY + PLAYER_SIZE);
+  }
+  engine.releaseJump();
+  for (let i = 0; i < 90; i++) {
+    engine.stepFixed(FIXED_DT);
+    minHoldY = Math.min(minHoldY, engine.playerY + PLAYER_SIZE);
+  }
+  const holdApexTiles = -minHoldY / TILE_SIZE;
+  assert.ok(
+    holdApexTiles >= 2.75 && holdApexTiles <= 3.35,
+    `Expected Robot 0.35s hold apex ~3.04t, got ${holdApexTiles.toFixed(2)}t`
+  );
+
+  // 3. Red pad velocity, Black orb slam, Dash orb flat hold
+  engine.selectStage("aura_core", true);
+  engine.objects = sortObjectsByCol([
+    { id: "rp", type: "pad_red", col: 2, row: 0, w: 1, h: 1 },
+    { id: "bo", type: "orb_black", col: 5, row: 4, w: 1, h: 1 },
+    { id: "do", type: "orb_dash", col: 9, row: 2, w: 1, h: 1 },
+  ]);
+  for (let i = 0; i < 200; i++) {
+    engine.stepFixed(FIXED_DT);
+    if (engine.objects[0]!.triggered) break;
+  }
+  assert.ok(engine.objects[0]!.triggered);
+  assert.ok(Math.abs(engine.playerVy + PAD_RED_VELOCITY_MAG) < 40);
+
+  engine.pressJump();
+  for (let i = 0; i < 200; i++) {
+    engine.stepFixed(FIXED_DT);
+    if (engine.objects[1]!.triggered) break;
+  }
+  engine.releaseJump();
+  if (engine.objects[1]!.triggered) {
+    assert.ok(engine.playerVy >= ORB_BLACK_SLAM_MAG * 0.9);
+  }
+
+  // Direct Dash Orb check
+  engine.objects[2]!.triggered = false;
+  engine.playerX = 9 * TILE_SIZE - 8;
+  engine.playerY = -2 * TILE_SIZE - PLAYER_SIZE * 0.5;
+  engine.playerVy = -180;
+  engine.isGrounded = false;
+  engine.dashOrbTimer = 0;
+  engine.pressJump();
+  for (let i = 0; i < 12; i++) engine.stepFixed(FIXED_DT);
+  engine.releaseJump();
+  assert.ok(engine.objects[2]!.triggered);
+  assert.ok(engine.dashOrbTimer > ORB_DASH_DURATION * 0.6);
+  assert.equal(engine.playerVy, 0);
+
+  // 4. Deterministic piston cycle & Daily Challenge seed repeatability
+  const pst: DashObject = {
+    id: "ps",
+    type: "piston",
+    col: 20,
+    row: 1,
+    moveAmp: 1.2,
+    movePeriodBeats: 4,
+    movePhase: 0,
+  };
+  const r0 = computePistonRow(pst, 0, 120);
+  const rBeat1 = computePistonRow(pst, 0.5, 120);
+  const rBeat4 = computePistonRow(pst, 2.0, 120);
+  assert.ok(rBeat1 > r0);
+  assert.ok(Math.abs(rBeat4 - r0) < 1e-6);
+
+  const d1 = buildDailyStage("2026-12-17");
+  const d2 = buildDailyStage("2026-12-17");
+  assert.equal(d1.objects.length, d2.objects.length);
+  assert.equal(d1.lengthCols, d2.lengthCols);
+  assert.equal(d1.code, "★");
+});
+
+test("Coyote time, quick-tap orb buffer, and removeLastCheckpoint rewind stack", () => {
+  // 1. Coyote time: stepping slightly off a 1-tile block still lets Cube jump cleanly once
+  const engine = new DashEngine(undefined, { silent: true });
+  engine.selectStage("dawn", true);
+  engine.objects = sortObjectsByCol([
+    { id: "ledge", type: "block", col: 0, row: 0, w: 3, h: 1.0 },
+  ]);
+  engine.playerY = -TILE_SIZE - PLAYER_SIZE;
+  engine.isGrounded = true;
+
+  // Walk slightly past col 3 (about ~40ms off ledge -> well inside 80ms coyote window)
+  while (engine.playerX < 3.4 * TILE_SIZE) {
+    engine.stepFixed(FIXED_DT);
+  }
+  assert.equal(engine.isGrounded, false);
+  engine.pressJump();
+  engine.stepFixed(FIXED_DT);
+  engine.releaseJump();
+  assert.ok(engine.playerVy < -500, "Expected coyote-time jump off block edge");
+
+  // 2. Quick-tap orb buffer survives finger release just before entering orb radius
+  engine.resetRun(true);
+  engine.objects = sortObjectsByCol([
+    { id: "orb-mid", type: "orb", col: 6.0, row: 2.2 },
+  ]);
+  engine.playerX = 4.35 * TILE_SIZE; // ~75px horizontally from orb center -> outside 61.4px trigger radius
+  // Align player center vertically with orb center (-(2.2 * TILE_SIZE + TILE_SIZE * 0.5))
+  engine.playerY = -(2.2 * TILE_SIZE + TILE_SIZE * 0.5) - PLAYER_SIZE * 0.5;
+  engine.playerVy = -60;
+  engine.isGrounded = false;
+  engine.pressJump();
+  engine.stepFixed(FIXED_DT);
+  engine.releaseJump(); // immediate quick release before entering trigger radius
+  for (let i = 0; i < 24; i++) {
+    engine.stepFixed(FIXED_DT);
+  }
+  assert.equal(engine.objects[0]!.triggered, true, "Quick tap before orb should trigger reliably");
+
+  // 3. Practice checkpoint stack removal & multi-step rewind
+  engine.selectStage("dawn", true);
+  engine.setPracticeMode(true, true);
+  for (let i = 0; i < 120; i++) engine.stepFixed(FIXED_DT);
+  engine.placeCheckpoint(true); // CP #1
+  const cp1X = engine.playerX;
+
+  for (let i = 0; i < 120; i++) engine.stepFixed(FIXED_DT);
+  engine.placeCheckpoint(true); // CP #2 (e.g. stuck spot)
+  const cp2X = engine.playerX;
+  assert.ok(cp2X > cp1X);
+  assert.equal(engine.checkpoints.count, 2);
+
+  for (let i = 0; i < 60; i++) engine.stepFixed(FIXED_DT);
+  // Pop stuck CP #2 -> must rewind cleanly to CP #1!
+  assert.equal(engine.removeLastCheckpoint(), true);
+  assert.equal(engine.checkpoints.count, 1);
+  assert.equal(engine.playerX, cp1X);
+  assert.equal(engine.status, "playing");
+
+  // Pop CP #1 -> must rewind cleanly back to start (0) with 0 checkpoints left!
+  assert.equal(engine.removeLastCheckpoint(), true);
+  assert.equal(engine.checkpoints.count, 0);
+  assert.equal(engine.playerX, 0);
+  assert.equal(engine.status, "playing");
+  assert.equal(engine.removeLastCheckpoint(), false);
 });

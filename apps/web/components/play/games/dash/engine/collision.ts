@@ -60,20 +60,36 @@ export function collectObjectsInWindow(
 }
 
 /**
- * Deterministic sine-oscillation vertical row for moving sawblades (`saw_moving`).
+ * Deterministic sine-oscillation vertical row for moving sawblades (`saw_moving`)
+ * and beat-synced oscillating platforms (`piston`).
  */
 export function computeMovingSawRow(
   obj: DashObject,
   elapsedSeconds: number,
   bpm: number
 ): number {
-  if (obj.type !== "saw_moving" || !obj.moveAmp) return obj.row;
+  if ((obj.type !== "saw_moving" && obj.type !== "piston") || !obj.moveAmp) {
+    return obj.row;
+  }
   const periodSec = ((obj.movePeriodBeats ?? 4) * 60) / Math.max(40, bpm);
   const phase = obj.movePhase ?? 0;
   return (
     obj.row +
     obj.moveAmp * Math.sin(2 * Math.PI * (elapsedSeconds / periodSec + phase))
   );
+}
+
+/** Beat-synced row offset helper for industrial pistons (`piston`). */
+export function computePistonRow(
+  obj: DashObject,
+  elapsedSeconds: number,
+  bpm: number
+): number {
+  if (obj.type !== "piston" || !obj.moveAmp) return obj.row;
+  const periodSec = ((obj.movePeriodBeats ?? 4) * 60) / Math.max(40, bpm);
+  const phase = obj.movePhase ?? 0;
+  const wave = 0.5 + 0.5 * Math.sin(2 * Math.PI * (elapsedSeconds / periodSec + phase));
+  return obj.row + obj.moveAmp * wave;
 }
 
 /**

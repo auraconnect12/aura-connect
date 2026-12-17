@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   ArrowLeft01Icon,
@@ -14,35 +13,28 @@ import {
 } from "@hugeicons/core-free-icons";
 import type { StudioTheme } from "./engine/canvas-utils";
 import { soundEngine } from "./engine/sound-engine";
+import type {
+  PlayLeaderboardGame,
+  PlayLeaderboardMode,
+} from "@/lib/play-score-validation";
 import { DashGame } from "./games/dash/dash-game";
-import type { RelayMode } from "./games/relay/relay-engine";
-import { PulseSandbox } from "./games/pulse/pulse-sandbox";
-import { CadenceGame } from "./games/cadence/cadence-game";
 import { LeaderboardDrawer } from "./leaderboard-drawer";
 
-type ExperienceId = "dash" | "pulse" | "cadence";
-
-const EXPERIENCES: { id: ExperienceId; label: string; tag: string }[] = [
-  { id: "dash", label: "DASH", tag: "Runner" },
-  { id: "pulse", label: "PULSE", tag: "Music" },
-  { id: "cadence", label: "CADENCE", tag: "Precision" },
-];
-
-const THEME_STORAGE_KEY = "aura_lounge_theme";
+const THEME_STORAGE_KEY = "aura_lounge_theme_v2";
 
 export function PlayStudioShell() {
-  const [experience, setExperience] = React.useState<ExperienceId>("dash");
-  const [theme, setTheme] = React.useState<StudioTheme>("obsidian");
+  const [theme, setTheme] = React.useState<StudioTheme>("paper");
   const [muted, setMuted] = React.useState(false);
 
   // Leaderboard sheet state
   const [lbOpen, setLbOpen] = React.useState(false);
-  const [lbGame, setLbGame] = React.useState<"relay" | "cadence">("relay");
-  const [lbMode, setLbMode] = React.useState<RelayMode>("daily");
+  const [lbGame, setLbGame] = React.useState<PlayLeaderboardGame>("dash");
+  const [lbMode, setLbMode] = React.useState<PlayLeaderboardMode>("stage");
   const [lbRefresh, setLbRefresh] = React.useState(0);
 
   React.useEffect(() => {
     setMuted(soundEngine.isMuted());
+    const unsubMuted = soundEngine.subscribeMuted(setMuted);
     try {
       const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
       if (saved === "obsidian" || saved === "paper") {
@@ -51,6 +43,9 @@ export function PlayStudioShell() {
     } catch {
       // ignore storage errors
     }
+    return () => {
+      unsubMuted();
+    };
   }, []);
 
   const toggleTheme = () => {
@@ -71,8 +66,8 @@ export function PlayStudioShell() {
   };
 
   const handleOpenLeaderboard = (
-    game: "relay" | "cadence",
-    mode: RelayMode = "daily"
+    game: PlayLeaderboardGame,
+    mode: PlayLeaderboardMode = "stage"
   ) => {
     setLbGame(game);
     setLbMode(mode);
@@ -111,48 +106,22 @@ export function PlayStudioShell() {
           <span className="hidden sm:inline">Return to Aura</span>
         </Link>
 
-        {/* Center: Curated Trio Switcher (RELAY · PULSE · CADENCE) */}
-        <nav
-          aria-label="Aura Lounge experiences"
-          className={`pointer-events-auto inline-flex items-center gap-0.5 sm:gap-1 rounded-2xl border p-1 shadow-sm backdrop-blur-xl ${
+        {/* Center: Active Experience Emblem (Pulse & Cadence hidden) */}
+        <div
+          aria-label="Aura Dash studio"
+          className={`pointer-events-auto inline-flex items-center gap-2 rounded-2xl border px-3.5 py-1.5 shadow-sm backdrop-blur-xl ${
             isDark
-              ? "border-white/12 bg-[#111827]/88"
-              : "border-[#0F1523]/12 bg-white/92"
+              ? "border-white/12 bg-[#111827]/90 text-white"
+              : "border-[#0F1523]/12 bg-white/95 text-[#0F1523]"
           }`}
         >
-          {EXPERIENCES.map((item) => {
-            const active = experience === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  soundEngine.stopDashBeat();
-                  setExperience(item.id);
-                  soundEngine.playHoverTick(580);
-                }}
-                className={`relative rounded-xl px-2.5 sm:px-4 py-1.5 font-mono text-[10px] sm:text-[11px] font-semibold tracking-[0.08em] sm:tracking-[0.14em] uppercase transition-colors cursor-pointer ${
-                  active
-                    ? "text-white"
-                    : isDark
-                      ? "text-white/60 hover:text-white"
-                      : "text-[#0F1523]/60 hover:text-[#0F1523]"
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="aura-lounge-active-tab"
-                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 rounded-xl bg-[#17ACBA]"
-                  />
-                )}
-                <span className="relative z-10">{item.label}</span>
-              </button>
-            );
-          })}
-        </nav>
+          <span className="size-2 rounded-full bg-[#17ACBA] shadow-[0_0_8px_#17ACBA]" />
+          <span className="font-mono text-[11px] font-bold tracking-[0.16em] uppercase">
+            AURA DASH
+          </span>
+        </div>
 
-        {/* Right: Utility Cluster (Ranks · Sound · Paper/Obsidian) */}
+        {/* Right: Utility Cluster (Trophies · Sound · Paper/Obsidian) */}
         <div
           className={`pointer-events-auto inline-flex items-center gap-0.5 sm:gap-1 rounded-xl border p-1 backdrop-blur-xl shrink-0 ${
             isDark
@@ -162,14 +131,9 @@ export function PlayStudioShell() {
         >
           <button
             type="button"
-            onClick={() =>
-              handleOpenLeaderboard(
-                experience === "cadence" ? "cadence" : "relay",
-                "daily"
-              )
-            }
-            aria-label="Open Leaderboard"
-            title="Global Leaderboard"
+            onClick={() => handleOpenLeaderboard("dash", "stage")}
+            aria-label="Open Trophies and Leaderboard"
+            title="Trophies & Global Leaderboard"
             className={`flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg transition-colors cursor-pointer ${
               isDark
                 ? "text-white/75 hover:bg-white/10 hover:text-white"
@@ -221,54 +185,11 @@ export function PlayStudioShell() {
 
       {/* ── Active Full-Viewport Interactive Stage ── */}
       <main className="h-full w-full">
-        <AnimatePresence mode="wait">
-          {experience === "dash" && (
-            <motion.div
-              key="dash"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.22 }}
-              className="h-full w-full"
-            >
-              <DashGame
-                theme={theme}
-                onOpenLeaderboard={(g) => handleOpenLeaderboard(g, "daily")}
-                onScoreSubmitted={() => setLbRefresh((n) => n + 1)}
-              />
-            </motion.div>
-          )}
-
-          {experience === "pulse" && (
-            <motion.div
-              key="pulse"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.22 }}
-              className="h-full w-full"
-            >
-              <PulseSandbox theme={theme} />
-            </motion.div>
-          )}
-
-          {experience === "cadence" && (
-            <motion.div
-              key="cadence"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.22 }}
-              className="h-full w-full"
-            >
-              <CadenceGame
-                theme={theme}
-                onOpenLeaderboard={(g) => handleOpenLeaderboard(g, "endless")}
-                onScoreSubmitted={() => setLbRefresh((n) => n + 1)}
-              />
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <DashGame
+          theme={theme}
+          onOpenLeaderboard={(g, m) => handleOpenLeaderboard(g, m ?? "stage")}
+          onScoreSubmitted={() => setLbRefresh((n) => n + 1)}
+        />
       </main>
 
       {/* ── Global Standings Sheet ── */}

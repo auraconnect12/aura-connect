@@ -12,7 +12,7 @@ export const CAREERS_JOBS_CATALOG: JobPosting[] = [
 		number: "01",
 		title: "Senior Customer Experience Specialist (Bilingual EMEA)",
 		department: "Customer Experience",
-		hub: "London",
+		hub: "UK & EMEA",
 		workModel: "Hybrid",
 		shift: "Rotational Shift",
 		experienceBand: "2–4 Years",
@@ -22,7 +22,7 @@ export const CAREERS_JOBS_CATALOG: JobPosting[] = [
 		summary:
 			"Own high-priority omnichannel voice, live chat, and executive email queues for regulated fintech and retail brands.",
 		overview:
-			"As a Senior Customer Experience Specialist in our London EMEA hub, you sit inside a dedicated client pod rather than an anonymous shared queue. You resolve complex customer escalations on first contact, maintain crisp documentation, and partner directly with your Pod Lead to refine response macros.",
+			"As a Senior Customer Experience Specialist on our UK & EMEA delivery track, you sit inside a dedicated client pod rather than an anonymous shared queue. You resolve complex customer escalations on first contact, maintain crisp documentation, and partner directly with your Pod Lead to refine response macros.",
 		responsibilities: [
 			"Deliver empathetic, high-accuracy omnichannel support across voice, live chat, and email with a 98%+ CSAT target.",
 			"Resolve escalated billing, account verification, and service-recovery inquiries within strict SLA windows.",
@@ -33,7 +33,7 @@ export const CAREERS_JOBS_CATALOG: JobPosting[] = [
 			"2–4 years of frontline customer operations or VIP account support experience in B2B or regulated B2C.",
 			"C2-level written and spoken fluency in English, plus working proficiency in German, French, or Spanish.",
 			"Track record of meeting First-Contact Resolution (FCR) and Quality Assurance targets without scripted rigidity.",
-			"Eligible to work on-site in Central London 3 days per week under our hybrid pod schedule.",
+			"Available during core UK & EMEA business hours under our hybrid or managed remote schedule.",
 		],
 		benefits: [
 			"Private medical and dental coverage from day one",
@@ -53,21 +53,21 @@ export const CAREERS_JOBS_CATALOG: JobPosting[] = [
 		number: "02",
 		title: "Tier-2 Technical Support Engineer (API & Cloud)",
 		department: "Technical Support",
-		hub: "Singapore",
+		hub: "APAC & Gulf",
 		workModel: "Hybrid",
 		shift: "24/7 Follow-the-Sun",
 		experienceBand: "3–5 Years",
 		employmentType: "Full-Time",
-		compensationRange: "SGD 6,000 – 7,800 / mo + shift differential",
+		compensationRange: "$55,000 – $72,000 / yr + shift differential",
 		status: "published",
 		summary:
 			"Triage webhook failures, REST API edge cases, and cloud platform incidents for enterprise SaaS partners.",
 		overview:
-			"Our Singapore APAC Technical Center bridges frontline customer teams and partner product engineering. You will reproduce customer-reported bugs, inspect JSON payloads and HTTP logs, author actionable escalation tickets, and uphold sub-45-second critical incident triage.",
+			"Our Tier-2 Technical Operations team bridges frontline customer specialists and partner product engineering. You will reproduce customer-reported bugs, inspect JSON payloads and HTTP logs, author actionable escalation tickets, and uphold sub-45-second critical incident triage.",
 		responsibilities: [
 			"Investigate Tier-2 technical tickets involving REST/GraphQL webhooks, OAuth/SSO flows, and SDK integrations.",
 			"Reproduce reported defects in sandbox environments and capture clean diagnostic payloads before engineering escalation.",
-			"Collaborate across Singapore, London, and New York pods to pass seamless follow-the-sun incident handovers.",
+			"Collaborate across APAC, EMEA, and Americas shifts to pass seamless follow-the-sun incident handovers.",
 			"Write internal runbooks and customer-facing troubleshooting guides that reduce repeat ticket volume.",
 		],
 		requirements: [
@@ -79,7 +79,7 @@ export const CAREERS_JOBS_CATALOG: JobPosting[] = [
 		benefits: [
 			"20% off-hours shift differential on evening/night rotations",
 			"Comprehensive health insurance + annual technical certification budget",
-			"Workspace wellness stipend and Singapore CBD hub access",
+			"Dedicated workstation stipend and enterprise connectivity allowance",
 			"Clear track into Principal Escalation Architect",
 		],
 		screeningQuestions: [
@@ -94,17 +94,17 @@ export const CAREERS_JOBS_CATALOG: JobPosting[] = [
 		number: "03",
 		title: "Quality Assurance & Training Calibration Coach",
 		department: "Quality Assurance",
-		hub: "Manila",
+		hub: "APAC & Gulf",
 		workModel: "On-Site",
 		shift: "Rotational Shift",
 		experienceBand: "3–6 Years",
 		employmentType: "Full-Time",
-		compensationRange: "PHP 75,000 – 95,000 / mo + allowances",
+		compensationRange: "Competitive + QA leadership bonus",
 		status: "published",
 		summary:
 			"Lead Aura Academy cohorts, run double-blind scorecard audits, and coach dedicated pods toward 99%+ QA precision.",
 		overview:
-			"Quality at Aura is audited, never guessed. As a QA & Training Calibration Coach in Manila, you guide new specialists through our 3-stage Aura Academy certification and run weekly calibration sessions alongside client stakeholders so CSAT and compliance remain airtight.",
+			"Quality at Aura is audited, never guessed. As a QA & Training Calibration Coach, you guide new specialists through our 3-stage Aura Academy certification and run weekly calibration sessions alongside client stakeholders so CSAT and compliance remain airtight.",
 		responsibilities: [
 			"Audit customer interactions weekly against client-specific QA rubrics across voice, chat, and back-office workflows.",
 			"Facilitate weekly calibration sessions with client operations directors to align scoring standards.",
@@ -115,7 +115,7 @@ export const CAREERS_JOBS_CATALOG: JobPosting[] = [
 			"3–6 years in BPO Quality Assurance, Training Facilitation, or Operations Coaching.",
 			"Demonstrated ability to design QA calibration rubrics and conduct constructive 1-on-1 agent coaching.",
 			"Strong analytical command of CSAT, FCR, AHT, and defect-rate correlation reporting.",
-			"Available to work on-site at our Bonifacio Global City hub.",
+			"Availability for rotational shift oversight inside secure operations environments.",
 		],
 		benefits: [
 			"Day-one HMO coverage for employee plus two dependents",
@@ -135,7 +135,7 @@ export const CAREERS_JOBS_CATALOG: JobPosting[] = [
 		number: "04",
 		title: "Enterprise Outbound SDR Associate",
 		department: "Sales & SDR",
-		hub: "New York",
+		hub: "Americas",
 		workModel: "Hybrid",
 		shift: "Day Shift",
 		experienceBand: "1–3 Years",
@@ -145,7 +145,7 @@ export const CAREERS_JOBS_CATALOG: JobPosting[] = [
 		summary:
 			"Research target enterprise accounts, run multi-touch outbound outreach, and book vetted discovery briefings.",
 		overview:
-			"Join our New York revenue operations pod supporting fast-scaling SaaS and fintech clients. Unlike high-volume dial floors, Aura SDR pods emphasize clean account research, personalized multi-channel sequences, and strict BANT/MEDDIC qualification before handing opportunities to client Account Executives.",
+			"Join our North American revenue operations pod supporting fast-scaling SaaS and fintech clients. Unlike high-volume dial floors, Aura SDR pods emphasize clean account research, personalized multi-channel sequences, and strict BANT/MEDDIC qualification before handing opportunities to client Account Executives.",
 		responsibilities: [
 			"Execute daily outbound prospecting via phone, email, and executive outreach for assigned client territories.",
 			"Conduct account research across target verticals to tailor outreach around verified operational pain points.",
@@ -156,17 +156,17 @@ export const CAREERS_JOBS_CATALOG: JobPosting[] = [
 			"1–3 years in B2B sales development, lead qualification, or consultative outbound calling.",
 			"Sharp executive communication skills in written outreach and live discovery calls.",
 			"Disciplined pipeline hygiene and comfort hitting weekly qualified-meeting milestones.",
-			"Hybrid attendance at One World Trade Center HQ (Tue–Thu).",
+			"Core availability aligned with US Eastern / Pacific business hours.",
 		],
 		benefits: [
 			"Competitive base salary plus transparent uncapped meeting commission",
 			"Full medical, vision, dental, and 401(k) match",
-			"Commuter transit benefits and HQ catered lunches",
+			"Ergonomic workstation and outbound enablement stack allowance",
 			"Mentorship from senior North American revenue directors",
 		],
 		screeningQuestions: [
 			"What was your average monthly qualified-meeting attainment in your most recent SDR or sales role?",
-			"Are you able to commute to our Lower Manhattan office 3 days per week?",
+			"Which Americas timezones (EST/CST/PST) can you cover full-time?",
 		],
 		postedAt: "2026-12-06",
 	},
@@ -176,7 +176,7 @@ export const CAREERS_JOBS_CATALOG: JobPosting[] = [
 		number: "05",
 		title: "KYC & Fraud Compliance Operations Analyst",
 		department: "Back-Office Ops",
-		hub: "London",
+		hub: "UK & EMEA",
 		workModel: "On-Site",
 		shift: "Day Shift",
 		experienceBand: "2–4 Years",
@@ -186,7 +186,7 @@ export const CAREERS_JOBS_CATALOG: JobPosting[] = [
 		summary:
 			"Execute enhanced due diligence (EDD), merchant underwriting audits, and transaction anomaly queues inside clean-desk pods.",
 		overview:
-			"Operating within our ISO 27001 and PCI-DSS governed London facility, you will review complex onboarding dossiers, verify corporate ownership documentation, flag sanctions/PEP hits, and protect our fintech clients with 99.6%+ audit accuracy.",
+			"Operating within our ISO 27001 and PCI-DSS governed compliance track, you will review complex onboarding dossiers, verify corporate ownership documentation, flag sanctions/PEP hits, and protect our fintech clients with 99.6%+ audit accuracy.",
 		responsibilities: [
 			"Review KYB/KYC identity documentation, beneficial ownership filings, and risk alerts against compliance checklists.",
 			"Escalate suspicious transaction patterns and draft concise preliminary case summaries for partner MLRO teams.",
@@ -197,12 +197,12 @@ export const CAREERS_JOBS_CATALOG: JobPosting[] = [
 			"2–4 years in KYC/AML verification, fraud operations, chargeback representment, or banking compliance.",
 			"Working knowledge of UK/EU AMLD frameworks, sanctions screening, or corporate registry verification.",
 			"Uncompromising integrity regarding data privacy, clean-desk policies, and endpoint governance.",
-			"Right to work in the UK and availability for full-time on-site operations.",
+			"Full-time shift alignment with UK & European financial business hours.",
 		],
 		benefits: [
 			"ACAMS / ICA compliance certification sponsorship",
 			"Private healthcare, pension contribution, and 25 days annual leave",
-			"Access-controlled Bishopsgate financial hub workspace",
+			"Access-controlled compliance operations workspace",
 			"Clear progression to Compliance Pod Team Lead",
 		],
 		screeningQuestions: [
@@ -217,17 +217,17 @@ export const CAREERS_JOBS_CATALOG: JobPosting[] = [
 		number: "06",
 		title: "24/7 Omnichannel Customer Care Representative",
 		department: "Customer Experience",
-		hub: "Manila",
+		hub: "APAC & Gulf",
 		workModel: "On-Site",
 		shift: "24/7 Follow-the-Sun",
 		experienceBand: "1–2 Years",
 		employmentType: "Full-Time",
-		compensationRange: "PHP 34,000 – 44,000 / mo + night differential",
+		compensationRange: "Competitive + night shift differential",
 		status: "published",
 		summary:
 			"Support global e-commerce and SaaS customers across live chat, email, and voice with paid Aura Academy training.",
 		overview:
-			"Ideal for detail-oriented communicators who want stability, transparent metrics, and a real career ladder. Every new specialist enters our paid 3-week Aura Academy cohort in BGC Manila before joining a dedicated brand pod.",
+			"Ideal for detail-oriented communicators who want stability, transparent metrics, and a real career ladder. Every new specialist enters our paid 3-week Aura Academy cohort before joining a dedicated brand pod.",
 		responsibilities: [
 			"Assist international customers across order fulfillment, account billing, and subscription inquiries via chat, email, and voice.",
 			"Hit sub-60-second live chat response benchmarks with clear, natural written English.",
@@ -237,17 +237,17 @@ export const CAREERS_JOBS_CATALOG: JobPosting[] = [
 		requirements: [
 			"At least 1 year of international voice, live chat, or email BPO customer service experience.",
 			"Strong written English grammar, typing speed of 45+ WPM, and calm problem-solving demeanor.",
-			"Willingness to work on-site in BGC Manila on a shifting 24/7 schedule.",
+			"Availability for rotational 24/7 global customer support schedules.",
 		],
 		benefits: [
 			"Paid 3-week Aura Academy onboarding from day one",
-			"HMO coverage plus dependent allowance + 15% night differential",
-			"Shuttle service / transport allowance and modern pantry access",
+			"Comprehensive HMO coverage + 15% night shift differential",
+			"Dedicated equipment and connectivity support",
 			"Eligible for Senior SME promotion after 6 months of SLA consistency",
 		],
 		screeningQuestions: [
 			"Which channels (Voice, Live Chat, Email) have you supported professionally, and which is your strongest?",
-			"Can you commute reliably to Bonifacio Global City across rotational shifts?",
+			"Are you comfortable working rotational 24/7 coverage shifts?",
 		],
 		postedAt: "2026-12-09",
 	},
@@ -257,7 +257,7 @@ export const CAREERS_JOBS_CATALOG: JobPosting[] = [
 		number: "07",
 		title: "Operations Pod Lead — High-Growth Accounts",
 		department: "Operations Leadership",
-		hub: "New York",
+		hub: "Americas",
 		workModel: "Hybrid",
 		shift: "Day Shift",
 		experienceBand: "5+ Years",
@@ -267,22 +267,22 @@ export const CAREERS_JOBS_CATALOG: JobPosting[] = [
 		summary:
 			"Direct multi-timezone delivery pods (15–50 FTE), lead weekly client business reviews, and govern contractual SLAs.",
 		overview:
-			"Pod Leads are the single point of operational accountability for Aura's enterprise clients. Partnering with delivery teams in Manila, London, and Singapore, you translate client growth forecasts into staffing plans, uphold QA benchmarks, and run executive Weekly Business Reviews (WBRs).",
+			"Pod Leads are the single point of operational accountability for Aura's enterprise clients. Coordinating specialized delivery cohorts across Americas, EMEA, and APAC timezones, you translate client growth forecasts into staffing plans, uphold QA benchmarks, and run executive Weekly Business Reviews (WBRs).",
 		responsibilities: [
 			"Own end-to-end SLA adherence, CSAT trajectory, and retention for a portfolio of 2–3 enterprise BPO accounts.",
 			"Lead weekly executive business reviews covering volume trends, root-cause ticket reductions, and staffing roadmaps.",
-			"Manage onshore/offshore Pod Supervisors and QA Coaches across overlapping global timezones.",
+			"Manage Pod Supervisors and QA Coaches across overlapping global timezones.",
 			"Orchestrate 14-day rapid ramp-ups whenever existing partners expand headcount or add new support channels.",
 		],
 		requirements: [
-			"5+ years leading multi-site BPO operations, vendor management, or enterprise customer experience teams.",
+			"5+ years leading distributed BPO operations, vendor management, or enterprise customer experience teams.",
 			"Proven command of workforce staffing models, Erlang-C capacity planning, and QA governance.",
 			"Executive presence when presenting SLA telemetry and action plans to VP/C-suite client stakeholders.",
 		],
 		benefits: [
 			"Executive medical/dental package, 401(k) match, and quarterly SLA bonus",
-			"Annual global hub travel budget for on-site pod calibration",
-			"Flexible hybrid schedule based out of our New York HQ",
+			"Leadership development and quarterly operations summits",
+			"Flexible hybrid schedule aligned with Americas business hours",
 		],
 		screeningQuestions: [
 			"What is the largest cross-regional operations team (headcount & locations) you have directly managed?",
@@ -304,13 +304,13 @@ export const CAREERS_JOBS_CATALOG: JobPosting[] = [
 		compensationRange: "$55,000 – $72,000 / yr (USD equivalent)",
 		status: "published",
 		summary:
-			"Forecast interval volumes across voice and chat, optimize multi-hub shift rosters, and manage real-time adherence.",
+			"Forecast interval volumes across voice and chat, optimize multi-timezone shift rosters, and manage real-time adherence.",
 		overview:
-			"Our WFM desk keeps follow-the-sun operations balanced without overstaffing or SLA breaches. Working remotely alongside hub supervisors, you build interval forecasts, adjust intraday queues during surge events, and surface shrinkage/occupancy telemetry.",
+			"Our WFM desk keeps follow-the-sun operations balanced without overstaffing or SLA breaches. Working remotely alongside shift supervisors, you build interval forecasts, adjust intraday queues during surge events, and surface shrinkage/occupancy telemetry.",
 		responsibilities: [
 			"Build rolling 30/60/90-day contact volume forecasts and Erlang-C staffing models per client queue.",
-			"Monitor live intraday occupancy, adherence, and ASA across all four global hubs.",
-			"Coordinate cross-hub surge coverage during product launches, seasonal peaks, and unexpected spikes.",
+			"Monitor live intraday occupancy, adherence, and ASA across all active client shifts.",
+			"Coordinate cross-shift surge coverage during product launches, seasonal peaks, and unexpected spikes.",
 			"Publish clean daily and weekly WFM accuracy scorecards for Operations Directors.",
 		],
 		requirements: [

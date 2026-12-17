@@ -1,14 +1,17 @@
 import { createSeededRng } from "../../engine/prng";
 import { BASE_SPEED_PX, CEILING_ROW } from "./engine/constants";
 import { LevelBuilder, compileStageScript } from "./levels/builder";
-import { PATTERN_MAP } from "./levels/patterns/index";
+import { ALL_PATTERNS, PATTERN_MAP } from "./levels/patterns/index";
 import { DAWN_SCRIPT } from "./levels/stages/01-dawn";
 import { HORIZON_SCRIPT } from "./levels/stages/02-horizon";
-import { PRISM_SCRIPT } from "./levels/stages/03-prism";
+import { PRISM_BIOME, PRISM_SCRIPT } from "./levels/stages/03-prism";
 import { INVERSION_SCRIPT } from "./levels/stages/04-inversion";
-import { NEON_GRID_SCRIPT } from "./levels/stages/05-neon-grid";
+import { NEON_GRID_BIOME, NEON_GRID_SCRIPT } from "./levels/stages/05-neon-grid";
 import { VELOCITY_SCRIPT } from "./levels/stages/06-velocity";
-import { DEEP_CURRENT_SCRIPT } from "./levels/stages/07-deep-current";
+import { DEEP_CURRENT_BIOME, DEEP_CURRENT_SCRIPT } from "./levels/stages/07-deep-current";
+import { FORGE_BIOME, FORGE_SCRIPT } from "./levels/stages/08-forge";
+import { APEX_BIOME, APEX_SCRIPT } from "./levels/stages/09-apex";
+import { AURA_CORE_BIOME, AURA_CORE_SCRIPT } from "./levels/stages/10-aura-core";
 import type {
   DashDifficulty,
   DashObject,
@@ -37,6 +40,7 @@ export type {
 
 export const BIOME_PALETTES: Record<string, DashStageBiome> = {
   dawn: {
+    themeId: "dawn",
     skyTopDark: "#0B1320",
     skyMidDark: "#122136",
     skyTopLight: "#F5F9FB",
@@ -47,6 +51,7 @@ export const BIOME_PALETTES: Record<string, DashStageBiome> = {
     label: "COASTAL DAWN",
   },
   horizon: {
+    themeId: "horizon",
     skyTopDark: "#0B101C",
     skyMidDark: "#131C30",
     skyTopLight: "#F4F8FB",
@@ -56,7 +61,9 @@ export const BIOME_PALETTES: Record<string, DashStageBiome> = {
     mountainLight: "#E4ECF4",
     label: "ARCHITECTURAL RIDGE",
   },
+  prism: { ...PRISM_BIOME, themeId: "prism" },
   inversion: {
+    themeId: "inversion",
     skyTopDark: "#0C1020",
     skyMidDark: "#151D38",
     skyTopLight: "#F5F7FC",
@@ -66,7 +73,9 @@ export const BIOME_PALETTES: Record<string, DashStageBiome> = {
     mountainLight: "#E5EAF5",
     label: "MIDNIGHT OBSERVATORY",
   },
+  neon_grid: { ...NEON_GRID_BIOME, themeId: "neon_grid" },
   velocity: {
+    themeId: "velocity",
     skyTopDark: "#091418",
     skyMidDark: "#102329",
     skyTopLight: "#F3FAFA",
@@ -76,16 +85,10 @@ export const BIOME_PALETTES: Record<string, DashStageBiome> = {
     mountainLight: "#DFEFEF",
     label: "HYPER MERIDIAN",
   },
-  apex: {
-    skyTopDark: "#140D14",
-    skyMidDark: "#221521",
-    skyTopLight: "#FBF5F7",
-    skyMidLight: "#FDF9FA",
-    accent: "#F43F5E",
-    mountainDark: "#1D111C",
-    mountainLight: "#F0E2E7",
-    label: "OBSIDIAN APEX",
-  },
+  deep_current: { ...DEEP_CURRENT_BIOME, themeId: "deep_current" },
+  forge: { ...FORGE_BIOME, themeId: "forge" },
+  apex: { ...APEX_BIOME, themeId: "apex" },
+  aura_core: { ...AURA_CORE_BIOME, themeId: "aura_core" },
 };
 
 // ── Mathematically Verified Legacy Segment Set-Pieces (Stages 03-05 & Endless) ─
@@ -342,42 +345,87 @@ function addGliderCorridor(
   return exitCol + 12;
 }
 
-// ── LEGACY STAGE 09: APEX (INSANE — ~880+ cols, pro GD gauntlet!) ──────
-function buildApexObjects(): DashObject[] {
-  const b = new LevelBuilder();
-  let c = 16;
+/** Return YYYY-MM-DD in UTC for deterministic Daily Challenge seeding. */
+export function getUtcDateKey(date = new Date()): string {
+  return date.toISOString().slice(0, 10);
+}
 
-  // Starts fast immediately (1.24x)!
-  b.portal(c, "portal_fast", 0, CEILING_ROW);
-  c += 10;
-  c = addStairAscent(b, c, 1.24, true);
-  c = addPrecisionSlalom(b, c, 1.24, true);
-  c = addOrbCanyon(b, c, 1.24, 3);
-  c = addGravityFlipRun(b, c, 1.24, true);
-  c = addGliderCorridor(b, c, 1.24, true);
+function hashStringSeed(str: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
 
-  // VERY FAST PORTAL (1.50x!) -> Gravity Orb -> Pad Split -> Sawblade Gauntlet
-  b.portal(c, "portal_hyper", 0, CEILING_ROW);
-  c += 11;
-  c = addGravityOrbFlipSection(b, c, 1.5);
-  c = addPadSkySplit(b, c, 1.5, true);
-  c = addSuperOrbVault(b, c, 1.5);
-  c = addPrecisionSlalom(b, c, 1.5, true);
+/** Build deterministic seeded Daily Challenge (3 sections, ~1:25, 3 coins). */
+export function buildDailyStage(dateKey = getUtcDateKey()): DashStageConfig {
+  const rng = createSeededRng(hashStringSeed(`aura-daily-${dateKey}`));
+  const pickByMode = (mode: "cube" | "ball" | "ufo" | "wave" | "robot" | "ship", maxDiff: number) => {
+    const pool = ALL_PATTERNS.filter(
+      (p) => p.mode === mode && p.difficulty <= maxDiff
+    );
+    return pool[Math.floor(rng() * pool.length)]?.id ?? "cube-02-beat-pair";
+  };
 
-  // EXTREME FINALE (1.85x!) + Rocket Sawblade Slalom + Triple Orb Climax!
-  b.portal(c, "portal_turbo", 0, CEILING_ROW);
-  c += 13;
-  c = addGliderCorridor(b, c, 1.85, true);
-  c = addOrbCanyon(b, c, 1.85, 3);
-  c = addGravityFlipRun(b, c, 1.85, true);
+  const midModes = ["ball", "ufo", "wave", "robot"] as const;
+  const midMode = midModes[Math.floor(rng() * midModes.length)] ?? "ball";
+  const biomeKeys = ["dawn", "horizon", "prism", "inversion", "neon_grid", "velocity", "deep_current", "forge"] as const;
+  const biomeKey = biomeKeys[Math.floor(rng() * biomeKeys.length)] ?? "prism";
 
-  b.portal(c, "portal_normal", 0, CEILING_ROW);
-  c += 11;
-  b.spike(c, 0, 2);
-  b.spike(c + 10, 0, 2);
-  b.spike(c + 20, 0, 2);
+  const script: StageScript = {
+    id: "daily",
+    code: "★",
+    name: "DAILY CHALLENGE",
+    subtitle: `UTC ${dateKey} · Seeded 3-section remix`,
+    difficulty: "Hard",
+    bpm: 132,
+    biome: BIOME_PALETTES[biomeKey] ?? BIOME_PALETTES.prism!,
+    world: "arcade",
+    requiredStars: 0,
+    featuredVehicles: ["cube", midMode, "ship"],
+    sections: [
+      {
+        id: "daily-sec-1",
+        kind: "intro",
+        vehicle: "cube",
+        speedTier: "normal",
+        musicCue: "intro-daily",
+        coin: { offsetCols: 30, row: 3.1, coinIndex: 0 },
+        patterns: Array.from({ length: 12 }, () => ({
+          patternId: pickByMode("cube", 5),
+          extraBreatherCols: 4,
+        })),
+      },
+      {
+        id: "daily-sec-2",
+        kind: "drop",
+        vehicle: midMode,
+        speedTier: "fast",
+        musicCue: "drop-daily",
+        coin: { offsetCols: 28, row: 4.2, coinIndex: 1 },
+        patterns: Array.from({ length: 12 }, () => ({
+          patternId: pickByMode(midMode, 6),
+          extraBreatherCols: 5,
+        })),
+      },
+      {
+        id: "daily-sec-3",
+        kind: "climax",
+        vehicle: "ship",
+        speedTier: "fast",
+        musicCue: "climax-daily",
+        coin: { offsetCols: 26, row: 4.4, coinIndex: 2 },
+        patterns: Array.from({ length: 10 }, () => ({
+          patternId: pickByMode("ship", 6),
+          extraBreatherCols: 5,
+        })),
+      },
+    ],
+  };
 
-  return b.build();
+  return compileStageScript(script, PATTERN_MAP);
 }
 
 /**
@@ -397,7 +445,7 @@ export class EndlessStreamDeck {
   private drawArchetype(allowSpecialModes: boolean): number {
     if (this.bag.length === 0) {
       const pool = allowSpecialModes
-        ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+        ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
         : [0, 1, 2, 3, 4, 5, 6, 7, 10];
       for (let i = pool.length - 1; i > 0; i--) {
         const j = Math.floor(this.rng() * (i + 1));
@@ -486,6 +534,23 @@ export class EndlessStreamDeck {
         endCol = addGravityOrbFlipSection(b, startCol + 2, s);
         break;
       }
+      case 13: {
+        // Red pad sky bridge launch
+        b.padRed(startCol + 2, 0);
+        b.spike(startCol + 4, 0, Math.min(5, Math.ceil(3.4 * s)));
+        b.block(startCol + 9, 3.0, 5.5, 1.0);
+        endCol = Math.ceil(startCol + 21 * s);
+        break;
+      }
+      case 14: {
+        // Horizontal Dash Orb spike trench
+        b.block(startCol + 1, 0, 3, 1);
+        b.orbDash(startCol + 6.5, 2.2);
+        b.spike(startCol + 5, 0, Math.min(6, Math.ceil(4.2 * s)));
+        b.block(startCol + 12, 0.5, 5, 1);
+        endCol = Math.ceil(startCol + 21 * s);
+        break;
+      }
       default: {
         b.block(startCol + 2, 0, 4, 1);
         const topBlk = startCol + 6 + 2.6 * s;
@@ -510,6 +575,10 @@ const INVERSION_STAGE = compileStageScript(INVERSION_SCRIPT, PATTERN_MAP);
 const NEON_GRID_STAGE = compileStageScript(NEON_GRID_SCRIPT, PATTERN_MAP);
 const VELOCITY_STAGE = compileStageScript(VELOCITY_SCRIPT, PATTERN_MAP);
 const DEEP_CURRENT_STAGE = compileStageScript(DEEP_CURRENT_SCRIPT, PATTERN_MAP);
+const FORGE_STAGE = compileStageScript(FORGE_SCRIPT, PATTERN_MAP);
+const APEX_STAGE = compileStageScript(APEX_SCRIPT, PATTERN_MAP);
+const AURA_CORE_STAGE = compileStageScript(AURA_CORE_SCRIPT, PATTERN_MAP);
+const DAILY_STAGE = buildDailyStage();
 
 export const SCRIPTED_STAGE_ENTRIES: {
   script: StageScript;
@@ -522,24 +591,9 @@ export const SCRIPTED_STAGE_ENTRIES: {
   { script: NEON_GRID_SCRIPT, stage: NEON_GRID_STAGE },
   { script: VELOCITY_SCRIPT, stage: VELOCITY_STAGE },
   { script: DEEP_CURRENT_SCRIPT, stage: DEEP_CURRENT_STAGE },
-];
-
-const LEGACY_STAGE_DEFS = [
-  {
-    id: "apex" as const,
-    code: "09",
-    name: "APEX",
-    subtitle: "1.85× Extreme finale, inverted flights & master gauntlet",
-    difficulty: "Insane" as const,
-    baseSpeed: BASE_SPEED_PX,
-    bpm: 152,
-    world: 3 as const,
-    requiredStars: 5,
-    durationSec: 89,
-    featuredVehicles: ["cube" as const, "ship" as const],
-    biome: BIOME_PALETTES.apex!,
-    objects: buildApexObjects(),
-  },
+  { script: FORGE_SCRIPT, stage: FORGE_STAGE },
+  { script: APEX_SCRIPT, stage: APEX_STAGE },
+  { script: AURA_CORE_SCRIPT, stage: AURA_CORE_STAGE },
 ];
 
 export const DASH_STAGES: DashStageConfig[] = [
@@ -550,27 +604,25 @@ export const DASH_STAGES: DashStageConfig[] = [
   NEON_GRID_STAGE,
   VELOCITY_STAGE,
   DEEP_CURRENT_STAGE,
-  ...LEGACY_STAGE_DEFS.map((st) => ({
-    ...st,
-    lengthCols: Math.ceil(
-      st.objects.reduce((m, o) => Math.max(m, o.col + (o.w ?? 1)), 0) + 14
-    ),
-  })),
+  FORGE_STAGE,
+  APEX_STAGE,
+  AURA_CORE_STAGE,
   {
     id: "endless",
     code: "∞",
     name: "ENDLESS ODYSSEY",
-    subtitle: "Non-repeating procedural sectors, sawblades, flips & rockets",
+    subtitle: "Non-repeating procedural sectors, Red Pads, Dash Orbs & 10-world themes",
     difficulty: "Endless",
     baseSpeed: BASE_SPEED_PX,
     bpm: 138,
     lengthCols: 0,
     world: "arcade",
-    requiredStars: 0,
-    featuredVehicles: ["cube", "ship"],
+    requiredStars: 5,
+    featuredVehicles: ["cube", "ship", "ball", "ufo", "wave", "robot"],
     biome: BIOME_PALETTES.horizon!,
     objects: [],
   },
+  DAILY_STAGE,
 ];
 
 export function cloneStageObjects(

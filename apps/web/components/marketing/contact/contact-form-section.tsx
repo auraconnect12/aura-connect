@@ -43,17 +43,16 @@ const SEAT_TIERS = [
 ];
 
 const COVERAGE_MODES = [
-	"Regional Business Hours",
+	"Business Hours (8/5)",
 	"Extended (16/5)",
 	"24/7 Follow-the-Sun",
 ];
 
 const CAREER_HUBS = [
-	"New York HQ",
-	"London EMEA",
-	"Singapore APAC",
-	"Manila Hub",
-	"Remote Cohort",
+	"Remote",
+	"UK & EMEA",
+	"Americas",
+	"APAC & Gulf",
 ];
 
 const CAREER_ROLES = [
@@ -195,7 +194,7 @@ export function ContactFormSection({
 			? coverageParam
 			: coverageModes[coverageModes.length - 1] || "24/7 Follow-the-Sun"
 	);
-	const [careerHub, setCareerHub] = React.useState<string>(() => careerHubs[1] || careerHubs[0] || "London EMEA");
+	const [careerHub, setCareerHub] = React.useState<string>(() => careerHubs[0] || "Remote");
 	const [careerRole, setCareerRole] = React.useState<string>(() => careerRoles[0] || "Customer Experience Specialist");
 
 	const [fullName, setFullName] = React.useState("");
@@ -257,7 +256,7 @@ export function ContactFormSection({
 					workEmail: email.trim(),
 					company:
 						intent === "careers"
-							? `${careerHub} Hub`
+							? `${careerHub} Track`
 							: organization.trim() || "General Inquiry",
 					roleTitle: intent === "careers" ? careerRole : topic,
 					serviceInterest:
@@ -525,7 +524,7 @@ export function ContactFormSection({
 										{intent === "careers" && (
 											<div>
 												<span className="font-mono uppercase text-muted-foreground block mb-1">
-													Target Role &amp; Hub
+													Target Role &amp; Region
 												</span>
 												<span className="font-semibold text-foreground">
 													{careerRole} ({careerHub})
@@ -723,7 +722,7 @@ export function ContactFormSection({
 												</div>
 
 												<div className="space-y-2">
-													<Label htmlFor="career-hub">Preferred Hub</Label>
+													<Label htmlFor="career-hub">Preferred Region / Shift</Label>
 													<Select
 														value={careerHub}
 														onValueChange={(value) => {

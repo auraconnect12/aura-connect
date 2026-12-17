@@ -2,7 +2,12 @@
 
 import * as React from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { SlidersHorizontalIcon } from "@hugeicons/core-free-icons";
+import {
+  LockIcon,
+  SlidersHorizontalIcon,
+  VolumeHighIcon,
+  VolumeOffIcon,
+} from "@hugeicons/core-free-icons";
 import {
   Dialog,
   DialogContent,
@@ -20,17 +25,65 @@ import { Separator } from "@workspace/ui/components/separator";
 import { cn } from "@/lib/utils";
 import type { StudioTheme } from "../../../engine/canvas-utils";
 import { soundEngine } from "../../../engine/sound-engine";
-import type { DashQualitySetting, DashSettingsData } from "../save/save-data";
+import {
+  DASH_SKIN_CATALOG,
+  DASH_TRAIL_CATALOG,
+  type DashQualitySetting,
+  type DashSettingsData,
+} from "../save/save-data";
 
 interface DashSettingsPanelProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   theme: StudioTheme;
   settings: DashSettingsData;
+  unlocks?: { skins: string[]; trails: string[] };
   onUpdateSettings: (partial: Partial<DashSettingsData>) => void;
   allowDebug: boolean;
   debugOverlay: boolean;
   onToggleDebugOverlay: (next: boolean) => void;
+}
+
+interface CosmeticTileProps {
+  name: string;
+  unlockHint: string;
+  owned: boolean;
+  selected: boolean;
+  onSelect: () => void;
+}
+
+function CosmeticTile({
+  name,
+  unlockHint,
+  owned,
+  selected,
+  onSelect,
+}: CosmeticTileProps) {
+  return (
+    <button
+      type="button"
+      disabled={!owned}
+      onClick={onSelect}
+      className={cn(
+        "flex flex-col gap-0.5 rounded-lg border px-2.5 py-2 text-left font-mono text-[11px] transition-colors min-w-0",
+        selected
+          ? "border-primary bg-primary/12 text-primary font-semibold"
+          : owned
+            ? "border-border bg-muted/40 text-foreground hover:bg-muted/80"
+            : "border-border/60 bg-muted/20 text-muted-foreground opacity-65 cursor-not-allowed"
+      )}
+    >
+      <span className="truncate">{name}</span>
+      <span className="inline-flex items-center gap-1 text-[9px] opacity-80 truncate">
+        {!owned && (
+          <HugeiconsIcon icon={LockIcon} className="size-2.5 shrink-0" strokeWidth={2} />
+        )}
+        <span className="truncate">
+          {owned ? (selected ? "Active" : "Unlocked") : unlockHint}
+        </span>
+      </span>
+    </button>
+  );
 }
 
 export function DashSettingsPanel({
@@ -38,19 +91,29 @@ export function DashSettingsPanel({
   onOpenChange,
   theme,
   settings,
+  unlocks,
   onUpdateSettings,
   allowDebug,
   debugOverlay,
   onToggleDebugOverlay,
 }: DashSettingsPanelProps) {
   const isDark = theme === "obsidian";
+  const unlockedSkins = unlocks?.skins ?? ["aura_classic"];
+  const unlockedTrails = unlocks?.trails ?? ["trail_cyan"];
+  const [muted, setMuted] = React.useState(() => soundEngine.isMuted());
+
+  React.useEffect(() => {
+    setMuted(soundEngine.isMuted());
+  }, [open]);
+
+  const masterVal = settings.masterVolume ?? 1;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         className={cn(
           isDark && "dark",
-          "flex flex-col w-full max-w-[calc(100vw-1.5rem)] sm:max-w-md min-w-0 p-5 sm:p-6 gap-4 border-border bg-popover text-popover-foreground shadow-2xl"
+          "flex flex-col w-full max-w-[calc(100vw-1.5rem)] sm:max-w-md max-h-[88dvh] overflow-y-auto min-w-0 p-5 sm:p-6 gap-4 border-border bg-popover text-popover-foreground shadow-2xl"
         )}
       >
         <DialogHeader className="gap-1 pr-8">
@@ -67,6 +130,54 @@ export function DashSettingsPanel({
         </DialogHeader>
 
         <div className="flex flex-col gap-4">
+          {/* Master Volume + Quick Mute */}
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between font-mono text-xs gap-2">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !muted;
+                    soundEngine.setMuted(next);
+                    setMuted(next);
+                  }}
+                  aria-label={muted ? "Unmute audio" : "Mute audio"}
+                  className={cn(
+                    "inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-medium transition-colors cursor-pointer",
+                    muted
+                      ? "border-destructive/40 bg-destructive/10 text-destructive"
+                      : "border-border bg-muted/40 text-foreground hover:bg-muted/80"
+                  )}
+                >
+                  <HugeiconsIcon
+                    icon={muted ? VolumeOffIcon : VolumeHighIcon}
+                    className="size-3"
+                    strokeWidth={2}
+                  />
+                  <span>{muted ? "Muted" : "Mute"}</span>
+                </button>
+                <span className="font-medium">Master Volume</span>
+              </div>
+              <span className="text-primary font-bold">
+                {muted ? "Muted" : `${Math.round(masterVal * 100)}%`}
+              </span>
+            </div>
+            <Slider
+              value={[Math.round(masterVal * 100)]}
+              min={0}
+              max={100}
+              step={5}
+              onValueChange={(val) => {
+                const num = Array.isArray(val) ? val[0] ?? 100 : val;
+                if (muted && num > 0) {
+                  soundEngine.setMuted(false);
+                  setMuted(false);
+                }
+                onUpdateSettings({ masterVolume: num / 100 });
+              }}
+            />
+          </div>
+
           {/* Music Volume */}
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between font-mono text-xs">
@@ -166,6 +277,45 @@ export function DashSettingsPanel({
                 Low
               </ToggleGroupItem>
             </ToggleGroup>
+          </div>
+
+          <Separator />
+
+          {/* Avatar Skins & Trail Presets */}
+          <div className="flex flex-col gap-2">
+            <div className="font-mono text-xs font-medium">Avatar Skin</div>
+            <div className="grid grid-cols-2 gap-1.5">
+              {DASH_SKIN_CATALOG.map((skin) => (
+                <CosmeticTile
+                  key={skin.id}
+                  name={skin.name}
+                  unlockHint={skin.unlockHint}
+                  owned={unlockedSkins.includes(skin.id)}
+                  selected={settings.selectedSkin === skin.id}
+                  onSelect={() => {
+                    soundEngine.playHoverTick(640);
+                    onUpdateSettings({ selectedSkin: skin.id });
+                  }}
+                />
+              ))}
+            </div>
+
+            <div className="font-mono text-xs font-medium pt-1">Trail Ribbon</div>
+            <div className="grid grid-cols-3 gap-1.5">
+              {DASH_TRAIL_CATALOG.map((trail) => (
+                <CosmeticTile
+                  key={trail.id}
+                  name={trail.name}
+                  unlockHint={trail.unlockHint}
+                  owned={unlockedTrails.includes(trail.id)}
+                  selected={settings.selectedTrail === trail.id}
+                  onSelect={() => {
+                    soundEngine.playHoverTick(660);
+                    onUpdateSettings({ selectedTrail: trail.id });
+                  }}
+                />
+              ))}
+            </div>
           </div>
 
           <Separator />

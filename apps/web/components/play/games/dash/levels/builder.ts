@@ -37,6 +37,29 @@ export class LevelBuilder implements ILevelBuilder {
     return this;
   }
 
+  public piston(
+    col: number,
+    row: number,
+    w = 2,
+    h = 1,
+    amp = 1.4,
+    periodBeats = 4,
+    phase = 0
+  ): this {
+    this.items.push({
+      id: this.uid("ps"),
+      type: "piston",
+      col,
+      row,
+      w,
+      h,
+      moveAmp: amp,
+      movePeriodBeats: periodBeats,
+      movePhase: phase,
+    });
+    return this;
+  }
+
   public spike(col: number, row = 0, count = 1, flipped = false): this {
     for (let i = 0; i < count; i++) {
       this.items.push({
@@ -136,6 +159,11 @@ export class LevelBuilder implements ILevelBuilder {
     return this;
   }
 
+  public padRed(col: number, row = 0, flipped = false): this {
+    this.items.push({ id: this.uid("pr"), type: "pad_red", col, row, flipped });
+    return this;
+  }
+
   public orb(col: number, row: number): this {
     this.items.push({ id: this.uid("o"), type: "orb", col, row });
     return this;
@@ -158,6 +186,16 @@ export class LevelBuilder implements ILevelBuilder {
 
   public orbGreen(col: number, row: number): this {
     this.items.push({ id: this.uid("og"), type: "orb_green", col, row });
+    return this;
+  }
+
+  public orbBlack(col: number, row: number): this {
+    this.items.push({ id: this.uid("ok"), type: "orb_black", col, row });
+    return this;
+  }
+
+  public orbDash(col: number, row: number): this {
+    this.items.push({ id: this.uid("od"), type: "orb_dash", col, row });
     return this;
   }
 
@@ -377,6 +415,8 @@ function vehiclePortalForMode(mode: DashVehicleMode): DashPortalType {
       return "portal_ufo";
     case "wave":
       return "portal_wave";
+    case "robot":
+      return "portal_robot";
     default:
       return "portal_cube";
   }

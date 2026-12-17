@@ -158,7 +158,7 @@ export function FormsStudio({
             Forms &amp; Email Studio
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-            Customize public contact forms, recipient routing, delivery hubs, and automated confirmation emails.
+            Customize public contact forms, recipient routing, regional tracks, and automated confirmation emails.
           </p>
         </div>
 
@@ -190,7 +190,7 @@ export function FormsStudio({
         <TabsList className="w-full sm:w-auto flex-wrap h-auto p-1 mb-6">
           <TabsTrigger value="email-template">Confirmation Email &amp; Routing</TabsTrigger>
           <TabsTrigger value="form-options">Form Tabs &amp; Dropdowns</TabsTrigger>
-          <TabsTrigger value="contact-page">Contact Hero &amp; Office Hubs</TabsTrigger>
+          <TabsTrigger value="contact-page">Contact Hero &amp; Operations Desk</TabsTrigger>
         </TabsList>
 
         <TabsContent
@@ -311,7 +311,7 @@ export function FormsStudio({
                     Please keep your Reference ID for quick follow-up. Reply directly to this email to share additional details.
                   </p>
                   <div className="pt-3 border-t border-slate-200 text-[11px] text-slate-400">
-                    Aura Strategic Customer Operations &bull; New York &bull; London &bull; Singapore &bull; Manila
+                    Aura Strategic Customer Operations &bull; Dedicated 24/7 Global Delivery
                   </div>
                 </div>
               </div>
@@ -389,10 +389,10 @@ export function FormsStudio({
                   placeholder="Executive Briefing"
                 />
                 <StringListEditor
-                  label="Career Hubs"
+                  label="Career Region / Shift Tracks"
                   items={formCfg.careerHubs}
                   onChange={(careerHubs) => setFormCfg({ ...formCfg, careerHubs })}
-                  placeholder="London EMEA"
+                  placeholder="UK & EMEA"
                 />
                 <StringListEditor
                   label="Career Roles (Contact Tab)"
@@ -474,67 +474,6 @@ export function FormsStudio({
                   value={pageCfg.subtext}
                   onChange={(e) => setPageCfg({ ...pageCfg, subtext: e.target.value })}
                 />
-              </div>
-
-              <div className="pt-4 border-t space-y-3">
-                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                  Global Delivery Hubs ({pageCfg.hubs.length})
-                </Label>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {pageCfg.hubs.map((hub, idx) => (
-                    <div key={idx} className="rounded-xl border p-4 space-y-2.5 bg-muted/20">
-                      <div className="grid grid-cols-2 gap-2">
-                        <Input
-                          value={hub.city}
-                          placeholder="City"
-                          onChange={(e) => {
-                            const next = [...pageCfg.hubs];
-                            next[idx] = { ...hub, city: e.target.value };
-                            setPageCfg({ ...pageCfg, hubs: next });
-                          }}
-                        />
-                        <Input
-                          value={hub.timezone}
-                          placeholder="Timezone"
-                          onChange={(e) => {
-                            const next = [...pageCfg.hubs];
-                            next[idx] = { ...hub, timezone: e.target.value };
-                            setPageCfg({ ...pageCfg, hubs: next });
-                          }}
-                        />
-                      </div>
-                      <div className="grid grid-cols-2 gap-2">
-                        <Input
-                          value={hub.role}
-                          placeholder="Hub Role"
-                          onChange={(e) => {
-                            const next = [...pageCfg.hubs];
-                            next[idx] = { ...hub, role: e.target.value };
-                            setPageCfg({ ...pageCfg, hubs: next });
-                          }}
-                        />
-                        <Input
-                          value={hub.address}
-                          placeholder="Address"
-                          onChange={(e) => {
-                            const next = [...pageCfg.hubs];
-                            next[idx] = { ...hub, address: e.target.value };
-                            setPageCfg({ ...pageCfg, hubs: next });
-                          }}
-                        />
-                      </div>
-                      <Textarea
-                        rows={2}
-                        value={hub.focus}
-                        onChange={(e) => {
-                          const next = [...pageCfg.hubs];
-                          next[idx] = { ...hub, focus: e.target.value };
-                          setPageCfg({ ...pageCfg, hubs: next });
-                        }}
-                      />
-                    </div>
-                  ))}
-                </div>
               </div>
 
               <Button

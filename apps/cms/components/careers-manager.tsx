@@ -71,7 +71,7 @@ export function CareersManager({ initialItems }: { initialItems: JobPostingRecor
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search roles, hubs..."
+              placeholder="Search roles, regions..."
               className="pl-9 h-9 text-xs bg-background"
             />
           </div>
@@ -92,7 +92,7 @@ export function CareersManager({ initialItems }: { initialItems: JobPostingRecor
                 <TableHead className="w-16">No.</TableHead>
                 <TableHead>Role Title</TableHead>
                 <TableHead className="hidden md:table-cell">Department</TableHead>
-                <TableHead className="hidden sm:table-cell">Hub / Model</TableHead>
+                <TableHead className="hidden sm:table-cell">Region / Model</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>

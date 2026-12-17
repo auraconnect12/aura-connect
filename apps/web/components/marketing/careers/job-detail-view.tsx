@@ -25,7 +25,7 @@ interface JobDetailViewProps {
 export function JobDetailView({ job, prevJob, nextJob }: JobDetailViewProps) {
 	const specs = [
 		{ label: "Department", value: job.department },
-		{ label: "Location / Hub", value: job.hub },
+		{ label: "Region / Track", value: job.hub },
 		{ label: "Work Model", value: job.workModel },
 		{ label: "Shift Schedule", value: job.shift },
 		{ label: "Experience", value: job.experienceBand },

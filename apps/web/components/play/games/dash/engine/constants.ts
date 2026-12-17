@@ -28,13 +28,21 @@ export const JUMP_VELOCITY_MAG = 865; // px/s -> 2.21-tile apex, 4.67-tile flat 
 export const PAD_VELOCITY_MAG = 1240; // px/s -> 4.54-tile apex
 export const PAD_LOW_VELOCITY_MAG = 975; // px/s -> 2.81-tile crisp low hop
 export const PAD_BLUE_VELOCITY_MAG = 620; // px/s -> 1.13-tile gravity-flip launch
+export const PAD_RED_VELOCITY_MAG = 1480; // px/s -> ~6.46-tile high launch
 export const ORB_VELOCITY_MAG = 855; // px/s -> 2.16-tile apex
 export const ORB_PINK_VELOCITY_MAG = 640; // px/s -> 1.21-tile crisp low hop
 export const ORB_SUPER_VELOCITY_MAG = 1190; // px/s -> 4.18-tile high vault
 export const ORB_FLIP_VELOCITY_MAG = 620; // px/s -> 1.13-tile gravity-flip launch
 export const ORB_GREEN_VELOCITY_MAG = 855; // px/s -> 2.16-tile gravity-flip + jump
+export const ORB_BLACK_SLAM_MAG = 1150; // px/s -> rapid downward/floorward slam
+export const ORB_DASH_DURATION = 0.24; // straight horizontal dash pulse (s)
 export const ORB_TRIGGER_RADIUS = TILE_SIZE * 1.35; // 59.4 px
 export const COIN_TRIGGER_RADIUS = 38; // 18px coin ring + 20px player half-size
+
+// Robot (Variable-hold jump from ground: ~1.21t tap .. ~3.04t 0.35s hold)
+export const ROBOT_MIN_JUMP_MAG = 640;
+export const ROBOT_HOLD_ACCEL = 2350;
+export const ROBOT_THRUST_MAX_TIME = 0.35;
 
 // Aero Glider (Ship) physics
 export const SHIP_GRAVITY = 1520;
@@ -56,6 +64,8 @@ export const JUMP_ROTATION_DEG_PER_SEC =
   180 / ((2 * JUMP_VELOCITY_MAG) / GRAVITY);
 
 // Practice & Transition constants
+export const COYOTE_TIME_SEC = 0.08;
+export const ORB_BUFFER_TIME_SEC = 0.135;
 export const PRACTICE_RESPAWN_DELAY = 0.35;
 export const SPEED_TRANSITION_DURATION = 0.12;
 export const AUTO_CHECKPOINT_BARS = 4;

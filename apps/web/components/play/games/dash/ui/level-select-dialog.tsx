@@ -166,6 +166,13 @@ export function LevelSelectDialog({
         e.preventDefault();
         soundEngine.playSliderTick();
         api.scrollNext();
+      } else if (/^[0-9]$/.test(e.key)) {
+        const idx = e.key === "0" ? 9 : Number(e.key) - 1;
+        if (idx >= 0 && idx < filteredStages.length) {
+          e.preventDefault();
+          soundEngine.playSliderTick();
+          api.scrollTo(idx);
+        }
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -225,7 +232,7 @@ export function LevelSelectDialog({
               World II
             </TabsTrigger>
             <TabsTrigger value="arcade" className="min-w-0 truncate px-1.5 sm:px-3 font-mono text-[10px] sm:text-[11px] py-1.5">
-              Endless
+              Arcade
             </TabsTrigger>
           </TabsList>
         </Tabs>
@@ -414,7 +421,7 @@ export function LevelSelectDialog({
                           </span>
                           <div className="flex items-center gap-2.5">
                             {entry.practiceBestPct > 0 && !isEndless && (
-                              <span className="text-[10px] text-teal-400">
+                              <span className="text-[10px] text-teal-700 dark:text-teal-400">
                                 PRAC {entry.practiceBestPct}%
                               </span>
                             )}
@@ -430,7 +437,7 @@ export function LevelSelectDialog({
 
                       {/* Ranked Lock Status Banner */}
                       {!unlocked && (
-                        <div className="flex items-center justify-between gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 px-3 py-2 font-mono text-[11px] text-amber-400">
+                        <div className="flex items-center justify-between gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 px-3 py-2 font-mono text-[11px] text-amber-700 dark:text-amber-400">
                           <div className="flex items-center gap-2">
                             <HugeiconsIcon icon={LockIcon} className="size-3.5 shrink-0" strokeWidth={2} />
                             <span>

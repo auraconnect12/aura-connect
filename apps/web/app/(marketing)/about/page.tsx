@@ -22,7 +22,7 @@ import type { AboutStoryPayload, SiteSettingsPayload } from "@workspace/db";
 export const metadata = {
 	title: "About Us | Aura BPO",
 	description:
-		"Aura builds dedicated customer operations teams with calibrated QA, transparent SLA governance, and follow-the-sun delivery across New York, London, Singapore, and Manila.",
+		"Aura builds dedicated customer operations teams with calibrated QA, transparent SLA governance, and follow-the-sun delivery aligned to global timezones.",
 };
 
 export default async function AboutPage() {

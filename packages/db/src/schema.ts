@@ -308,8 +308,8 @@ export const mediaAssets = pgTable("media_assets", {
 
 export const playScores = pgTable("play_scores", {
   id: text("id").primaryKey(),
-  game: text("game").notNull(), // "relay" | "cadence"
-  mode: text("mode").default("daily").notNull(), // "daily" | "endless"
+  game: text("game").notNull(), // "dash" | "cadence" | "relay"
+  mode: text("mode").default("daily").notNull(), // "daily" | "endless" | "stage"
   dateKey: text("date_key").notNull(), // YYYY-MM-DD UTC
   playerName: text("player_name").notNull(),
   score: integer("score").notNull(),

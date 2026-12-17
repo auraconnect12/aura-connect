@@ -21,6 +21,7 @@ import {
 	BreadcrumbPage,
 	BreadcrumbSeparator,
 } from "@workspace/ui/components/breadcrumb";
+import { PodRoiEstimator } from "@/components/marketing/estimator/pod-roi-estimator";
 import { CtaSection } from "@/components/marketing/home/cta-section";
 import type { BpoService } from "./services-data";
 
@@ -105,6 +106,18 @@ export function ServiceDetailView({
 									className="inline-flex w-full sm:w-auto items-center justify-center rounded-lg border border-border bg-background px-6 py-3.5 text-sm sm:text-base font-medium text-foreground transition-colors hover:bg-muted active:translate-y-px"
 								>
 									View All Services
+								</Link>
+							</div>
+
+							<div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-mono text-muted-foreground">
+								<Link href="/capacity-planner" className="hover:text-forest-surface transition-colors">
+									Erlang-C Capacity Planner &rarr;
+								</Link>
+								<Link href="/security" className="hover:text-forest-surface transition-colors">
+									Security &amp; Compliance &rarr;
+								</Link>
+								<Link href="/services#roi-estimator" className="hover:text-forest-surface transition-colors">
+									Cost &amp; ROI Modeler &rarr;
 								</Link>
 							</div>
 						</div>
@@ -355,7 +368,13 @@ export function ServiceDetailView({
 				</div>
 			</section>
 
-			{/* ── 5. Closing Enterprise Action Banner ── */}
+			{/* ── 5. Service-Matched Cost & Margin Modeler ── */}
+			<PodRoiEstimator
+				defaultMode={service.id === "uk-accountancy" ? "uk-accountancy" : "bpo"}
+				defaultPracticeId={service.id}
+			/>
+
+			{/* ── 6. Closing Enterprise Action Banner ── */}
 			<CtaSection />
 		</div>
 	);

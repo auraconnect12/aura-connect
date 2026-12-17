@@ -10,7 +10,7 @@ export function CareersHeroSection({ openRolesCount }: CareersHeroSectionProps) 
 
 	const benchmarks = [
 		{ value: formattedCount, label: "Active Open Roles" },
-		{ value: "04", label: "Global Hubs + Remote" },
+		{ value: "24/7", label: "Global Coverage Tracks" },
 		{ value: "3 Weeks", label: "Paid Academy Onboarding" },
 		{ value: "94%", label: "Leads Promoted Internally" },
 	];
@@ -32,7 +32,7 @@ export function CareersHeroSection({ openRolesCount }: CareersHeroSectionProps) 
 
 						<p className="text-base sm:text-lg lg:text-xl text-muted-foreground leading-relaxed max-w-xl mb-8 sm:mb-10 font-normal">
 							Join dedicated customer care specialists, Tier-2 engineers, QA coaches, and
-							operations leads working across New York, London, Singapore, Manila, and
+							operations leads working across UK &amp; EMEA, Americas, APAC &amp; Gulf, and
 							remote cohorts.
 						</p>
 
@@ -62,14 +62,14 @@ export function CareersHeroSection({ openRolesCount }: CareersHeroSectionProps) 
 						</div>
 					</div>
 
-					{/* Right Column: Operations Hub Photography + Academy Standard Block */}
+					{/* Right Column: Operations Photography + Academy Standard Block */}
 					<div className="lg:col-span-5 w-full">
 						<div className="rounded-xl overflow-hidden border border-border/75 bg-card">
 							<div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
 								{/* eslint-disable-next-line @next/next/no-img-element */}
 								<img
 									src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=1200&q=80"
-									alt="Aura operations specialists collaborating across hubs"
+									alt="Aura operations specialists collaborating across teams"
 									className="h-full w-full object-cover object-center"
 								/>
 							</div>
@@ -88,7 +88,7 @@ export function CareersHeroSection({ openRolesCount }: CareersHeroSectionProps) 
 									promotion pathways from frontline specialist to Team Lead.
 								</p>
 								<div className="pt-3 border-t border-white/12 flex items-center justify-between text-xs font-mono text-forest-muted">
-									<span>New York · London · Singapore · Manila</span>
+									<span>UK &amp; EMEA · Americas · APAC &amp; Gulf</span>
 									<span className="text-primary">Remote Cohort</span>
 								</div>
 							</div>

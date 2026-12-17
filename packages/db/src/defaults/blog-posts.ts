@@ -139,7 +139,7 @@ export const DEFAULT_BLOG_POSTS: BlogPostItemRecord[] = [
     status: "published",
     featured: false,
     excerpt:
-      "A clear cost breakdown of salary, taxes, night-shift premiums, and turnover when comparing domestic graveyard teams against multi-hub BPO delivery.",
+      "A clear cost breakdown of salary, taxes, night-shift premiums, and turnover when comparing domestic graveyard teams against timezone-aligned BPO delivery.",
     coverImage:
       "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80",
     readTimeMinutes: 7,
@@ -149,7 +149,7 @@ export const DEFAULT_BLOG_POSTS: BlogPostItemRecord[] = [
     keyTakeaways: [
       "Comparing base hourly wages hides 30–35% of real in-house overhead including payroll taxes, benefits, recruiting, and management time.",
       "Domestic overnight shifts typically add 15–25% differential pay while suffering the highest absenteeism and attrition rates.",
-      "Follow-the-sun hubs across Manila, Singapore, London, and New York keep alert daytime specialists on every customer hour.",
+      "Follow-the-sun shift cohorts across APAC, EMEA, and Americas hours keep alert daytime specialists on every customer hour.",
       "Most mid-market and enterprise brands lower fully loaded cost per resolved ticket by 38–45% while improving response speed.",
     ],
     sections: [
@@ -170,8 +170,8 @@ export const DEFAULT_BLOG_POSTS: BlogPostItemRecord[] = [
       {
         heading: "How Follow-the-Sun Delivery Solves Cost and Quality Together",
         paragraphs: [
-          "A follow-the-sun BPO model distributes shifts across natural daylight hours in global hubs—for example pairing Manila and Singapore for APAC and North American overnight hours with London and Americas shifts for European and US daytime peaks.",
-          "Every customer gets an alert, well-rested specialist working a normal daytime schedule with a live Team Lead on the floor. Clean 15-minute written shift handovers guarantee zero dropped escalations between hubs.",
+          "A follow-the-sun BPO model distributes shifts across natural daylight hours worldwide—for example pairing APAC daytime cohorts for North American overnight hours with EMEA and Americas shifts for European and US daytime peaks.",
+          "Every customer gets an alert, well-rested specialist working a normal daytime schedule with a live Team Lead on shift. Clean 15-minute written shift handovers guarantee zero dropped escalations between shifts.",
         ],
       },
       {

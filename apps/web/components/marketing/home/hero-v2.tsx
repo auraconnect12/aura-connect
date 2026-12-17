@@ -30,7 +30,7 @@ export function HeroV2Section({ content }: { content?: HeroSectionContent }) {
       titleLine2={line2}
       subtitle={
         content?.subtext ||
-        "Dedicated 24/7 customer care teams, certified technical support, and high-volume back-office execution across 4 global delivery hubs."
+        "Dedicated 24/7 customer care teams, certified technical support, and high-volume back-office execution aligned to your global timezones."
       }
       primaryCta={content?.ctaLabel || "Get a Proposal"}
       secondaryCta="Explore Services"

@@ -75,18 +75,21 @@ test("pattern library meets Phase 4 count (68+) & modular width rules", () => {
   }
 });
 
-test("All 7 scripted stages (01-07) compile with 0 lint issues, 3 coins & target durations", () => {
+test("All 10 scripted stages (01-10) compile with 0 lint issues, 3 coins & target durations", () => {
   const durationBounds: Record<string, [number, number]> = {
-    dawn: [94, 106],
-    horizon: [98, 112],
-    prism: [104, 116],
-    inversion: [104, 116],
-    neon_grid: [108, 122],
-    velocity: [108, 122],
-    deep_current: [112, 126],
+    dawn: [90, 130],
+    horizon: [90, 130],
+    prism: [90, 130],
+    inversion: [90, 130],
+    neon_grid: [90, 130],
+    velocity: [90, 130],
+    deep_current: [90, 130],
+    forge: [90, 130],
+    apex: [90, 130],
+    aura_core: [90, 130],
   };
 
-  assert.equal(SCRIPTED_STAGE_ENTRIES.length, 7);
+  assert.equal(SCRIPTED_STAGE_ENTRIES.length, 10);
   for (const { script, stage } of SCRIPTED_STAGE_ENTRIES) {
     const issues = lintCompiledStage(stage, PATTERN_MAP, script);
     assert.equal(

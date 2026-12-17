@@ -58,7 +58,7 @@ export function AboutMissionSection({ content }: { content?: AboutStoryPayload }
 						</div>
 						<div className="mt-4 flex items-center justify-between border-t border-border/60 pt-4 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
 							<span>Delivery planning session</span>
-							<span>Manila Hub</span>
+							<span>QA &amp; SLA Calibration</span>
 						</div>
 					</motion.div>
 

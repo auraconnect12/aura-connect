@@ -18,7 +18,7 @@ const ACADEMY_LEVELS = [
 		title: "QA & Training Coach",
 		timeframe: "Year 1 – 2",
 		summary:
-			"Run weekly double-blind scorecard calibrations with partner operations directors and lead Academy onboarding classes across hubs.",
+			"Run weekly double-blind scorecard calibrations with partner operations directors and lead Academy onboarding classes across shifts.",
 	},
 	{
 		step: "04 // LEADERSHIP",

@@ -23,13 +23,48 @@ export interface StageSaveEntry {
   stars: 0 | 1 | 2 | 3;
 }
 
+export type DashPlayerSkinId =
+  | "aura_classic"
+  | "skin_eclipse"
+  | "skin_aura_prime"
+  | "skin_core_ascendant";
+
+export type DashTrailId = "trail_cyan" | "trail_prism" | "trail_gold";
+
+export interface DashCosmeticOption<T extends string> {
+  id: T;
+  name: string;
+  unlockHint: string;
+  requiredStars?: number;
+}
+
+export const DASH_SKIN_CATALOG: readonly DashCosmeticOption<DashPlayerSkinId>[] = [
+  { id: "aura_classic", name: "Aura Emblem", unlockHint: "Default" },
+  { id: "skin_eclipse", name: "Eclipse Core", unlockHint: "15★", requiredStars: 15 },
+  { id: "skin_aura_prime", name: "Aura Prime", unlockHint: "30★", requiredStars: 30 },
+  {
+    id: "skin_core_ascendant",
+    name: "Core Ascendant",
+    unlockHint: "AURA CORE 3 Coins",
+  },
+];
+
+export const DASH_TRAIL_CATALOG: readonly DashCosmeticOption<DashTrailId>[] = [
+  { id: "trail_cyan", name: "Cyan Ribbon", unlockHint: "Default" },
+  { id: "trail_prism", name: "Prism Spectrum", unlockHint: "5★", requiredStars: 5 },
+  { id: "trail_gold", name: "Solar Gold", unlockHint: "10★", requiredStars: 10 },
+];
+
 export interface DashSettingsData {
+  masterVolume: number;
   music: number;
   sfx: number;
   quality: DashQualitySetting;
   reducedMotion: boolean;
   viewScale: number;
   sandboxUnlocked: boolean;
+  selectedSkin: string;
+  selectedTrail: string;
 }
 
 export interface DashSaveV2 {
@@ -56,12 +91,15 @@ export interface StorageLike {
 }
 
 export const DEFAULT_DASH_SETTINGS: DashSettingsData = {
+  masterVolume: 1.0,
   music: 0.75,
   sfx: 0.85,
   quality: "auto",
   reducedMotion: false,
   viewScale: 1.0,
   sandboxUnlocked: false,
+  selectedSkin: "aura_classic",
+  selectedTrail: "trail_cyan",
 };
 
 export function createEmptyStageSave(): StageSaveEntry {
@@ -118,6 +156,7 @@ export function computeUnlocks(
   const trails = ["trail_cyan"];
 
   if (totalStars >= 5) trails.push("trail_prism");
+  if (totalStars >= 10) trails.push("trail_gold");
   if (totalStars >= 15) skins.push("skin_eclipse");
   if (totalStars >= 30) skins.push("skin_aura_prime");
   if (auraCoreAllCoins) skins.push("skin_core_ascendant");
@@ -260,6 +299,10 @@ function normalizeSave(raw: unknown): DashSaveV2 {
   if (obj.settings && typeof obj.settings === "object") {
     const q = obj.settings.quality;
     base.settings = {
+      masterVolume: clamp01(
+        obj.settings.masterVolume,
+        DEFAULT_DASH_SETTINGS.masterVolume
+      ),
       music: clamp01(obj.settings.music, DEFAULT_DASH_SETTINGS.music),
       sfx: clamp01(obj.settings.sfx, DEFAULT_DASH_SETTINGS.sfx),
       quality: q === "high" || q === "low" || q === "auto" ? q : "auto",
@@ -269,6 +312,14 @@ function normalizeSave(raw: unknown): DashSaveV2 {
         Math.min(1.0, Number(obj.settings.viewScale) || DEFAULT_DASH_SETTINGS.viewScale)
       ),
       sandboxUnlocked: Boolean(obj.settings.sandboxUnlocked),
+      selectedSkin:
+        typeof obj.settings.selectedSkin === "string" && obj.settings.selectedSkin
+          ? obj.settings.selectedSkin
+          : DEFAULT_DASH_SETTINGS.selectedSkin,
+      selectedTrail:
+        typeof obj.settings.selectedTrail === "string" && obj.settings.selectedTrail
+          ? obj.settings.selectedTrail
+          : DEFAULT_DASH_SETTINGS.selectedTrail,
     };
   }
 

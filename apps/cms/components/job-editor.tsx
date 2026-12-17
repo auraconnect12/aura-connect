@@ -263,7 +263,7 @@ export function JobEditor({
                   </Select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Hub</Label>
+                  <Label>Region / Shift Track</Label>
                   <Select
                     value={form.hub}
                     onValueChange={(v) => v && setForm({ ...form, hub: v as JobHub })}
@@ -272,11 +272,10 @@ export function JobEditor({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="New York">New York</SelectItem>
-                      <SelectItem value="London">London</SelectItem>
-                      <SelectItem value="Singapore">Singapore</SelectItem>
-                      <SelectItem value="Manila">Manila</SelectItem>
                       <SelectItem value="Remote">Remote</SelectItem>
+                      <SelectItem value="UK & EMEA">UK &amp; EMEA</SelectItem>
+                      <SelectItem value="Americas">Americas</SelectItem>
+                      <SelectItem value="APAC & Gulf">APAC &amp; Gulf</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>

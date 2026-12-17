@@ -8,6 +8,7 @@ import {
 	AccordionTrigger,
 } from "@workspace/ui/components/accordion";
 import { CtaSection } from "@/components/marketing/home/cta-section";
+import { TrustSelfAuditPanel } from "./trust-self-audit";
 import type { SecurityPagePayload } from "@workspace/db";
 
 const CERTIFICATIONS = [
@@ -21,7 +22,7 @@ const CERTIFICATIONS = [
 	{
 		code: "ISO 27001:2022",
 		scope: "Information Security Management",
-		cadence: "Certified global ISMS across 4 hubs",
+		cadence: "Certified global ISMS framework",
 		detail:
 			"Strict risk governance, encrypted data pipelines, and documented facility physical security procedures.",
 	},
@@ -58,7 +59,7 @@ const SECURITY_CONTROLS = [
 		number: "03 // CONTINUITY",
 		title: "Multi-Hub Failover & Redundancy",
 		detail:
-			"Dual-carrier fiber uplinks, automatic power backup, and cross-regional shift mirroring across New York, London, Singapore, and Manila within 15 minutes.",
+			"Dual-carrier fiber uplinks, automatic power backup, and cross-regional shift mirroring across Americas, UK/EMEA, and APAC hours within 15 minutes.",
 	},
 ];
 
@@ -110,6 +111,12 @@ export function SecurityView({ content }: { content?: SecurityPagePayload }) {
 								>
 									<span>{content?.primaryCta || "Request Compliance Packet"}</span>
 									<HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} className="size-4" />
+								</Link>
+								<Link
+									href="/status"
+									className="inline-flex items-center rounded-lg border border-border bg-background px-6 py-3.5 text-sm sm:text-base font-medium text-foreground hover:bg-muted transition-colors"
+								>
+									Operations &amp; SLA Status
 								</Link>
 								<Link
 									href="/industries"
@@ -166,7 +173,7 @@ export function SecurityView({ content }: { content?: SecurityPagePayload }) {
 							Audited Frameworks
 						</span>
 						<h2 className="text-2xl sm:text-3xl font-bold font-heading tracking-[-0.005em] text-foreground leading-[1.2]">
-							Independent attestations maintained across global hubs.
+							Independent attestations maintained across every operational shift.
 						</h2>
 					</div>
 
@@ -198,7 +205,10 @@ export function SecurityView({ content }: { content?: SecurityPagePayload }) {
 				</div>
 			</section>
 
-			{/* ── 3. Infrastructure Controls (Dark Forest Band) ── */}
+			{/* ── 3. Interactive Trust Center & Compliance Self-Audit ── */}
+			<TrustSelfAuditPanel />
+
+			{/* ── 4. Infrastructure Controls (Dark Forest Band) ── */}
 			<section className="w-full bg-forest text-white py-20 sm:py-24 border-b border-white/10">
 				<div className="mx-auto max-w-7xl xl:max-w-[1480px] px-4 sm:px-6 lg:px-8">
 					<div className="max-w-2xl mb-12">
@@ -228,7 +238,7 @@ export function SecurityView({ content }: { content?: SecurityPagePayload }) {
 				</div>
 			</section>
 
-			{/* ── 4. Procurement Security FAQ (@workspace/ui Accordion) ── */}
+			{/* ── 5. Procurement Security FAQ (@workspace/ui Accordion) ── */}
 			<section className="w-full py-20 sm:py-24 bg-background border-b border-border/60">
 				<div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
 					<div className="mb-10">

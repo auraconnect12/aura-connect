@@ -62,7 +62,7 @@ const METRIC_VIEWS: Record<
 export function AboutHeroSection({
 	badge = "About Aura",
 	title = "Human expertise, governed for enterprise scale.",
-	description = "Aura builds dedicated customer operations teams for enterprises that refuse to trade quality for volume. Certified specialists, calibrated QA, and transparent SLA governance across four global delivery hubs.",
+	description = "Aura builds dedicated customer operations teams for enterprises that refuse to trade quality for volume. Certified specialists, calibrated QA, and transparent SLA governance across 24/7 global shifts.",
 	primaryCtaText = "Book an Executive Briefing",
 	primaryCtaHref = "/contact",
 	secondaryCtaText = "Explore Services",

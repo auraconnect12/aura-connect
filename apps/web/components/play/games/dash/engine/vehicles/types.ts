@@ -1,4 +1,10 @@
-export type DashVehicleMode = "cube" | "ship" | "ball" | "ufo" | "wave";
+export type DashVehicleMode =
+  | "cube"
+  | "ship"
+  | "ball"
+  | "ufo"
+  | "wave"
+  | "robot";
 
 export interface VehicleStepContext {
   playerX: number;
@@ -14,7 +20,9 @@ export interface VehicleStepContext {
   miniFlag: boolean;
   isHoldingJump: boolean;
   jumpBufferTimer: number;
+  coyoteTimer: number;
   orbBufferArmed: boolean;
+  robotHoldTimer: number;
   vx: number;
   silentMode: boolean;
   crashed: boolean;

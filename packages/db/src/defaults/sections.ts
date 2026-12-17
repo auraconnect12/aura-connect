@@ -452,7 +452,7 @@ export const DEFAULT_SITE_SECTIONS: SiteSectionDefault[] = [
       pillLabel: "About Aura",
       headline: "Real people, trained and backed for enterprise scale.",
       subtext:
-        "Aura builds dedicated customer support and back-office teams for companies that refuse to trade empathy for volume. Trained specialists, honest QA reporting, and accountable delivery across four global hubs.",
+        "Aura builds dedicated customer support and back-office teams for companies that refuse to trade empathy for volume. Trained specialists, honest QA reporting, and accountable delivery aligned across global timezones.",
       imageUrl:
         "https://images.unsplash.com/photo-1573164574572-cb89e39749b4?auto=format&fit=crop&w=1000&q=80",
       primaryCta: "Book an Executive Briefing",
@@ -497,7 +497,7 @@ export const DEFAULT_SITE_SECTIONS: SiteSectionDefault[] = [
       ledgerMetrics: [
         { value: "10M+", label: "Customer inquiries resolved every year" },
         { value: "99.4%", label: "Audited SLA adherence across dedicated teams" },
-        { value: "04", label: "Global delivery hubs: New York, London, Singapore, Manila" },
+        { value: "24/7", label: "Continuous timezone coverage across Americas, EMEA & APAC shifts" },
         { value: "14 Days", label: "Typical launch time from scope sign-off to go-live" },
       ],
       valuesHeadline: "Guided by clear standards, proven on the floor",
@@ -570,7 +570,7 @@ export const DEFAULT_SITE_SECTIONS: SiteSectionDefault[] = [
           number: "04",
           title: "Audited Security Controls",
           description:
-            "Paperless clean-desk hubs, SSO/MFA login policies, and verified SOC-2 Type II, ISO 27001, HIPAA, and PCI-DSS Level 1 safeguards.",
+            "Paperless clean-desk operations, SSO/MFA login policies, and verified SOC-2 Type II, ISO 27001, HIPAA, and PCI-DSS Level 1 safeguards.",
         },
       ],
       deploymentEyebrow: "14-Day Launch Plan",
@@ -637,44 +637,11 @@ export const DEFAULT_SITE_SECTIONS: SiteSectionDefault[] = [
             "Receive a clear staffing plan, QA governance summary, launch timeline, and transparent monthly pricing.",
         },
       ],
-      hubsEyebrow: "Global Delivery Footprint",
-      hubsHeadline: "Four operational hubs coordinated 24/7.",
+      hubsEyebrow: "Global Shift Coverage",
+      hubsHeadline: "Continuous coverage aligned to your business hours.",
       hubsSubtext:
-        "Secure, clean-desk delivery centers across key global time zones for seamless follow-the-sun customer care.",
-      hubs: [
-        {
-          city: "New York",
-          role: "Global Headquarters",
-          address: "One World Trade Center, Suite 8500",
-          timezone: "EST (UTC-5)",
-          focus:
-            "Executive account leadership, compliance oversight, and North American client partnerships.",
-        },
-        {
-          city: "London",
-          role: "EMEA Operations Hub",
-          address: "22 Bishopsgate, Level 18",
-          timezone: "GMT (UTC+0)",
-          focus:
-            "Multilingual European customer support teams, fintech compliance, and GDPR-aligned operations.",
-        },
-        {
-          city: "Singapore",
-          role: "APAC Technical Center",
-          address: "Marina Bay Financial Centre, Tower 2",
-          timezone: "SGT (UTC+8)",
-          focus:
-            "Tier 1–3 technical helpdesks, engineering triage, and enterprise APAC account care.",
-        },
-        {
-          city: "Manila",
-          role: "24/7 Omnichannel Hub",
-          address: "Bonifacio Global City, High Street South",
-          timezone: "PHT (UTC+8)",
-          focus:
-            "High-volume 24/7 voice and live chat teams, back-office verification, and seasonal surge cohorts.",
-        },
-      ],
+        "Dedicated teams operating across Americas, UK/EMEA, and APAC timezones for seamless 24/7 SLA continuity.",
+      hubs: [],
     } satisfies ContactPagePayload,
   },
   {
@@ -692,11 +659,10 @@ export const DEFAULT_SITE_SECTIONS: SiteSectionDefault[] = [
         "24/7 Follow-the-Sun",
       ],
       careerHubs: [
-        "New York HQ",
-        "London EMEA",
-        "Singapore APAC",
-        "Manila Hub",
-        "Remote Cohort",
+        "Remote",
+        "UK & EMEA",
+        "Americas",
+        "APAC & Gulf",
       ],
       careerRoles: [
         "Customer Experience Specialist",
@@ -734,16 +700,16 @@ export const DEFAULT_SITE_SECTIONS: SiteSectionDefault[] = [
         {
           code: "SOC-2 TYPE II",
           scope: "Security, Availability & Confidentiality",
-          cadence: "Audited semi-annually across all hubs",
+          cadence: "Audited semi-annually across operations",
           detail:
             "Independent attestation covering role-based access controls, incident response workflows, and operational change tracking.",
         },
         {
           code: "ISO 27001:2022",
           scope: "Information Security Management",
-          cadence: "Certified global ISMS across 4 hubs",
+          cadence: "Certified global ISMS framework",
           detail:
-            "Formal risk management, encrypted communication channels, and audited physical access policies across every site.",
+            "Formal risk management, encrypted communication channels, and audited physical and logical access policies.",
         },
         {
           code: "HIPAA & HITECH",
@@ -762,10 +728,10 @@ export const DEFAULT_SITE_SECTIONS: SiteSectionDefault[] = [
       ],
       controls: [
         {
-          number: "01 // PHYSICAL FACILITIES",
-          title: "Clean-Desk Delivery Centers",
+          number: "01 // PHYSICAL & CLEAN-DESK",
+          title: "Clean-Desk Operations Governance",
           detail:
-            "Biometric two-factor door access, locked personal device lockers outside operations floors, 24/7 CCTV archival, and zero-paper rules.",
+            "Badge-controlled operations floors, locked personal device policies, continuous audit logging, and zero-paper compliance rules.",
         },
         {
           number: "02 // ENDPOINT & NETWORK",
@@ -775,9 +741,9 @@ export const DEFAULT_SITE_SECTIONS: SiteSectionDefault[] = [
         },
         {
           number: "03 // CONTINUITY",
-          title: "Multi-Hub Failover & Backup",
+          title: "Multi-Region Shift Failover",
           detail:
-            "Dual-carrier fiber internet, automatic backup power, and cross-regional shift continuity across New York, London, Singapore, and Manila.",
+            "Dual-carrier fiber internet, automatic backup power, and cross-regional shift continuity across Americas, UK/EMEA, and APAC hours.",
         },
       ],
     } satisfies SecurityPagePayload,
@@ -829,12 +795,6 @@ export const DEFAULT_SITE_SECTIONS: SiteSectionDefault[] = [
           kind: "email",
           label: "Client Scoping & Proposals",
           value: "enterprise@aura.com",
-        },
-        {
-          id: "c-address",
-          kind: "address",
-          label: "Global Headquarters",
-          value: "One World Trade Center, Suite 8500, New York",
         },
         {
           id: "c-hours",

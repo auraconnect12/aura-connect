@@ -9,22 +9,22 @@ import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 // shifts can be drawn on one continuous 24-hour bar.
 const COVERAGE_WINDOWS = [
 	{
-		region: "APAC",
-		hubs: "Manila · Singapore",
+		region: "APAC & Gulf",
+		hubs: "Daytime Operations Cohort",
 		utc: "00:00 – 08:00 UTC",
 		start: 0,
 		span: 8,
 	},
 	{
-		region: "EMEA",
-		hubs: "London",
+		region: "UK & EMEA",
+		hubs: "GMT / BST / CET Window",
 		utc: "08:00 – 16:00 UTC",
 		start: 8,
 		span: 8,
 	},
 	{
 		region: "Americas",
-		hubs: "New York",
+		hubs: "EST / CST / PST Window",
 		utc: "16:00 – 24:00 UTC",
 		start: 16,
 		span: 8,
@@ -69,8 +69,8 @@ export function AboutDeliverySection() {
 							Continuous coverage across three regional shifts.
 						</h2>
 						<p className="text-base sm:text-lg text-muted-foreground leading-relaxed mb-10 max-w-xl font-normal">
-							Work hands off between hubs with documented shift briefings, so a ticket opened
-							at midnight is owned by someone already at their desk.
+							Work hands off smoothly between dedicated regional shift teams with documented
+							briefings, so a ticket opened at midnight is handled by someone alert and active.
 						</p>
 
 						{/* 24-hour coverage bar */}
@@ -114,10 +114,10 @@ export function AboutDeliverySection() {
 
 						<div className="mt-6">
 							<Link
-								href="/contact#hubs"
+								href="/status"
 								className="inline-flex items-center gap-2 text-sm font-semibold text-foreground hover:text-forest-surface transition-colors"
 							>
-								<span>See all delivery hubs</span>
+								<span>Inspect continuity &amp; SLA status</span>
 								<HugeiconsIcon icon={ArrowRight01Icon} className="size-4" strokeWidth={2} />
 							</Link>
 						</div>

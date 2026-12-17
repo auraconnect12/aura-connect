@@ -121,7 +121,7 @@ export function AboutHeroLegacy() {
 								Follow-the-Sun Delivery
 							</h3>
 							<p className="text-xs sm:text-sm text-muted-foreground mt-1.5 leading-relaxed">
-								Active delivery centers across New York, London, Singapore, and Manila providing uninterrupted global coverage.
+								Active shift-aligned operations teams across Americas, EMEA, and APAC timezones providing uninterrupted global coverage.
 							</p>
 						</div>
 					</div>

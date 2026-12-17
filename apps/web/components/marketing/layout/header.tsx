@@ -193,7 +193,6 @@ export function MarketingHeader({
 		: [
 				{ id: "c1", kind: "phone" as const, label: "Enterprise Desk", value: "+1 (800) 482-AURA" },
 				{ id: "c2", kind: "email" as const, label: "Client Scoping & Inquiries", value: "enterprise@aura.com" },
-				{ id: "c3", kind: "address" as const, label: "Global Headquarters", value: "One World Trade Center, Suite 8500" },
 				{ id: "c4", kind: "hours" as const, label: "First-Response SLA", value: "Under 15 minutes during business coverage" },
 		  ];
 
@@ -268,7 +267,9 @@ export function MarketingHeader({
 	const isSolutionsActive =
 		pathname.startsWith("/industries") ||
 		pathname.startsWith("/case-studies") ||
-		pathname.startsWith("/security");
+		pathname.startsWith("/security") ||
+		pathname.startsWith("/capacity-planner") ||
+		pathname.startsWith("/status");
 
 	const isAboutActive =
 		pathname.startsWith("/about") || pathname.startsWith("/careers");
@@ -799,10 +800,10 @@ export function MarketingHeader({
 							</div>
 						)}
 
-						{/* Solutions Mega-Menu: Industries + Proof / Compliance */}
+						{/* Solutions Mega-Menu: Industries + Proof & Technical Tools */}
 						{openMenu === "solutions" && (
 							<div className="grid grid-cols-12 gap-8">
-								<div className="col-span-6">
+								<div className="col-span-5">
 									<div className="flex items-center justify-between pb-3 mb-3 border-b border-border/60">
 										<span className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
 											Specialized Industries
@@ -816,27 +817,9 @@ export function MarketingHeader({
 											<HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} className="size-3.5" />
 										</Link>
 									</div>
-										{showIndustries && (
-											<div className="grid grid-cols-1 gap-1">
-												{HEADER_INDUSTRIES_ITEMS.map((item) => (
-													<MegaMenuRow
-														key={item.title}
-														item={item}
-														onSelect={closeAll}
-													/>
-												))}
-											</div>
-										)}
-									</div>
-
-									<div className="col-span-6 border-l border-border/60 pl-8">
-										<div className="pb-3 mb-3 border-b border-border/60">
-											<span className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
-												Enterprise Proof &amp; Infrastructure
-											</span>
-										</div>
+									{showIndustries && (
 										<div className="grid grid-cols-1 gap-1">
-											{visibleSolutionsExtra.map((item) => (
+											{HEADER_INDUSTRIES_ITEMS.map((item) => (
 												<MegaMenuRow
 													key={item.title}
 													item={item}
@@ -844,9 +827,27 @@ export function MarketingHeader({
 												/>
 											))}
 										</div>
+									)}
+								</div>
+
+								<div className="col-span-7 border-l border-border/60 pl-8">
+									<div className="pb-3 mb-3 border-b border-border/60">
+										<span className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+											Enterprise Proof &amp; Technical Tools
+										</span>
+									</div>
+									<div className="grid grid-cols-2 gap-1.5">
+										{visibleSolutionsExtra.map((item) => (
+											<MegaMenuRow
+												key={item.title}
+												item={item}
+												onSelect={closeAll}
+											/>
+										))}
 									</div>
 								</div>
-							)}
+							</div>
+						)}
 
 						{/* About Mega-Menu: Company, Leadership & Careers */}
 						{openMenu === "about" && (

@@ -225,7 +225,7 @@ export async function sendContactInquiryEmails(input: {
         closing:
           "Please keep your Reference ID for quick follow-up. If you have additional brief details to share, simply reply directly to this email.",
         footerNote:
-          "Aura Strategic Customer Operations • New York • London • Singapore • Manila",
+          "Aura Strategic Customer Operations • Dedicated 24/7 Global Delivery",
       }),
     });
     if (!res.error) userThankYouSent = true;

@@ -23,7 +23,7 @@ const GOVERNANCE_PILLARS = [
 		number: "04",
 		title: "Verified Enterprise Security",
 		description:
-			"Hardware-restricted delivery hubs, SSO/VPN access policies, and audited SOC-2 Type II, HIPAA, and PCI-DSS Level 1 controls.",
+			"Hardware-restricted clean-desk operations, SSO/VPN access policies, and audited SOC-2 Type II, HIPAA, and PCI-DSS Level 1 controls.",
 	},
 ];
 

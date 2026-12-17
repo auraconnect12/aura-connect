@@ -44,9 +44,13 @@ export const cubeVehicleStrategy: VehicleStrategy = {
     }
     ctx.squashY += (1 - ctx.squashY) * Math.min(1, dt * 18);
 
-    if (ctx.isGrounded && (ctx.isHoldingJump || ctx.jumpBufferTimer > 0)) {
+    if (
+      (ctx.isGrounded || (ctx.coyoteTimer > 0 && ctx.playerVy * ctx.gravityDirection >= 0)) &&
+      (ctx.isHoldingJump || ctx.jumpBufferTimer > 0)
+    ) {
       ctx.playerVy = -JUMP_VELOCITY_MAG * ctx.gravityDirection;
       ctx.isGrounded = false;
+      ctx.coyoteTimer = 0;
       ctx.jumpBufferTimer = 0;
       ctx.orbBufferArmed = false;
       ctx.squashY = 1.15;

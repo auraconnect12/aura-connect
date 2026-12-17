@@ -404,7 +404,7 @@ export function IndustriesSection() {
 						Precision operations built for high-stakes industries
 					</h2>
 					<p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-						With Aura, specialized domain workflows, enterprise compliance, and dedicated team governance are unified across every operational hub.
+						With Aura, specialized domain workflows, enterprise compliance, and dedicated team governance are unified under one accountable operations standard.
 					</p>
 				</div>
 
@@ -412,7 +412,7 @@ export function IndustriesSection() {
 				<div className="flex flex-col items-center">
 					<div className="group relative inline-flex items-center gap-3 rounded-xl bg-forest-surface text-white px-7 py-3 text-sm sm:text-base font-semibold shadow-sm select-none z-10 cursor-default border border-forest/40 hover:bg-forest transition-colors">
 						<span className="size-2 rounded-full bg-primary" />
-						<span className="font-heading">Aura Global Delivery Hub</span>
+						<span className="font-heading">Aura Operations Command</span>
 					</div>
 
 					{/* ── Desktop SVG Tree: Root to Row 1 (Center 2 branches only) ── */}

@@ -1,5 +1,13 @@
 "use client";
 
+import {
+  computeStepIndexAtOffset,
+  getDashSongSpec,
+  scheduleDashStep,
+  type DashSectionKind,
+  type DashSongSpec,
+} from "./dash-sequencer";
+
 export type PulseInstrument = "kalimba" | "synth" | "bell" | "lofi";
 
 // 2-octave D-Major Pentatonic + melodic extensions (15 consonant notes)
@@ -25,34 +33,28 @@ const PENTATONIC_D_MAJOR = [
   293.66, 329.63, 369.99, 440.0, 493.88, 587.33, 659.25, 739.99, 880.0,
 ] as const;
 
-// Melodic D-minor / Dorian synth-wave sequence for DASH groove
-const DASH_BASS_SEQ = [
-  73.42, 73.42, 73.42, 73.42, // D2
-  87.31, 87.31, 87.31, 87.31, // F2
-  98.0,  98.0,  98.0,  98.0,  // G2
-  82.41, 82.41, 110.0, 110.0, // E2 -> A2
-];
-
-const DASH_ARP_SEQ = [
-  293.66, 440.0, 349.23, 523.25,
-  349.23, 440.0, 587.33, 440.0,
-  392.0,  493.88, 587.33, 659.25,
-  440.0,  523.25, 659.25, 587.33,
-];
-
 const STORAGE_KEY = "aura_lounge_muted";
+const DASH_LOOKAHEAD_SEC = 0.1;
+const DASH_SCHEDULER_TICK_MS = 25;
 
 class SoundEngine {
   private ctx: AudioContext | null = null;
   private muted = false;
+  private masterVolume = 1.0;
   private musicVolume = 0.75;
   private sfxVolume = 0.85;
   private initializedPref = false;
+  private mutedListeners = new Set<(muted: boolean) => void>();
 
-  // DASH rhythmic beat scheduler
+  // DASH lookahead music sequencer state
+  private musicMasterGain: GainNode | null = null;
   private beatTimer: number | null = null;
+  private currentSongSpec: DashSongSpec = getDashSongSpec("dawn");
+  private currentSongBpm = 118;
+  private currentSectionKind: DashSectionKind = "drop";
+  private nextStepTime = 0;
   private beatStep = 0;
-  private beatBpm = 128;
+  private songRunning = false;
 
   private ensurePref() {
     if (this.initializedPref || typeof window === "undefined") return;
@@ -64,12 +66,53 @@ class SoundEngine {
     }
   }
 
+  private getEffectiveMusicGain(): number {
+    if (this.muted) return 0;
+    return this.masterVolume * this.musicVolume;
+  }
+
+  private getEffectiveSfxVolume(): number {
+    if (this.muted) return 0;
+    return this.masterVolume * this.sfxVolume;
+  }
+
+  private syncMusicMasterGain(fadeSec = 0.05): void {
+    const ctx = this.ctx;
+    const gainNode = this.musicMasterGain;
+    if (!ctx || !gainNode) return;
+    const target = this.getEffectiveMusicGain();
+    const now = ctx.currentTime;
+    gainNode.gain.cancelScheduledValues(now);
+    gainNode.gain.setValueAtTime(gainNode.gain.value, now);
+    gainNode.gain.linearRampToValueAtTime(target, now + Math.max(0.015, fadeSec));
+  }
+
+  private ensureMusicMasterGain(ctx: AudioContext): GainNode {
+    if (!this.musicMasterGain) {
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(this.getEffectiveMusicGain(), ctx.currentTime);
+      g.connect(ctx.destination);
+      this.musicMasterGain = g;
+    }
+    return this.musicMasterGain;
+  }
+
+  public getMasterVolume(): number {
+    return this.masterVolume;
+  }
+
+  public setMasterVolume(v: number): void {
+    this.masterVolume = Math.max(0, Math.min(1, v));
+    this.syncMusicMasterGain(0.04);
+  }
+
   public getMusicVolume(): number {
     return this.musicVolume;
   }
 
   public setMusicVolume(v: number): void {
     this.musicVolume = Math.max(0, Math.min(1, v));
+    this.syncMusicMasterGain(0.04);
   }
 
   public getSfxVolume(): number {
@@ -85,6 +128,13 @@ class SoundEngine {
     return this.muted;
   }
 
+  public subscribeMuted(listener: (muted: boolean) => void): () => void {
+    this.mutedListeners.add(listener);
+    return () => {
+      this.mutedListeners.delete(listener);
+    };
+  }
+
   public setMuted(next: boolean): void {
     this.muted = next;
     this.initializedPref = true;
@@ -95,10 +145,12 @@ class SoundEngine {
         // ignore storage restrictions
       }
     }
+    this.mutedListeners.forEach((cb) => cb(next));
     if (next) {
-      this.stopDashBeat();
+      this.stopDashSong();
     } else {
       this.unlock();
+      this.syncMusicMasterGain(0.05);
       this.playHoverTick(520);
     }
   }
@@ -132,7 +184,8 @@ class SoundEngine {
   }
 
   public playHoverTick(freq = 640): void {
-    if (this.isMuted() || this.sfxVolume <= 0.01) return;
+    const vol = this.getEffectiveSfxVolume();
+    if (vol <= 0.01) return;
     const ctx = this.unlock();
     if (!ctx) return;
 
@@ -144,7 +197,7 @@ class SoundEngine {
     osc.frequency.setValueAtTime(freq, now);
     osc.frequency.exponentialRampToValueAtTime(freq * 0.72, now + 0.025);
 
-    gain.gain.setValueAtTime(0.035 * this.sfxVolume, now);
+    gain.gain.setValueAtTime(0.035 * vol, now);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.03);
 
     osc.connect(gain);
@@ -159,7 +212,8 @@ class SoundEngine {
   }
 
   public playStarUnlock(): void {
-    if (this.isMuted() || this.sfxVolume <= 0.01) return;
+    const vol = this.getEffectiveSfxVolume();
+    if (vol <= 0.01) return;
     const ctx = this.unlock();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -170,7 +224,7 @@ class SoundEngine {
       osc.type = "triangle";
       osc.frequency.setValueAtTime(freq, t);
       gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.linearRampToValueAtTime(0.095 * this.sfxVolume, t + 0.012);
+      gain.gain.linearRampToValueAtTime(0.095 * vol, t + 0.012);
       gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -281,7 +335,8 @@ class SoundEngine {
   // ── DASH (Geometry Dash-inspired) Foley & Procedural Groove ────────
 
   public playDashJump(): void {
-    if (this.isMuted() || this.sfxVolume <= 0.01) return;
+    const vol = this.getEffectiveSfxVolume();
+    if (vol <= 0.01) return;
     const ctx = this.unlock();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -290,7 +345,7 @@ class SoundEngine {
     osc.type = "triangle";
     osc.frequency.setValueAtTime(220, now);
     osc.frequency.exponentialRampToValueAtTime(460, now + 0.07);
-    gain.gain.setValueAtTime(0.085 * this.sfxVolume, now);
+    gain.gain.setValueAtTime(0.085 * vol, now);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
     osc.connect(gain);
     gain.connect(ctx.destination);
@@ -299,7 +354,8 @@ class SoundEngine {
   }
 
   public playBallFlip(gravityDir: 1 | -1): void {
-    if (this.isMuted() || this.sfxVolume <= 0.01) return;
+    const vol = this.getEffectiveSfxVolume();
+    if (vol <= 0.01) return;
     const ctx = this.unlock();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -310,7 +366,7 @@ class SoundEngine {
     const endF = gravityDir === -1 ? 420 : 210;
     osc.frequency.setValueAtTime(startF, now);
     osc.frequency.exponentialRampToValueAtTime(endF, now + 0.065);
-    gain.gain.setValueAtTime(0.08 * this.sfxVolume, now);
+    gain.gain.setValueAtTime(0.08 * vol, now);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
     osc.connect(gain);
     gain.connect(ctx.destination);
@@ -319,7 +375,8 @@ class SoundEngine {
   }
 
   public playUfoHop(): void {
-    if (this.isMuted() || this.sfxVolume <= 0.01) return;
+    const vol = this.getEffectiveSfxVolume();
+    if (vol <= 0.01) return;
     const ctx = this.unlock();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -328,7 +385,7 @@ class SoundEngine {
     osc.type = "sine";
     osc.frequency.setValueAtTime(320, now);
     osc.frequency.exponentialRampToValueAtTime(640, now + 0.06);
-    gain.gain.setValueAtTime(0.08 * this.sfxVolume, now);
+    gain.gain.setValueAtTime(0.08 * vol, now);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
     osc.connect(gain);
     gain.connect(ctx.destination);
@@ -337,7 +394,8 @@ class SoundEngine {
   }
 
   public playDashPad(): void {
-    if (this.isMuted() || this.sfxVolume <= 0.01) return;
+    const vol = this.getEffectiveSfxVolume();
+    if (vol <= 0.01) return;
     const ctx = this.unlock();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -346,7 +404,7 @@ class SoundEngine {
     osc.type = "sine";
     osc.frequency.setValueAtTime(280, now);
     osc.frequency.exponentialRampToValueAtTime(780, now + 0.14);
-    gain.gain.setValueAtTime(0.12 * this.sfxVolume, now);
+    gain.gain.setValueAtTime(0.12 * vol, now);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.19);
     osc.connect(gain);
     gain.connect(ctx.destination);
@@ -356,7 +414,8 @@ class SoundEngine {
   }
 
   public playDashOrb(): void {
-    if (this.isMuted() || this.sfxVolume <= 0.01) return;
+    const vol = this.getEffectiveSfxVolume();
+    if (vol <= 0.01) return;
     const ctx = this.unlock();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -366,7 +425,7 @@ class SoundEngine {
       osc.type = "triangle";
       osc.frequency.setValueAtTime(freq, now + i * 0.02);
       osc.frequency.exponentialRampToValueAtTime(freq * 1.25, now + 0.11 + i * 0.02);
-      gain.gain.setValueAtTime(0.09 * this.sfxVolume, now + i * 0.02);
+      gain.gain.setValueAtTime(0.09 * vol, now + i * 0.02);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18 + i * 0.02);
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -377,7 +436,8 @@ class SoundEngine {
   }
 
   public playDashCollect(): void {
-    if (this.isMuted() || this.sfxVolume <= 0.01) return;
+    const vol = this.getEffectiveSfxVolume();
+    if (vol <= 0.01) return;
     const ctx = this.unlock();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -387,7 +447,7 @@ class SoundEngine {
       const gain = ctx.createGain();
       osc.type = "sine";
       osc.frequency.setValueAtTime(freq, t);
-      gain.gain.setValueAtTime(0.08 * this.sfxVolume, t);
+      gain.gain.setValueAtTime(0.08 * vol, t);
       gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -396,8 +456,110 @@ class SoundEngine {
     });
   }
 
+  public playDashCoin(): void {
+    const vol = this.getEffectiveSfxVolume();
+    if (vol <= 0.01) return;
+    const ctx = this.unlock();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [739.99, 987.77, 1479.98].forEach((freq, i) => {
+      const t = now + i * 0.03;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(0.085 * vol, t + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.27);
+    });
+    this.vibrate(12);
+  }
+
+  public playDashCheckpoint(): void {
+    const vol = this.getEffectiveSfxVolume();
+    if (vol <= 0.01) return;
+    const ctx = this.unlock();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [440, 659.25].forEach((freq, i) => {
+      const t = now + i * 0.04;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.075 * vol, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.18);
+    });
+  }
+
+  public playDashPortal(portalType?: string): void {
+    const vol = this.getEffectiveSfxVolume();
+    if (vol <= 0.01) return;
+    const ctx = this.unlock();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    const kind = portalType ?? "";
+    const isSpeed = kind.includes("speed");
+    const isGravity = kind.includes("gravity");
+    const isWave = kind.includes("wave");
+
+    osc.type = isSpeed ? "sawtooth" : isWave ? "sine" : "triangle";
+    osc2.type = "sine";
+    const startF = isGravity ? 520 : isSpeed ? 260 : 340;
+    const endF = isGravity ? 240 : isSpeed ? 980 : 680;
+    osc.frequency.setValueAtTime(startF, now);
+    osc.frequency.exponentialRampToValueAtTime(endF, now + 0.18);
+    osc2.frequency.setValueAtTime(startF * 1.5, now);
+    osc2.frequency.exponentialRampToValueAtTime(endF * 1.25, now + 0.18);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.08 * vol, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.21);
+
+    osc.connect(gain);
+    osc2.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc2.start(now);
+    osc.stop(now + 0.23);
+    osc2.stop(now + 0.23);
+    this.vibrate(10);
+  }
+
+  public playDashWaveShift(ascending: boolean): void {
+    const vol = this.getEffectiveSfxVolume();
+    if (vol <= 0.01) return;
+    const ctx = this.unlock();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(ascending ? 290 : 510, now);
+    osc.frequency.exponentialRampToValueAtTime(ascending ? 520 : 280, now + 0.045);
+    gain.gain.setValueAtTime(0.048 * vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.06);
+  }
+
   public playDashCrash(): void {
-    if (this.isMuted() || this.sfxVolume <= 0.01) return;
+    const vol = this.getEffectiveSfxVolume();
+    if (vol <= 0.01) return;
     const ctx = this.unlock();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -414,7 +576,7 @@ class SoundEngine {
     filter.frequency.setValueAtTime(620, now);
     filter.frequency.exponentialRampToValueAtTime(90, now + 0.24);
 
-    gain.gain.setValueAtTime(0.14 * this.sfxVolume, now);
+    gain.gain.setValueAtTime(0.14 * vol, now);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
 
     osc.connect(filter);
@@ -426,7 +588,8 @@ class SoundEngine {
   }
 
   public playDashVictory(): void {
-    if (this.isMuted() || this.sfxVolume <= 0.01) return;
+    const vol = this.getEffectiveSfxVolume();
+    if (vol <= 0.01) return;
     const ctx = this.unlock();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -438,7 +601,7 @@ class SoundEngine {
       osc.type = "triangle";
       osc.frequency.setValueAtTime(freq, t);
       gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.linearRampToValueAtTime(0.09 * this.sfxVolume, t + 0.015);
+      gain.gain.linearRampToValueAtTime(0.09 * vol, t + 0.015);
       gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.65);
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -447,97 +610,133 @@ class SoundEngine {
     });
   }
 
-  /** Start clean procedural electronic pulse groove synced to DASH tempo */
-  public startDashBeat(bpm = 128): void {
-    this.stopDashBeat();
+  private pumpDashScheduler = (): void => {
+    if (!this.songRunning || this.isMuted()) {
+      this.stopDashSong();
+      return;
+    }
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const dest = this.ensureMusicMasterGain(ctx);
+    const stepSec = 60 / Math.max(40, this.currentSongBpm) / this.currentSongSpec.stepsPerBeat;
+
+    while (this.nextStepTime < ctx.currentTime + DASH_LOOKAHEAD_SEC) {
+      if (this.getEffectiveMusicGain() > 0.005) {
+        scheduleDashStep(
+          ctx,
+          dest,
+          this.currentSongSpec,
+          this.beatStep,
+          this.nextStepTime,
+          this.currentSectionKind,
+          this.currentSongBpm
+        );
+      }
+      this.nextStepTime += stepSec;
+      this.beatStep += 1;
+    }
+  };
+
+  /** Start lookahead WebAudio stage track with optional seek offset and smooth ~0.28s fade-in. */
+  public startDashSong(
+    songId: string,
+    bpm?: number,
+    offsetSec = 0,
+    section: DashSectionKind = "drop",
+    fadeSec = 0.28
+  ): void {
+    this.stopDashSong();
     if (this.isMuted() || typeof window === "undefined") return;
     const ctx = this.unlock();
     if (!ctx) return;
 
-    this.beatBpm = bpm;
-    this.beatStep = 0;
-    const stepMs = (60 / this.beatBpm / 2) * 1000; // eighth-note pulse
+    const spec = getDashSongSpec(songId);
+    const effectiveBpm = Math.max(40, bpm ?? spec.bpm);
+    const phase = computeStepIndexAtOffset(offsetSec, effectiveBpm, spec.stepsPerBeat);
 
-    const tick = () => {
-      if (this.isMuted()) {
-        this.stopDashBeat();
-        return;
-      }
-      if (this.musicVolume <= 0.01) {
-        this.beatStep += 1;
-        return;
-      }
-      const c = this.ctx;
-      if (!c || c.state !== "running") return;
+    this.currentSongSpec = spec;
+    this.currentSongBpm = effectiveBpm;
+    this.currentSectionKind = section;
+    this.beatStep = phase.stepIndex;
+    this.nextStepTime = ctx.currentTime + Math.max(0.015, phase.nextStepDelaySec);
+    this.songRunning = true;
 
-      const now = c.currentTime;
-      const step = this.beatStep % 16;
-      const mv = this.musicVolume / 0.75;
+    const masterGain = this.ensureMusicMasterGain(ctx);
+    const targetVol = this.getEffectiveMusicGain();
+    const now = ctx.currentTime;
+    masterGain.gain.cancelScheduledValues(now);
+    masterGain.gain.setValueAtTime(0.0001, now);
+    masterGain.gain.linearRampToValueAtTime(targetVol, now + Math.max(0.04, fadeSec));
 
-      // 1. Clean muted four-on-the-floor kick on even steps (0, 2, 4, 6...)
-      if (step % 2 === 0) {
-        const kick = c.createOscillator();
-        const kGain = c.createGain();
-        kick.type = "sine";
-        kick.frequency.setValueAtTime(118, now);
-        kick.frequency.exponentialRampToValueAtTime(42, now + 0.09);
-        kGain.gain.setValueAtTime(0.11 * mv, now);
-        kGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
-        kick.connect(kGain);
-        kGain.connect(c.destination);
-        kick.start(now);
-        kick.stop(now + 0.12);
-      }
-
-      // 2. Warm low-pass sub-bass pulse
-      const bassFreq = DASH_BASS_SEQ[step] ?? 73.42;
-      const bass = c.createOscillator();
-      const bFilter = c.createBiquadFilter();
-      const bGain = c.createGain();
-      bass.type = "triangle";
-      bass.frequency.setValueAtTime(bassFreq, now);
-      bFilter.type = "lowpass";
-      bFilter.frequency.setValueAtTime(step % 2 === 1 ? 360 : 220, now);
-      bGain.gain.setValueAtTime(0.055 * mv, now);
-      bGain.gain.exponentialRampToValueAtTime(0.0001, now + (stepMs / 1000) * 0.92);
-      bass.connect(bFilter);
-      bFilter.connect(bGain);
-      bGain.connect(c.destination);
-      bass.start(now);
-      bass.stop(now + stepMs / 1000);
-
-      // 3. Crisp rhythmic arpeggio plucks on alternating pulses
-      if (step % 2 === 1 || step % 4 === 0) {
-        const arpFreq = DASH_ARP_SEQ[step] ?? 440;
-        const arp = c.createOscillator();
-        const aFilter = c.createBiquadFilter();
-        const aGain = c.createGain();
-        arp.type = "sawtooth";
-        arp.frequency.setValueAtTime(arpFreq, now);
-        aFilter.type = "lowpass";
-        aFilter.frequency.setValueAtTime(1250, now);
-        aFilter.frequency.exponentialRampToValueAtTime(340, now + 0.14);
-        aGain.gain.setValueAtTime(0.028 * mv, now);
-        aGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
-        arp.connect(aFilter);
-        aFilter.connect(aGain);
-        aGain.connect(c.destination);
-        arp.start(now);
-        arp.stop(now + 0.17);
-      }
-
-      this.beatStep += 1;
-    };
-
-    tick();
-    this.beatTimer = window.setInterval(tick, stepMs);
+    this.pumpDashScheduler();
+    this.beatTimer = window.setInterval(this.pumpDashScheduler, DASH_SCHEDULER_TICK_MS);
   }
 
-  public stopDashBeat(): void {
+  /** Re-sync the running song cursor to elapsedSeconds (Practice checkpoint respawn with 0.28s fade-in). */
+  public seekDashSong(
+    offsetSec: number,
+    section?: DashSectionKind,
+    songId?: string,
+    bpm?: number
+  ): void {
+    if (section) {
+      this.currentSectionKind = section;
+    }
+    if (!this.songRunning) {
+      this.startDashSong(
+        songId ?? this.currentSongSpec.id,
+        bpm ?? this.currentSongBpm,
+        offsetSec,
+        this.currentSectionKind,
+        0.28
+      );
+      return;
+    }
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const phase = computeStepIndexAtOffset(
+      offsetSec,
+      this.currentSongBpm,
+      this.currentSongSpec.stepsPerBeat
+    );
+    this.beatStep = phase.stepIndex;
+    this.nextStepTime = ctx.currentTime + Math.max(0.02, phase.nextStepDelaySec);
+
+    const masterGain = this.ensureMusicMasterGain(ctx);
+    const now = ctx.currentTime;
+    masterGain.gain.cancelScheduledValues(now);
+    masterGain.gain.setValueAtTime(0.0001, now);
+    masterGain.gain.linearRampToValueAtTime(this.getEffectiveMusicGain(), now + 0.28);
+  }
+
+  /** Dynamically modulate stem arrangement (intro / build / drop / break / climax) without restarting the clock. */
+  public setDashSection(section: DashSectionKind): void {
+    this.currentSectionKind = section;
+  }
+
+  public stopDashSong(): void {
+    this.songRunning = false;
     if (this.beatTimer !== null && typeof window !== "undefined") {
       window.clearInterval(this.beatTimer);
       this.beatTimer = null;
     }
+    const ctx = this.ctx;
+    const masterGain = this.musicMasterGain;
+    if (ctx && masterGain) {
+      const now = ctx.currentTime;
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setValueAtTime(masterGain.gain.value, now);
+      masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.045);
+    }
+  }
+
+  /** Backward-compatible beat launcher wrapper. */
+  public startDashBeat(bpm = 128): void {
+    this.startDashSong("prism", bpm, 0, "drop", 0.16);
+  }
+
+  public stopDashBeat(): void {
+    this.stopDashSong();
   }
 
   // ── PULSE Multi-Instrument Synthesizer ─────────────────────────────

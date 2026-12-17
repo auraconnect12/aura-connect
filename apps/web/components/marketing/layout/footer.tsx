@@ -28,11 +28,10 @@ const FOOTER_NAV = {
 	],
 	company: [
 		{ label: "About Us", href: "/about" },
-		{ label: "Engagement Models", href: "/#engagement-models" },
-		{ label: "How It Works", href: "/#how-it-works" },
 		{ label: "Case Studies", href: "/case-studies" },
-		{ label: "Security & Compliance", href: "/security" },
-		{ label: "Blog & Insights", href: "/blog" },
+		{ label: "Security & Trust Center", href: "/security" },
+		{ label: "Erlang-C Capacity Planner", href: "/capacity-planner" },
+		{ label: "Operations & SLA Status", href: "/status" },
 		{ label: "Careers", href: "/careers" },
 		{ label: "Contact Operations", href: "/contact" },
 	],
@@ -334,12 +333,15 @@ export function MarketingFooter({
 						>
 							Cookie Preferences
 						</Link>
-						<div className="flex items-center gap-1.5 pl-2 border-l border-white/10">
+						<Link
+							href="/status"
+							className="flex items-center gap-1.5 pl-2 border-l border-white/10 text-white/75 hover:text-white transition-colors"
+						>
 							<span className="size-1.5 rounded-full bg-emerald-400" />
-							<span className="text-white/75 font-mono text-[11px]">
+							<span className="font-mono text-[11px]">
 								{systemStatusText}
 							</span>
-						</div>
+						</Link>
 					</div>
 				</div>
 			</div>

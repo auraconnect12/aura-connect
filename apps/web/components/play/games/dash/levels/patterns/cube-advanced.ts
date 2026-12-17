@@ -93,16 +93,17 @@ export const CUBE_ADVANCED_PATTERNS: PatternDef[] = [
     mode: "cube",
     difficulty: 6,
     minSpeed: 0.9,
-    maxSpeed: 1.55,
+    maxSpeed: 1.65,
     widthCols: 22,
     targetSlackMs: 105,
-    build(b, c) {
+    build(b, c, ctx) {
+      const s = Math.max(0.9, Math.min(1.5, ctx.speedMultiplier));
       b.block(c + 1, 0, 3.5, 1);
       b.spike(c + 4.5, 0, 6);
-      b.orbFlip(c + 6.5, 2.2);
-      b.block(c + 9.5, 7.3, 4.5, 1.2);
-      b.orbFlip(c + 15.8, 5.6);
-      b.block(c + 17.5, 0, 3.5, 1.0);
+      b.orbFlip(c + 4.5 + 2.0 * Math.min(1.25, s), 2.2);
+      b.block(c + 9.2, 7.3, 5.4, 1.2);
+      b.orbFlip(c + 16.0, 5.5);
+      b.block(c + 17.8, 0, 3.8, 1.0);
       return c + this.widthCols;
     },
   },
@@ -162,9 +163,88 @@ export const CUBE_ADVANCED_PATTERNS: PatternDef[] = [
       // Wide floor spikes enforce tapping orbGreen cleanly instead of edge-skipping
       const gap = Math.min(9, Math.max(6, Math.ceil(5.8 * s)));
       b.spike(pit, 0, gap);
-      b.orbGreen(pit + 2.35 * s, 2.3);
-      b.block(pit + Math.round(gap * 0.65), 7.2, 5.5, 1.3);
-      b.portal(c + 20.5, "portal_gravity_normal", 0, 8.5);
+      b.orbGreen(pit + 2.25 * s, 2.3);
+      b.block(pit + Math.round(gap * 0.6), 7.2, 6.2, 1.3);
+      b.portal(c + 21.0, "portal_gravity_normal", 0, 8.5);
+      return c + this.widthCols;
+    },
+  },
+  {
+    id: "cube-33-piston-foundry",
+    tags: ["piston", "block"],
+    mode: "cube",
+    difficulty: 6,
+    minSpeed: 0.95,
+    maxSpeed: 1.75,
+    widthCols: 20,
+    introducesMechanic: "piston",
+    targetSlackMs: 125,
+    build(b, c) {
+      b.block(c + 1, 0, 3.2, 1.0);
+      b.piston(c + 5.4, 1.05, 4.0, 0.85, 0.55, 4, 0);
+      b.block(c + 11.2, 0, 4.8, 1.1);
+      return c + this.widthCols;
+    },
+  },
+  {
+    id: "cube-34-red-pad-skyline",
+    tags: ["pad_red", "block", "spike"],
+    mode: "cube",
+    difficulty: 6,
+    minSpeed: 1.0,
+    maxSpeed: 1.85,
+    widthCols: 24,
+    introducesMechanic: "pad_red",
+    targetSlackMs: 115,
+    build(b, c, ctx) {
+      const s = Math.max(1.0, Math.min(1.85, ctx.speedMultiplier));
+      b.padRed(c + 2.0, 0);
+      b.spike(c + 3.5, 0, Math.min(6, Math.ceil(3.6 * Math.min(1.6, s))));
+      b.block(c + 2.0 + 5.4 * Math.min(1.65, s), 3.0, 6.4, 1.0);
+      b.spike(c + 20.5, 0, s >= 1.5 ? 2 : 1);
+      return c + this.widthCols;
+    },
+  },
+  {
+    id: "cube-35-black-orb-slam",
+    tags: ["pad", "orb_black", "block", "spike"],
+    mode: "cube",
+    difficulty: 7,
+    minSpeed: 1.0,
+    maxSpeed: 1.85,
+    widthCols: 24,
+    introducesMechanic: "orb_black",
+    targetSlackMs: 105,
+    build(b, c, ctx) {
+      const s = Math.max(1.0, Math.min(1.85, ctx.speedMultiplier));
+      b.block(c + 0.8, 0, 3.6, 1.0);
+      b.pad(c + 2.8, 1.0);
+      const orbX = c + 2.8 + 3.55 * s;
+      b.spike(c + 2.8 + 1.5 * s, 7.5, 3, true);
+      b.orbBlack(orbX, 4.8);
+      const landStart = Math.min(c + 15.0, c + 2.8 + 3.7 * s);
+      b.block(landStart, 0, 5.2, 1.0);
+      return c + this.widthCols;
+    },
+  },
+  {
+    id: "cube-36-dash-orb-trench",
+    tags: ["orb_dash", "block", "spike"],
+    mode: "cube",
+    difficulty: 7,
+    minSpeed: 1.0,
+    maxSpeed: 1.85,
+    widthCols: 24,
+    introducesMechanic: "orb_dash",
+    targetSlackMs: 100,
+    build(b, c, ctx) {
+      const s = Math.max(1.0, Math.min(1.85, ctx.speedMultiplier));
+      b.block(c + 0.5, 0, 4.0, 1.0);
+      const pitLen = Math.max(4, Math.floor(3.4 * s));
+      b.spike(c + 4.8, 0, pitLen);
+      b.orbDash(c + 4.5 + 1.35 * s, 2.1);
+      const landCol = c + 4.5 + 3.45 * s;
+      b.block(landCol, 0, 5.2, 1.3);
       return c + this.widthCols;
     },
   },

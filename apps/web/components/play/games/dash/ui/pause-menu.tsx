@@ -6,6 +6,7 @@ import {
   PlayIcon,
   RefreshIcon,
   Settings02Icon,
+  UndoIcon,
 } from "@hugeicons/core-free-icons";
 import { Button } from "@workspace/ui/components/button";
 import { Kbd } from "@workspace/ui/components/kbd";
@@ -20,6 +21,7 @@ interface DashPauseMenuProps {
   onResume: () => void;
   onRestart: () => void;
   onTogglePractice: () => void;
+  onRemoveCheckpoint: () => void;
   onOpenSettings: () => void;
   onOpenStageSelect: () => void;
 }
@@ -30,6 +32,7 @@ export function DashPauseMenu({
   onResume,
   onRestart,
   onTogglePractice,
+  onRemoveCheckpoint,
   onOpenSettings,
   onOpenStageSelect,
 }: DashPauseMenuProps) {
@@ -86,7 +89,7 @@ export function DashPauseMenu({
                 <div className="flex flex-col">
                   <span className="font-mono text-xs font-medium">Practice Mode</span>
                   <span className="font-mono text-[10px] text-muted-foreground">
-                    Auto checkpoints + press Z
+                    Z add CP · X remove stuck CP
                   </span>
                 </div>
                 <Switch
@@ -96,6 +99,18 @@ export function DashPauseMenu({
                   className="data-unchecked:bg-slate-300 dark:data-unchecked:bg-white/20"
                 />
               </div>
+
+              {hud.practiceMode && hud.checkpointCount > 0 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={onRemoveCheckpoint}
+                  className="w-full h-9 rounded-xl font-mono text-xs text-rose-700 dark:text-rose-300 border-rose-500/35 hover:bg-rose-500/10 gap-2"
+                >
+                  <HugeiconsIcon icon={UndoIcon} data-icon="inline-start" strokeWidth={2} />
+                  <span>Undo Last Checkpoint ({hud.checkpointCount})</span>
+                </Button>
+              )}
 
               <div className="grid grid-cols-2 gap-2">
                 <Button
@@ -124,7 +139,10 @@ export function DashPauseMenu({
                 <Kbd>Space</Kbd> Jump
               </span>
               <span className="inline-flex items-center gap-1">
-                <Kbd>Z</Kbd> Checkpoint
+                <Kbd>Z</Kbd> Add CP
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Kbd>X</Kbd> Undo CP
               </span>
               <span className="inline-flex items-center gap-1">
                 <Kbd>R</Kbd> Restart

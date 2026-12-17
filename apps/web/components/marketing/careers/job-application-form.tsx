@@ -405,7 +405,7 @@ export function JobApplicationForm({
 						</div>
 
 						<div className="space-y-1.5">
-							<Label htmlFor={`apply-hub-${jobSlug}`}>Preferred Hub</Label>
+							<Label htmlFor={`apply-hub-${jobSlug}`}>Preferred Region / Shift</Label>
 							<Select
 								value={preferredHub}
 								onValueChange={(value) => {

@@ -133,7 +133,7 @@ export const DEFAULT_SERVICES: BpoServiceRecord[] = [
       {
         question: "Which languages can you support across 24/7 shifts?",
         answer:
-          "We staff native and fluent specialists across English, Spanish, French, German, Arabic, Portuguese, Dutch, and major APAC languages from our regional delivery hubs.",
+          "We staff native and fluent specialists across English, Spanish, French, German, Arabic, Portuguese, Dutch, and major APAC languages aligned to your customer timezones.",
       },
       {
         question: "Do we need to switch our helpdesk or phone software to work with Aura?",
@@ -370,7 +370,7 @@ export const DEFAULT_SERVICES: BpoServiceRecord[] = [
       {
         question: "Can Aura cover overnight and weekend P1 alerts so our developers can sleep?",
         answer:
-          "Yes. Our follow-the-sun hubs in Singapore, London, and Manila put alert daytime engineers on your queue 24/7, paging your on-call developers only for confirmed critical outages.",
+          "Yes. Our follow-the-sun shifts across APAC, EMEA, and Americas timezones put alert daytime engineers on your queue 24/7, paging your on-call developers only for confirmed critical outages.",
       },
       {
         question: "How does your team stay up to date when we ship weekly product updates?",

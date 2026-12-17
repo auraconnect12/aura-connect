@@ -1,31 +1,61 @@
 import { NextResponse } from "next/server";
-import { getTopPlayScores, insertPlayScore } from "@workspace/db";
-
-const VALID_GAMES = new Set(["relay", "cadence"]);
-const VALID_MODES = new Set(["daily", "endless"]);
+import { getPlayLeaderboardPage, insertPlayScore } from "@workspace/db";
+import {
+  VALID_PLAY_GAMES,
+  VALID_PLAY_MODES,
+  validatePlayScoreSubmission,
+  type ScoreSubmissionInput,
+} from "@/lib/play-score-validation";
 
 const lastSubmitByIp = new Map<string, number>();
 
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
-    const game = searchParams.get("game") || "relay";
-    const mode = searchParams.get("mode") || "daily";
+    const game = searchParams.get("game") || "dash";
+    const mode = searchParams.get("mode") || "stage";
     const dateKey =
       searchParams.get("dateKey") || new Date().toISOString().slice(0, 10);
+    const limitRaw = Number(searchParams.get("limit") || 20);
+    const offsetRaw = Number(searchParams.get("offset") || 0);
+    const limit = Number.isFinite(limitRaw)
+      ? Math.min(50, Math.max(5, Math.floor(limitRaw)))
+      : 20;
+    const offset = Number.isFinite(offsetRaw)
+      ? Math.max(0, Math.floor(offsetRaw))
+      : 0;
+    const playerName = (searchParams.get("playerName") || "").trim().slice(0, 16);
+    const highlightId = (searchParams.get("highlightId") || "").trim().slice(0, 64);
 
-    if (!VALID_GAMES.has(game) || !VALID_MODES.has(mode)) {
+    if (!VALID_PLAY_GAMES.has(game) || !VALID_PLAY_MODES.has(mode)) {
       return NextResponse.json(
         { error: "Invalid query parameters." },
         { status: 400 }
       );
     }
 
-    const rows = await getTopPlayScores({ game, mode, dateKey, limit: 15 });
-    return NextResponse.json({ scores: rows });
+    const page = await getPlayLeaderboardPage({
+      game,
+      mode,
+      dateKey,
+      limit,
+      offset,
+      playerName: playerName || undefined,
+      highlightId: highlightId || undefined,
+    });
+    return NextResponse.json(page);
   } catch (error) {
     console.error("[play/scores GET]", error);
-    return NextResponse.json({ scores: [] }, { status: 200 });
+    return NextResponse.json(
+      {
+        scores: [],
+        totalCount: 0,
+        hasMore: false,
+        nextOffset: null,
+        myStanding: null,
+      },
+      { status: 200 }
+    );
   }
 }
 
@@ -42,64 +72,29 @@ export async function POST(req: Request) {
       );
     }
 
-    const body = (await req.json()) as {
-      game?: string;
-      mode?: string;
-      dateKey?: string;
-      playerName?: string;
-      score?: number;
-      metricPrimary?: string;
-      metricSecondary?: string;
-      durationSec?: number;
-    };
-
-    const game = String(body.game || "").trim();
-    const mode = String(body.mode || "daily").trim();
-    const dateKey =
-      typeof body.dateKey === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.dateKey)
-        ? body.dateKey
-        : new Date().toISOString().slice(0, 10);
-
-    const playerName = String(body.playerName || "")
-      .replace(/[^a-zA-Z0-9 ._-]/g, "")
-      .trim()
-      .slice(0, 16);
-
-    const score = Math.floor(Number(body.score || 0));
-    const durationSec = Math.max(1, Math.floor(Number(body.durationSec || 1)));
-
-    if (!VALID_GAMES.has(game) || !VALID_MODES.has(mode)) {
-      return NextResponse.json({ error: "Invalid game or mode." }, { status: 400 });
-    }
-    if (playerName.length < 2) {
-      return NextResponse.json(
-        { error: "Name must be 2–16 letters or numbers." },
-        { status: 400 }
-      );
-    }
-    if (!Number.isFinite(score) || score <= 0 || score > 250000) {
-      return NextResponse.json({ error: "Invalid score value." }, { status: 400 });
+    // Prune stale rate-limit keys cleanly so map stays bounded
+    if (lastSubmitByIp.size > 500) {
+      for (const [k, ts] of lastSubmitByIp.entries()) {
+        if (now - ts > 60000) lastSubmitByIp.delete(k);
+      }
     }
 
-    const maxPlausible =
-      game === "relay" ? durationSec * 120 + 600 : durationSec * 650 + 2000;
-    if (score > maxPlausible) {
-      return NextResponse.json(
-        { error: "Score outside plausible bounds." },
-        { status: 400 }
-      );
+    const body = (await req.json()) as ScoreSubmissionInput;
+    const check = validatePlayScoreSubmission(body);
+    if (!check.ok) {
+      return NextResponse.json({ error: check.error }, { status: check.status });
     }
 
     const id = `ps_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
     await insertPlayScore({
       id,
-      game,
-      mode,
-      dateKey,
-      playerName,
-      score,
-      metricPrimary: String(body.metricPrimary || "").slice(0, 32),
-      metricSecondary: String(body.metricSecondary || "").slice(0, 32),
+      game: check.data.game,
+      mode: check.data.mode,
+      dateKey: check.data.dateKey,
+      playerName: check.data.playerName,
+      score: check.data.score,
+      metricPrimary: check.data.metricPrimary,
+      metricSecondary: check.data.metricSecondary,
     });
 
     lastSubmitByIp.set(ip, now);

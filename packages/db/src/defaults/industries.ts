@@ -168,7 +168,7 @@ export const DEFAULT_INDUSTRIES: IndustryRecord[] = [
     tagline: "Tier 1–3 ITIL technical helpdesks, API triage & onboarding engineering.",
     heroHeadline: "Technical support teams fluent in logs, APIs, and enterprise SLAs.",
     overview:
-      "Modern B2B software companies need support specialists who go beyond basic FAQ scripts. Aura hires technically fluent engineers across Singapore, Manila, London, and remote shifts to debug SSO issues, reproduce API edge cases, and protect customer retention.",
+      "Modern B2B software companies need support specialists who go beyond basic FAQ scripts. Aura hires technically fluent engineers across UK, EU, US, and APAC timezones to debug SSO issues, reproduce API edge cases, and protect customer retention.",
     complianceStandards: ["ISO 27001", "SOC-2 Type II", "ITIL v4"],
     keyMetrics: [
       { value: "45s", label: "Critical incident triage time" },
@@ -216,7 +216,7 @@ export const DEFAULT_INDUSTRIES: IndustryRecord[] = [
     heroHeadline: "Keep freight moving across 24/7 global ports and regional timezones.",
     overview:
       "Supply chains never stop at 5:00 PM. When customs holds, weather delays, or route issues strike overnight, Aura dispatch teams coordinate drivers, carriers, warehouses, and enterprise shippers across global shifts.",
-    complianceStandards: ["SOC-2 Type II", "ISO 27001", "24/7 Redundant Hubs"],
+    complianceStandards: ["SOC-2 Type II", "ISO 27001", "24/7 Shift Redundancy"],
     keyMetrics: [
       { value: "55%", label: "Faster exception notification" },
       { value: "24/7/365", label: "Dispatch & carrier bridge" },

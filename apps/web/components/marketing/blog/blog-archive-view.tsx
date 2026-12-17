@@ -40,7 +40,7 @@ export function BlogArchiveView({ posts }: BlogArchiveViewProps) {
 						</h1>
 						<p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl">
 							Practical playbooks authored by the operations directors running Aura&apos;s
-							dedicated delivery teams across New York, London, Singapore, and Manila.
+							dedicated delivery teams across Americas, UK/EMEA, and APAC timezones.
 						</p>
 					</div>
 

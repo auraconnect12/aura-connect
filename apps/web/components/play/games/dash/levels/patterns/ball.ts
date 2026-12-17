@@ -124,11 +124,11 @@ export const BALL_PATTERNS: PatternDef[] = [
     widthCols: 24,
     targetSlackMs: 110,
     build(b, c, ctx) {
-      const s = Math.max(1.0, Math.min(1.28, ctx.speedMultiplier));
+      const s = Math.max(1.0, Math.min(1.35, ctx.speedMultiplier));
       b.block(c + 1.5, 0, 4, 1);
       b.spike(c + 6.5, 0, 2);
-      b.block(c + 8.5 * s, 6.5, 4.5, 2);
-      b.spike(Math.min(c + 18.5, c + 14 * s), 7.5, 2, true);
+      b.block(c + 7.8 * s, 6.5, 5.4, 2);
+      b.spike(Math.min(c + 19.2, c + 14.5 * s), 7.5, 2, true);
       return c + this.widthCols;
     },
   },
@@ -144,8 +144,8 @@ export const BALL_PATTERNS: PatternDef[] = [
     build(b, c) {
       b.block(c + 1, 0, 4, 1);
       b.spike(c + 5, 0, 7);
-      b.orbFlip(c + 8, 2.2);
-      b.block(c + 11.5, 6.8, 5, 1.7);
+      b.orbFlip(c + 7.8, 2.2);
+      b.block(c + 10.6, 6.8, 6.0, 1.7);
       return c + this.widthCols;
     },
   },

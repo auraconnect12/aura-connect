@@ -90,7 +90,7 @@ export const BLOG_POSTS_CATALOG: BlogPostRecord[] = [
 		publishedAt: "2026-12-02",
 		keyTakeaways: [
 			"Overnight onshore shifts carry 20–30% differential premiums plus higher turnover and supervision gaps.",
-			"Follow-the-sun handovers between Manila, London, and New York place daytime specialists on every customer hour.",
+			"Follow-the-sun handovers across APAC, EMEA, and Americas shifts place alert daytime specialists on every customer hour.",
 			"Well-structured BPO reduces fully loaded cost per resolution by 38–42% without sacrificing seniority.",
 		],
 		sections: [

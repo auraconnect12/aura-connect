@@ -18,6 +18,12 @@ import {
   type StudioTheme,
   resizeCanvasToDpr,
 } from "../../engine/canvas-utils";
+import {
+  computeDashEndlessScore,
+  computeDashStageScore,
+  type PlayLeaderboardGame,
+  type PlayLeaderboardMode,
+} from "@/lib/play-score-validation";
 import { getUtcDateKey } from "../../engine/prng";
 import { soundEngine } from "../../engine/sound-engine";
 import { DASH_STAGES, type DashStageId } from "./dash-levels";
@@ -32,7 +38,7 @@ import { DashVictoryCard } from "./ui/victory-card";
 
 interface DashGameProps {
   theme: StudioTheme;
-  onOpenLeaderboard: (game: "relay" | "cadence") => void;
+  onOpenLeaderboard: (game: PlayLeaderboardGame, mode?: PlayLeaderboardMode) => void;
   onScoreSubmitted?: () => void;
 }
 
@@ -59,6 +65,15 @@ export function DashGame({
   const [debugOverlay, setDebugOverlay] = React.useState(false);
 
   const [nickname, setNickname] = React.useState("");
+
+  React.useEffect(() => {
+    try {
+      const savedName = window.localStorage.getItem("aura_dash_player_name");
+      if (savedName) setNickname(savedName);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
   const [submitting, setSubmitting] = React.useState(false);
   const [submitted, setSubmitted] = React.useState(false);
   const [submitError, setSubmitError] = React.useState<string | null>(null);
@@ -116,11 +131,11 @@ export function DashGame({
     return () => {
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.cancelAnimationFrame(rafId);
-      soundEngine.stopDashBeat();
+      soundEngine.stopDashSong();
     };
   }, []);
 
-  // Keyboard Controls: Space / Up Arrow / W to Jump, P/Esc to pause, R to restart, Z Checkpoint, H Debug
+  // Keyboard Controls: Space / Up Arrow / W to Jump, P/Esc to pause, R to restart, Z Add CP, X/Backspace Undo CP, H Debug
   React.useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (
@@ -161,6 +176,15 @@ export function DashGame({
       } else if (e.key === "z" || e.key === "Z") {
         if (!e.repeat && engine.practiceMode && engine.status === "playing") {
           engine.placeCheckpoint(true);
+        }
+      } else if (e.key === "x" || e.key === "X" || e.key === "Backspace") {
+        if (e.key === "Backspace") e.preventDefault();
+        if (
+          !e.repeat &&
+          engine.practiceMode &&
+          (engine.status === "playing" || engine.status === "crashed" || engine.status === "paused")
+        ) {
+          engine.removeLastCheckpoint();
         }
       } else if (e.key === "h" || e.key === "H") {
         if (allowDebug) {
@@ -230,6 +254,33 @@ export function DashGame({
       return;
     }
 
+    const activeMode: PlayLeaderboardMode =
+      hud.stageId === "endless"
+        ? "endless"
+        : hud.stageId === "daily"
+          ? "daily"
+          : "stage";
+    const coinsCount = hud.runCoins.filter(Boolean).length;
+    const computedScore =
+      activeMode === "endless"
+        ? computeDashEndlessScore({
+            distanceTiles: hud.progressPct,
+            coinsCount,
+          })
+        : computeDashStageScore({
+            coinsCount,
+            stars: hud.stars,
+            attempts: hud.attempt,
+          });
+    const metricPrimary =
+      activeMode === "endless"
+        ? `ENDLESS ${hud.progressPct}m`
+        : `${hud.stageCode} ${hud.stageName} · ${hud.elapsedSeconds.toFixed(1)}s`;
+    const metricSecondary =
+      activeMode === "endless"
+        ? `Coins ${coinsCount} · ${hud.speedMultiplier.toFixed(2)}×`
+        : `${hud.stars}★ · ${coinsCount}/3 Coins · Att ${hud.attempt}`;
+
     setSubmitting(true);
     setSubmitError(null);
     try {
@@ -237,23 +288,32 @@ export function DashGame({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          game: "relay",
-          mode: hud.stageId === "endless" ? "endless" : "daily",
+          game: "dash",
+          mode: activeMode,
           dateKey: getUtcDateKey(),
           playerName: cleanName,
-          score: hud.score,
-          metricPrimary: `${hud.stageName} ${
-            hud.stageId === "endless" ? `${hud.progressPct}m` : `${hud.progressPct}%`
-          }`,
-          metricSecondary: `Att ${hud.attempt}`,
+          score: computedScore,
+          metricPrimary,
+          metricSecondary,
           durationSec: Math.max(2, hud.elapsedSeconds),
         }),
       });
-      const data = (await res.json()) as { error?: string };
+      const data = (await res.json()) as { error?: string; id?: string };
       if (!res.ok) {
         setSubmitError(data.error || "Could not save score.");
       } else {
         setSubmitted(true);
+        try {
+          window.localStorage.setItem("aura_dash_player_name", cleanName);
+          if (data.id) {
+            window.localStorage.setItem(
+              `aura_dash_last_id_${activeMode}`,
+              data.id
+            );
+          }
+        } catch {
+          // ignore storage errors
+        }
         soundEngine.playDashCollect();
         onScoreSubmitted?.();
       }
@@ -312,6 +372,8 @@ export function DashGame({
           hud={hud}
           theme={theme}
           onPlaceCheckpoint={() => engineRef.current?.placeCheckpoint(true)}
+          onRemoveCheckpoint={() => engineRef.current?.removeLastCheckpoint()}
+          onTogglePractice={() => engineRef.current?.togglePracticeMode()}
           onOpenStageSelect={handleOpenStageDialog}
           onTogglePause={() => engineRef.current?.togglePause()}
           onRestart={() => {
@@ -424,7 +486,7 @@ export function DashGame({
                   </div>
                   <div className="flex items-center gap-2">
                     {hud.practiceBestPct > 0 && !isEndless && (
-                      <span className="text-[10px] text-teal-400">
+                      <span className="text-[10px] text-teal-700 dark:text-teal-400">
                         PRAC {hud.practiceBestPct}%
                       </span>
                     )}
@@ -469,7 +531,16 @@ export function DashGame({
                   type="button"
                   variant="outline"
                   size="icon"
-                  onClick={() => onOpenLeaderboard("relay")}
+                  onClick={() =>
+                    onOpenLeaderboard(
+                      "dash",
+                      activeStage.id === "endless"
+                        ? "endless"
+                        : activeStage.id === "daily"
+                          ? "daily"
+                          : "stage"
+                    )
+                  }
                   aria-label="View Global Leaderboard"
                   title="Global Leaderboard"
                   className="h-10 w-10 rounded-xl text-foreground"
@@ -509,6 +580,7 @@ export function DashGame({
             engineRef.current?.resetRun(true);
           }}
           onTogglePractice={() => engineRef.current?.togglePracticeMode()}
+          onRemoveCheckpoint={() => engineRef.current?.removeLastCheckpoint()}
           onOpenSettings={() => {
             soundEngine.playHoverTick(540);
             setSettingsOpen(true);
@@ -546,7 +618,16 @@ export function DashGame({
             engineRef.current?.selectStage(nextId, true);
           }}
           onOpenStageSelect={handleOpenStageDialog}
-          onOpenLeaderboard={() => onOpenLeaderboard("relay")}
+          onOpenLeaderboard={() =>
+            onOpenLeaderboard(
+              "dash",
+              hud.stageId === "endless"
+                ? "endless"
+                : hud.stageId === "daily"
+                  ? "daily"
+                  : "stage"
+            )
+          }
         />
       )}
 
@@ -563,7 +644,14 @@ export function DashGame({
           onStartStage={handleStartStage}
           onOpenLeaderboard={() => {
             setStageDialogOpen(false);
-            onOpenLeaderboard("relay");
+            onOpenLeaderboard(
+              "dash",
+              hud.stageId === "endless"
+                ? "endless"
+                : hud.stageId === "daily"
+                  ? "daily"
+                  : "stage"
+            );
           }}
           onOpenSettings={() => {
             setStageDialogOpen(false);
@@ -579,6 +667,7 @@ export function DashGame({
           onOpenChange={setSettingsOpen}
           theme={theme}
           settings={engine?.settings ?? saveData.settings}
+          unlocks={saveData.unlocks}
           onUpdateSettings={handleUpdateSettings}
           allowDebug={allowDebug}
           debugOverlay={debugOverlay}

@@ -33,7 +33,7 @@ export const DEFAULT_CASE_STUDIES: CaseStudyItemRecord[] = [
     practice: "Back-Office Operations",
     title: "Scaling a 45-agent PCI-compliant fraud and KYB team in 12 days.",
     summary:
-      "Cleared a 19-day weekend dispute backlog and lifted first-contact resolution to 98.2% across our London and Manila delivery hubs.",
+      "Cleared a 19-day weekend dispute backlog and lifted first-contact resolution to 98.2% inside a clean-desk compliance team.",
     headlineStat: "98.2%",
     headlineLabel: "First-Contact Resolution",
     deploymentTime: "12 Days",
@@ -41,7 +41,7 @@ export const DEFAULT_CASE_STUDIES: CaseStudyItemRecord[] = [
     challenge:
       "Fast international card growth pushed PayPulse Global's dispute and merchant KYB queues far past SLA targets every weekend. Short-term contractors lacked card-network fluency, creating 19-day review waits and avoidable chargeback losses.",
     solutionArchitecture:
-      "Aura launched a dedicated dual-hub operation splitting complex regulatory disputes in London EMEA with 24/7 document verification and alert triage in Manila. Every analyst passed a 12-day PCI-DSS and dispute-representment certification inside clean-desk workspaces before handling live accounts.",
+      "Aura launched a dedicated clean-desk operation pairing UK/EMEA regulatory dispute specialists with 24/7 document verification and alert triage analysts. Every analyst passed a 12-day PCI-DSS and dispute-representment certification inside secure workspaces before handling live accounts.",
     beforeAfterMetrics: [
       { metric: "First-Contact Resolution", before: "71.4%", after: "98.2%", delta: "+26.8 pts" },
       { metric: "Weekend Dispute Backlog", before: "4,200+ cases", after: "0 backlog", delta: "-100%" },
@@ -64,7 +64,7 @@ export const DEFAULT_CASE_STUDIES: CaseStudyItemRecord[] = [
     practice: "Technical Support",
     title: "Cutting Tier-2 cloud incident triage from 22 minutes to 45 seconds.",
     summary:
-      "Built a 24/7 ITIL technical support team across Singapore and remote shifts to resolve SSO, API, and webhook issues before engineering escalations.",
+      "Built a 24/7 ITIL technical support team across overlapping global shifts to resolve SSO, API, and webhook issues before engineering escalations.",
     headlineStat: "45 sec",
     headlineLabel: "Median P1 Triage Time",
     deploymentTime: "14 Days",
@@ -72,7 +72,7 @@ export const DEFAULT_CASE_STUDIES: CaseStudyItemRecord[] = [
     challenge:
       "AeroCloud's product engineers were losing over 30 hours every week diagnosing customer SSO configs, webhook retries, and API rate limits—slowing roadmap releases and putting enterprise 15-minute SLAs at risk.",
     solutionArchitecture:
-      "Aura hired experienced Tier-2 support engineers based in Singapore with EU and US shift overlaps. Working directly inside AeroCloud's ticketing and log tools, the team reproduces edge cases thoroughly and resolves 91% of technical tickets without interrupting core engineering.",
+      "Aura hired experienced Tier-2 support engineers organized into overlapping APAC, EMEA, and Americas shifts. Working directly inside AeroCloud's ticketing and log tools, the team reproduces edge cases thoroughly and resolves 91% of technical tickets without interrupting core engineering.",
     beforeAfterMetrics: [
       { metric: "Critical Incident Triage", before: "22 mins", after: "45 secs", delta: "96% faster" },
       { metric: "Engineering Escalation Volume", before: "44% of tickets", after: "9% of tickets", delta: "-35 pts" },

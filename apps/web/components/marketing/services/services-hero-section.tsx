@@ -56,7 +56,7 @@ export function ServicesHeroSection({ content }: { content?: ServicesPagePayload
 					{/* Right Column: Architectural Operations Showcase Mosaic */}
 					<div className="lg:col-span-5 w-full">
 						<div className="grid grid-cols-12 gap-3.5">
-							{/* Top Full-Width Architectural Operations Hub Photo */}
+							{/* Top Full-Width Architectural Operations Photo */}
 							<div className="col-span-12 relative aspect-[16/10] rounded-xl overflow-hidden border border-border/70 bg-muted">
 								{/* eslint-disable-next-line @next/next/no-img-element */}
 								<img
@@ -69,7 +69,7 @@ export function ServicesHeroSection({ content }: { content?: ServicesPagePayload
 								/>
 							</div>
 
-							{/* Bottom Left: Architectural Delivery Hub Corridor */}
+							{/* Bottom Left: Architectural Workspace Corridor */}
 							<div className="col-span-5 relative rounded-xl overflow-hidden border border-border/70 bg-muted min-h-[156px]">
 								{/* eslint-disable-next-line @next/next/no-img-element */}
 								<img

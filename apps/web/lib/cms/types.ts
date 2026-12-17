@@ -6,7 +6,7 @@ export type JobDepartment =
 	| "Back-Office Ops"
 	| "Operations Leadership";
 
-export type JobHub = "New York" | "London" | "Singapore" | "Manila" | "Remote";
+export type JobHub = "Remote" | "UK & EMEA" | "Americas" | "APAC & Gulf";
 
 export type WorkModel = "On-Site" | "Hybrid" | "Remote";
 

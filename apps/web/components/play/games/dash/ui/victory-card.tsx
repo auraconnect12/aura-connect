@@ -8,6 +8,7 @@ import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
 import { cn } from "@/lib/utils";
+import { computeDashStageScore } from "@/lib/play-score-validation";
 import type { StudioTheme } from "../../../engine/canvas-utils";
 import { DASH_STAGES, type DashStageId } from "../dash-levels";
 import type { DashHudSnapshot } from "../dash-engine";
@@ -59,6 +60,14 @@ export function DashVictoryCard({
       ? DASH_STAGES[idx + 1]!
       : DASH_STAGES[DASH_STAGES.length - 1]!;
   const nextUnlocked = isStageUnlocked(saveData, nextStage.requiredStars ?? 0);
+  const runCoinsCount = hud.runCoins.filter(Boolean).length;
+  const displayScore = hud.practiceMode
+    ? 0
+    : computeDashStageScore({
+        coinsCount: runCoinsCount,
+        stars: hud.stars,
+        attempts: hud.attempt,
+      });
 
   return (
     <AnimatePresence>
@@ -149,7 +158,7 @@ export function DashVictoryCard({
               </div>
               <div>
                 <div className="text-[10px] uppercase text-muted-foreground">Score</div>
-                <div className="text-lg font-bold">{hud.score}</div>
+                <div className="text-lg font-bold">{displayScore}</div>
               </div>
               <div>
                 <div className="text-[10px] uppercase text-muted-foreground">Attempts</div>
@@ -159,7 +168,7 @@ export function DashVictoryCard({
 
             {/* Leaderboard Form or Practice Notice */}
             {hud.practiceMode ? (
-              <div className="flex items-center justify-between gap-2 rounded-xl border border-teal-500/35 bg-teal-500/10 px-3.5 py-2.5 font-mono text-xs text-teal-400">
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-teal-500/35 bg-teal-500/10 px-3.5 py-2.5 font-mono text-xs text-teal-700 dark:text-teal-400">
                 <span>Practice clear! Clear Normal mode to log ranks &amp; stars.</span>
                 <button
                   type="button"

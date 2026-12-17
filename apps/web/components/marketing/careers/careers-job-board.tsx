@@ -109,7 +109,7 @@ export function CareersJobBoard({
 							<Input
 								type="search"
 								aria-label="Search open roles"
-								placeholder="Search by role, department, or city..."
+								placeholder="Search by role, department, or region..."
 								value={query}
 								onChange={(e) => setQuery(e.target.value)}
 								className="h-10 pl-10 pr-3.5 border-border/80 bg-background"
@@ -150,15 +150,15 @@ export function CareersJobBoard({
 								}}
 							>
 								<SelectTrigger
-									aria-label="Filter by hub location"
+									aria-label="Filter by region or shift track"
 									className="h-10 w-full border-border/80 bg-background px-3 text-sm"
 								>
 									<SelectValue>
-										{hubFilter === "all" ? "All Hubs" : hubFilter}
+										{hubFilter === "all" ? "All Regions" : hubFilter}
 									</SelectValue>
 								</SelectTrigger>
 								<SelectContent alignItemWithTrigger={false}>
-									<SelectItem value="all">All Hubs</SelectItem>
+									<SelectItem value="all">All Regions</SelectItem>
 									{hubs.map((hub) => (
 										<SelectItem key={hub} value={hub}>
 											{hub}
@@ -248,7 +248,7 @@ export function CareersJobBoard({
 									</div>
 									<div>
 										<span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground block">
-											Location
+											Region
 										</span>
 										<span className="font-medium text-foreground mt-0.5 block">
 											{job.hub} · {job.workModel}

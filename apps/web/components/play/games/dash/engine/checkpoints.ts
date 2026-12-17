@@ -17,6 +17,8 @@ export interface DashCheckpointSnapshot {
   coinsTaken: string[];
   lastAutoCheckpointCol: number;
   speedTransitionTimer: number;
+  robotHoldTimer?: number;
+  dashOrbTimer?: number;
   isManual: boolean;
 }
 

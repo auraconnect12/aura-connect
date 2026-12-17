@@ -511,8 +511,9 @@ function main() {
     }
 
     if (sol.beatable) {
+      const safeFileCode = stage.id === "daily" ? "daily" : stage.code;
       fs.writeFileSync(
-        path.join(solutionsDir, `stage-${stage.code}.solution.json`),
+        path.join(solutionsDir, `stage-${safeFileCode}.solution.json`),
         JSON.stringify(
           {
             stageId: stage.id,

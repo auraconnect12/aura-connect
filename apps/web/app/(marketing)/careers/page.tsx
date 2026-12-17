@@ -12,7 +12,7 @@ import { getCachedJobs, getCachedSection } from "@/lib/cms/server";
 export const metadata = {
 	title: "Careers & Open Positions | Aura BPO",
 	description:
-		"Explore open operations, technical support, QA coaching, and leadership roles across Aura's New York, London, Singapore, Manila, and remote hubs.",
+		"Explore open operations, technical support, QA coaching, and leadership roles across Aura's UK & EMEA, Americas, APAC & Gulf, and remote tracks.",
 };
 
 export default async function CareersPage() {

@@ -1,16 +1,25 @@
 import { soundEngine } from "../../engine/sound-engine";
 import {
+  inferSectionKindFromCue,
+  inferSectionKindFromProgress,
+  type DashSectionKind,
+} from "../../engine/dash-sequencer";
+import {
   AUTO_CHECKPOINT_BARS,
   BASE_SPEED_PX,
   CEILING_ROW,
   CEILING_Y,
   COIN_TRIGGER_RADIUS,
+  COYOTE_TIME_SEC,
   DASH_SPEEDS,
   FIXED_DT,
   GRAVITY,
   JUMP_VELOCITY_MAG,
   MAX_FALL_SPEED,
   MINI_SCALE,
+  ORB_BLACK_SLAM_MAG,
+  ORB_BUFFER_TIME_SEC,
+  ORB_DASH_DURATION,
   ORB_FLIP_VELOCITY_MAG,
   ORB_GREEN_VELOCITY_MAG,
   ORB_PINK_VELOCITY_MAG,
@@ -19,6 +28,7 @@ import {
   ORB_VELOCITY_MAG,
   PAD_BLUE_VELOCITY_MAG,
   PAD_LOW_VELOCITY_MAG,
+  PAD_RED_VELOCITY_MAG,
   PAD_VELOCITY_MAG,
   PLAYER_SIZE,
   PRACTICE_RESPAWN_DELAY,
@@ -36,6 +46,7 @@ import {
   computeFadingBlockAlpha,
   computeMaxObjectWidth,
   computeMovingSawRow,
+  computePistonRow,
   sortObjectsByCol,
 } from "./engine/collision";
 import {
@@ -101,7 +112,7 @@ export interface DashParticle {
   alpha: number;
   life: number;
   maxLife: number;
-  color: "accent" | "ink" | "white" | "coral";
+  color: "accent" | "ink" | "white" | "coral" | "gold" | "violet" | "emerald";
 }
 
 export interface DashTrailPoint {
@@ -147,7 +158,40 @@ export interface DashHudSnapshot {
   totalStars: number;
 }
 
-const BIOME_CYCLE_KEYS = ["dawn", "horizon", "inversion", "velocity", "apex"] as const;
+const BIOME_CYCLE_KEYS = [
+  "dawn",
+  "horizon",
+  "prism",
+  "inversion",
+  "neon_grid",
+  "velocity",
+  "deep_current",
+  "forge",
+  "apex",
+  "aura_core",
+] as const;
+
+export type DashRenderQualityTier = "high" | "medium" | "low";
+
+const PORTAL_FLASH_COLORS: Record<string, string> = {
+  portal_ship: "#2DD4BF",
+  portal_ball: "#F97316",
+  portal_ufo: "#A855F7",
+  portal_wave: "#22D3EE",
+  portal_robot: "#F97316",
+  portal_cube: "#17ACBA",
+  portal_gravity_flip: "#38BDF8",
+  portal_gravity_normal: "#F59E0B",
+  portal_size_mini: "#EC4899",
+  portal_size_normal: "#22C55E",
+  portal_fast: "#17ACBA",
+  portal_speed_fast: "#17ACBA",
+  portal_hyper: "#F59E0B",
+  portal_speed_very_fast: "#F59E0B",
+  portal_turbo: "#F43F5E",
+  portal_speed_extreme: "#F43F5E",
+  portal_speed_slow: "#64748B",
+};
 
 export class DashEngine {
   public stage: DashStageConfig = DASH_STAGES[0]!;
@@ -166,6 +210,8 @@ export class DashEngine {
   public gravityDirection: 1 | -1 = 1;
   public vehicleMode: DashVehicleMode = "cube";
   public miniFlag = false;
+  public robotHoldTimer = 0;
+  public dashOrbTimer = 0;
 
   public speedMultiplier: number = DASH_SPEEDS.normal;
   public speedTransitionTimer = 0;
@@ -199,11 +245,26 @@ export class DashEngine {
   public shakeTime = 0;
   public shakeIntensity = 0;
   public beatPulse = 0;
+  public portalFlashTimer = 0;
+  public portalFlashColor = "#17ACBA";
+  public activeThemeCue: string | null = null;
+  public prevThemeCue: string | null = null;
+  public themeCrossfade = 1;
+  public cueZoom = 1;
+  private targetCueZoom = 1;
+  public cameraTiltDeg = 0;
+  public cueFlashAlpha = 0;
+  public lightningAlpha = 0;
+  public activeSectionKind: DashSectionKind = "intro";
+  private nextCueIdx = 0;
+  private recentFlashTimestamps: number[] = [];
 
-  // Debug telemetry (`H` / `?debug=1`)
+  // Debug telemetry (`H` / `?debug=1`) & 60-frame Adaptive Quality Budget
   public debugOverlay = false;
   public fpsEstimate = 60;
   public lastFrameMs = 16.7;
+  public avgFrameMs = 16.7;
+  private frameTimesMs: number[] = [];
 
   public particles: DashParticle[] = [];
   public trail: DashTrailPoint[] = [];
@@ -212,7 +273,9 @@ export class DashEngine {
   // Input & Buffering
   public isHoldingJump = false;
   private orbBufferArmed = false;
+  private orbBufferTimer = 0;
   private jumpBufferTimer = 0;
+  private coyoteTimer = 0;
   private accumulator = 0;
   private crashResetTimer = 0;
 
@@ -254,6 +317,7 @@ export class DashEngine {
       ),
     };
     if (!this.silentMode) {
+      soundEngine.setMasterVolume(this.settings.masterVolume ?? 1.0);
       soundEngine.setMusicVolume(this.settings.music);
       soundEngine.setSfxVolume(this.settings.sfx);
       if (persist) {
@@ -327,6 +391,8 @@ export class DashEngine {
       coinsTaken: [...this.coinsTaken],
       lastAutoCheckpointCol: this.lastAutoCheckpointCol,
       speedTransitionTimer: this.speedTransitionTimer,
+      robotHoldTimer: this.robotHoldTimer,
+      dashOrbTimer: this.dashOrbTimer,
       isManual,
     };
   }
@@ -349,6 +415,7 @@ export class DashEngine {
     this.elapsedSeconds = snap.elapsedSeconds;
     this.cameraX = snap.cameraX;
     this.cameraY = snap.cameraY;
+    this.syncCueStateToCol(this.playerX / TILE_SIZE);
     this.coinsTaken = [...snap.coinsTaken];
     const takenCoinIds = new Set(snap.coinsTaken);
     const rebuiltCoins: [boolean, boolean, boolean] = [false, false, false];
@@ -361,6 +428,8 @@ export class DashEngine {
     this.runCoins = rebuiltCoins;
     this.lastAutoCheckpointCol = snap.lastAutoCheckpointCol;
     this.speedTransitionTimer = snap.speedTransitionTimer;
+    this.robotHoldTimer = snap.robotHoldTimer ?? 0;
+    this.dashOrbTimer = snap.dashOrbTimer ?? 0;
 
     this.score = this.practiceMode ? 0 : Math.floor((this.playerX / TILE_SIZE) * 10);
     this.squashY = 1;
@@ -369,6 +438,8 @@ export class DashEngine {
     this.bannerTimer = 0;
     this.crashResetTimer = 0;
     this.jumpBufferTimer = 0;
+    this.coyoteTimer = 0;
+    this.orbBufferTimer = 0;
     this.orbBufferArmed = false;
     this.isHoldingJump = false;
     this.accumulator = 0;
@@ -402,7 +473,7 @@ export class DashEngine {
         alpha: 0.85,
         color: "accent",
       });
-      soundEngine.playHoverTick(740);
+      soundEngine.playDashCheckpoint();
     }
     this.emitHud(true);
   }
@@ -410,6 +481,18 @@ export class DashEngine {
   public removeLastCheckpoint(): boolean {
     if (!this.practiceMode || this.checkpoints.count === 0) return false;
     this.checkpoints.pop();
+    const remaining = this.checkpoints.count;
+    this.attempt += 1;
+    if (this.checkpoints.latest) {
+      this.respawnFromPracticeCheckpoint();
+      this.showBanner(`CP REMOVED · REWOUND TO #${remaining}`, 1.6);
+    } else {
+      this.resetRun(true);
+      this.showBanner("LAST CP REMOVED · BACK TO START", 1.6);
+    }
+    if (!this.silentMode) {
+      soundEngine.playHoverTick(360);
+    }
     this.emitHud(true);
     return true;
   }
@@ -458,7 +541,7 @@ export class DashEngine {
   }
 
   public resetRun(startImmediately: boolean): void {
-    if (!this.silentMode) soundEngine.stopDashBeat();
+    if (!this.silentMode) soundEngine.stopDashSong();
 
     if (this.stage.id === "endless") {
       this.endlessDeck = new EndlessStreamDeck(
@@ -483,6 +566,8 @@ export class DashEngine {
     this.gravityDirection = 1;
     this.vehicleMode = "cube";
     this.miniFlag = false;
+    this.robotHoldTimer = 0;
+    this.dashOrbTimer = 0;
 
     this.speedMultiplier = DASH_SPEEDS.normal;
     this.speedTransitionTimer = 0;
@@ -500,8 +585,22 @@ export class DashEngine {
     this.cameraX = 0;
     this.cameraY = 0;
     this.shakeTime = 0;
+    this.portalFlashTimer = 0;
+    this.cueFlashAlpha = 0;
+    this.lightningAlpha = 0;
+    this.cueZoom = 1;
+    this.targetCueZoom = 1;
+    this.cameraTiltDeg = 0;
+    this.prevThemeCue = null;
+    this.activeThemeCue = null;
+    this.themeCrossfade = 1;
+    this.nextCueIdx = 0;
+    this.recentFlashTimestamps = [];
+    this.syncCueStateToCol(0);
     this.crashResetTimer = 0;
     this.jumpBufferTimer = 0;
+    this.coyoteTimer = 0;
+    this.orbBufferTimer = 0;
     this.orbBufferArmed = false;
     this.accumulator = 0;
     this.particles = [];
@@ -510,7 +609,13 @@ export class DashEngine {
 
     this.status = startImmediately ? "playing" : "ready";
     if (startImmediately && !this.silentMode) {
-      soundEngine.startDashBeat(this.stage.bpm);
+      soundEngine.startDashSong(
+        this.stage.id,
+        this.stage.bpm,
+        0,
+        this.activeSectionKind,
+        0.24
+      );
     }
     this.emitHud(true);
   }
@@ -524,7 +629,12 @@ export class DashEngine {
     this.restore(latest);
     this.status = "playing";
     if (!this.silentMode) {
-      soundEngine.startDashBeat(this.stage.bpm);
+      soundEngine.seekDashSong(
+        this.elapsedSeconds,
+        this.activeSectionKind,
+        this.stage.id,
+        this.stage.bpm
+      );
     }
     this.emitHud(true);
   }
@@ -534,12 +644,26 @@ export class DashEngine {
       this.status = "playing";
       if (!this.silentMode) {
         soundEngine.unlock();
-        soundEngine.startDashBeat(this.stage.bpm);
+        soundEngine.startDashSong(
+          this.stage.id,
+          this.stage.bpm,
+          this.elapsedSeconds,
+          this.activeSectionKind,
+          0.26
+        );
       }
       this.emitHud(true);
     } else if (this.status === "paused") {
       this.status = "playing";
-      if (!this.silentMode) soundEngine.startDashBeat(this.stage.bpm);
+      if (!this.silentMode) {
+        soundEngine.startDashSong(
+          this.stage.id,
+          this.stage.bpm,
+          this.elapsedSeconds,
+          this.activeSectionKind,
+          0.26
+        );
+      }
       this.emitHud(true);
     } else if (this.status === "crashed" || this.status === "victory") {
       this.attempt += 1;
@@ -555,14 +679,20 @@ export class DashEngine {
     if (this.status === "playing") {
       this.status = "paused";
       if (!this.silentMode) {
-        soundEngine.stopDashBeat();
+        soundEngine.stopDashSong();
         soundEngine.playHoverTick(400);
       }
       this.emitHud(true);
     } else if (this.status === "paused") {
       this.status = "playing";
       if (!this.silentMode) {
-        soundEngine.startDashBeat(this.stage.bpm);
+        soundEngine.startDashSong(
+          this.stage.id,
+          this.stage.bpm,
+          this.elapsedSeconds,
+          this.activeSectionKind,
+          0.28
+        );
         soundEngine.playHoverTick(580);
       }
       this.emitHud(true);
@@ -589,15 +719,25 @@ export class DashEngine {
     }
     if (this.status !== "playing") return;
 
+    const wasHolding = this.isHoldingJump;
     this.isHoldingJump = true;
-    this.jumpBufferTimer = 0.14;
+    this.jumpBufferTimer = 0.145;
+    this.orbBufferTimer = ORB_BUFFER_TIME_SEC;
     this.orbBufferArmed = true;
     this.jumpsInRun += 1;
+    if (!wasHolding && this.vehicleMode === "wave" && !this.silentMode) {
+      soundEngine.playDashWaveShift(true);
+    }
   }
 
   public releaseJump(): void {
+    const wasHolding = this.isHoldingJump;
     this.isHoldingJump = false;
+    // Let orbBufferTimer finish its short 135ms grace window on fast taps instead of dropping late-frame orbs
     this.orbBufferArmed = false;
+    if (wasHolding && this.vehicleMode === "wave" && this.status === "playing" && !this.silentMode) {
+      soundEngine.playDashWaveShift(false);
+    }
   }
 
   public getProgressPct(): number {
@@ -646,6 +786,73 @@ export class DashEngine {
     this.onHudChange(this.getHudSnapshot());
   }
 
+  private syncCueStateToCol(col: number): void {
+    const cues = this.stage.cues;
+    if (!cues || cues.length === 0) {
+      this.activeThemeCue = null;
+      this.prevThemeCue = null;
+      this.themeCrossfade = 1;
+      this.targetCueZoom = 1;
+      this.cueZoom = 1;
+      this.nextCueIdx = 0;
+      const pct =
+        this.stage.lengthCols > 0 ? (col / this.stage.lengthCols) * 100 : 38;
+      this.activeSectionKind =
+        this.stage.id === "endless" ? "drop" : inferSectionKindFromProgress(pct);
+      if (!this.silentMode) {
+        soundEngine.setDashSection(this.activeSectionKind);
+      }
+      return;
+    }
+
+    let lastTheme: string | null = null;
+    let lastMusicCue: string | undefined;
+    let lastZoom = 1;
+    let idx = 0;
+    while (idx < cues.length && cues[idx]!.col <= col) {
+      const c = cues[idx]!;
+      if (c.kind === "theme") lastTheme = c.value;
+      else if (c.kind === "music") lastMusicCue = c.value;
+      else if (c.kind === "zoom") {
+        const parsed = Number(c.value);
+        if (Number.isFinite(parsed) && parsed >= 0.8 && parsed <= 1.15) {
+          lastZoom = parsed;
+        }
+      }
+      idx += 1;
+    }
+    this.activeThemeCue = lastTheme;
+    this.prevThemeCue = lastTheme;
+    this.themeCrossfade = 1;
+    this.targetCueZoom = lastZoom;
+    this.cueZoom = lastZoom;
+    this.nextCueIdx = idx;
+    this.activeSectionKind = inferSectionKindFromCue(lastMusicCue);
+    if (!this.silentMode) {
+      soundEngine.setDashSection(this.activeSectionKind);
+    }
+  }
+
+  private tryTriggerFlash(alpha: number): void {
+    if (this.settings.reducedMotion || this.silentMode) return;
+    const now = this.elapsedSeconds;
+    this.recentFlashTimestamps = this.recentFlashTimestamps.filter(
+      (t) => now - t < 1.0
+    );
+    // Hard safety cap: never exceed 3 flashes per second (Section 8.6)
+    if (this.recentFlashTimestamps.length >= 3) return;
+    this.recentFlashTimestamps.push(now);
+    this.cueFlashAlpha = Math.max(this.cueFlashAlpha, Math.min(0.45, alpha));
+  }
+
+  public getRenderQualityTier(): DashRenderQualityTier {
+    if (this.settings.quality === "low") return "low";
+    if (this.settings.quality === "high") return "high";
+    if (this.avgFrameMs > 24) return "low";
+    if (this.avgFrameMs > 18) return "medium";
+    return "high";
+  }
+
   private spawnParticles(
     x: number,
     y: number,
@@ -657,7 +864,7 @@ export class DashEngine {
     sizeMax = 8
   ): void {
     if (this.silentMode) return;
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < count && this.particles.length < 250; i++) {
       const angle = Math.random() * Math.PI * 2;
       const spd = speedMin + Math.random() * (speedMax - speedMin);
       const maxLife = 0.35 + Math.random() * 0.45;
@@ -685,13 +892,17 @@ export class DashEngine {
     this.shakeIntensity = 9;
     this.isHoldingJump = false;
     this.orbBufferArmed = false;
+    this.orbBufferTimer = 0;
+    this.coyoteTimer = 0;
 
     this.recordAttemptOutcome(false);
 
     const cx = this.playerX + PLAYER_SIZE * 0.5;
     const cy = this.playerY + PLAYER_SIZE * 0.5;
-    this.spawnParticles(cx, cy, 24, "accent", 120, 480, 4, 11);
-    this.spawnParticles(cx, cy, 12, "white", 80, 320, 3, 7);
+    // 12 crisp cube/vehicle geometric shards + inner glow burst (Section 8.4)
+    this.spawnParticles(cx, cy, 12, "accent", 160, 520, 6, 12);
+    this.spawnParticles(cx, cy, 10, "white", 90, 340, 3, 7);
+    this.spawnParticles(cx, cy, 6, "coral", 110, 400, 4, 9);
     if (!this.silentMode) {
       this.shockwaves.push({
         x: cx,
@@ -701,7 +912,7 @@ export class DashEngine {
         alpha: 0.9,
         color: "coral",
       });
-      soundEngine.stopDashBeat();
+      soundEngine.stopDashSong();
       soundEngine.playDashCrash();
     }
     this.emitHud(true);
@@ -717,7 +928,10 @@ export class DashEngine {
 
     const cx = this.playerX + PLAYER_SIZE * 0.5;
     const cy = this.playerY + PLAYER_SIZE * 0.5;
-    this.spawnParticles(cx, cy, 32, "accent", 120, 520, 4, 10);
+    this.spawnParticles(cx, cy, 14, "accent", 140, 520, 4, 10);
+    this.spawnParticles(cx, cy, 10, "gold", 130, 480, 4, 9);
+    this.spawnParticles(cx, cy, 8, "violet", 120, 460, 4, 8);
+    this.spawnParticles(cx, cy, 8, "emerald", 120, 460, 4, 8);
     if (!this.silentMode) {
       this.shockwaves.push({
         x: cx,
@@ -727,7 +941,7 @@ export class DashEngine {
         alpha: 0.95,
         color: "accent",
       });
-      soundEngine.stopDashBeat();
+      soundEngine.stopDashSong();
       soundEngine.playDashVictory();
     }
     this.emitHud(true);
@@ -740,12 +954,63 @@ export class DashEngine {
     if (this.jumpBufferTimer > 0) {
       this.jumpBufferTimer = Math.max(0, this.jumpBufferTimer - dt);
     }
+    if (this.orbBufferTimer > 0) {
+      this.orbBufferTimer = Math.max(0, this.orbBufferTimer - dt);
+    }
+    if (this.coyoteTimer > 0) {
+      this.coyoteTimer = Math.max(0, this.coyoteTimer - dt);
+    }
     if (this.bannerTimer > 0) {
       this.bannerTimer = Math.max(0, this.bannerTimer - dt);
       if (this.bannerTimer <= 0) this.banner = null;
     }
     if (this.speedTransitionTimer > 0) {
       this.speedTransitionTimer = Math.max(0, this.speedTransitionTimer - dt);
+    }
+    if (this.dashOrbTimer > 0) {
+      this.dashOrbTimer = Math.max(0, this.dashOrbTimer - dt);
+    }
+
+    const curColForCue = this.playerX / TILE_SIZE;
+    if (this.stage.cues && this.nextCueIdx < this.stage.cues.length) {
+      while (
+        this.nextCueIdx < this.stage.cues.length &&
+        this.stage.cues[this.nextCueIdx]!.col <= curColForCue
+      ) {
+        const cue = this.stage.cues[this.nextCueIdx]!;
+        if (cue.kind === "theme" && cue.value !== this.activeThemeCue) {
+          this.prevThemeCue = this.activeThemeCue;
+          this.activeThemeCue = cue.value;
+          this.themeCrossfade = 0;
+        } else if (cue.kind === "music") {
+          this.activeSectionKind = inferSectionKindFromCue(cue.value);
+          if (!this.silentMode) {
+            soundEngine.setDashSection(this.activeSectionKind);
+          }
+        } else if (cue.kind === "pulse") {
+          this.tryTriggerFlash(0.28);
+        } else if (cue.kind === "shake" && !this.settings.reducedMotion) {
+          this.shakeTime = Math.max(this.shakeTime, 0.22);
+          this.shakeIntensity = Math.max(this.shakeIntensity, 6);
+        } else if (cue.kind === "zoom") {
+          const z = Number(cue.value);
+          if (Number.isFinite(z) && z >= 0.8 && z <= 1.15) {
+            this.targetCueZoom = z;
+          }
+        }
+        this.nextCueIdx += 1;
+      }
+    } else if (!this.stage.cues || this.stage.cues.length === 0) {
+      const nextSec =
+        this.stage.id === "endless"
+          ? ("drop" as const)
+          : inferSectionKindFromProgress(this.getProgressPct());
+      if (nextSec !== this.activeSectionKind) {
+        this.activeSectionKind = nextSec;
+        if (!this.silentMode) {
+          soundEngine.setDashSection(nextSec);
+        }
+      }
     }
 
     // Dynamic Procedural Endless Streaming + Evolving Sectors
@@ -794,16 +1059,6 @@ export class DashEngine {
     this.playerX += vx * dt;
     this.score = this.practiceMode ? 0 : Math.floor((this.playerX / TILE_SIZE) * 10);
 
-    // Practice auto-checkpoint cadence every 4 bars
-    if (this.practiceMode) {
-      const currentCol = this.playerX / TILE_SIZE;
-      const colsPerBar = 4 * ((TILES_PER_SEC_NORMAL * this.speedMultiplier * 60) / this.stage.bpm);
-      const intervalCols = AUTO_CHECKPOINT_BARS * colsPerBar;
-      if (currentCol - this.lastAutoCheckpointCol >= intervalCols) {
-        this.placeCheckpoint(false);
-      }
-    }
-
     // Collect windowed collision candidates (`±4` tiles around playerX)
     const nearbyObjects = collectObjectsInWindow(
       this.objects,
@@ -812,29 +1067,54 @@ export class DashEngine {
       4
     );
 
-    // 2. Airborne Orb Buffering (Orb, Pink, Super, Flip, Green)
+    // Practice auto-checkpoint cadence every 4 bars (skip mid-fall into floor spikes so auto-CP stays safe)
+    if (this.practiceMode) {
+      const currentCol = this.playerX / TILE_SIZE;
+      const colsPerBar = 4 * ((TILES_PER_SEC_NORMAL * this.speedMultiplier * 60) / this.stage.bpm);
+      const intervalCols = AUTO_CHECKPOINT_BARS * colsPerBar;
+      if (currentCol - this.lastAutoCheckpointCol >= intervalCols) {
+        const fallingFast = !this.isGrounded && this.playerVy * this.gravityDirection > 240;
+        const imminentHazard = nearbyObjects.some(
+          (o) =>
+            (o.type === "spike" || o.type === "spike_mini" || o.type === "sawblade") &&
+            o.col >= currentCol - 0.2 &&
+            o.col <= currentCol + 1.8 * this.speedMultiplier
+        );
+        if (!fallingFast && !imminentHazard) {
+          this.placeCheckpoint(false);
+        }
+      }
+    }
+
+    // 2. Airborne Orb Buffering (Orb, Pink, Super, Flip, Green, Black, Dash)
     const pCenterX = this.playerX + pSize * 0.5;
     const pCenterY = this.playerY + pSize * 0.5;
+    const effOrbRadius = ORB_TRIGGER_RADIUS + (this.speedMultiplier > 1.35 ? 6 : 2);
 
-    if (this.orbBufferArmed && !this.isGrounded) {
+    if ((this.orbBufferArmed || this.orbBufferTimer > 0) && !this.isGrounded) {
       for (const obj of nearbyObjects) {
         if (
           (obj.type !== "orb" &&
             obj.type !== "orb_pink" &&
             obj.type !== "orb_super" &&
             obj.type !== "orb_flip" &&
-            obj.type !== "orb_green") ||
+            obj.type !== "orb_green" &&
+            obj.type !== "orb_black" &&
+            obj.type !== "orb_dash") ||
           obj.triggered
         ) {
           continue;
         }
         const ox = obj.col * TILE_SIZE + TILE_SIZE * 0.5;
         const oy = -(obj.row * TILE_SIZE + TILE_SIZE * 0.5);
-        if (Math.hypot(pCenterX - ox, pCenterY - oy) <= ORB_TRIGGER_RADIUS) {
+        if (Math.hypot(pCenterX - ox, pCenterY - oy) <= effOrbRadius) {
           obj.triggered = true;
           this.orbBufferArmed = false;
+          this.orbBufferTimer = 0;
           this.jumpBufferTimer = 0;
+          this.coyoteTimer = 0;
           this.isGrounded = false;
+          this.robotHoldTimer = 0;
           this.squashY = 1.2;
 
           if (obj.type === "orb_flip") {
@@ -843,6 +1123,12 @@ export class DashEngine {
           } else if (obj.type === "orb_green") {
             this.gravityDirection = this.gravityDirection === 1 ? -1 : 1;
             this.playerVy = ORB_GREEN_VELOCITY_MAG * this.gravityDirection;
+          } else if (obj.type === "orb_black") {
+            this.dashOrbTimer = 0;
+            this.playerVy = ORB_BLACK_SLAM_MAG * this.gravityDirection;
+          } else if (obj.type === "orb_dash") {
+            this.dashOrbTimer = ORB_DASH_DURATION;
+            this.playerVy = 0;
           } else if (obj.type === "orb_super") {
             this.playerVy = -ORB_SUPER_VELOCITY_MAG * this.gravityDirection;
           } else if (obj.type === "orb_pink") {
@@ -856,7 +1142,7 @@ export class DashEngine {
               x: ox,
               y: oy,
               radius: 12,
-              maxRadius: obj.type === "orb_super" ? 95 : 72,
+              maxRadius: obj.type === "orb_super" || obj.type === "orb_dash" ? 95 : 72,
               alpha: 0.92,
               color: "accent",
             });
@@ -885,7 +1171,9 @@ export class DashEngine {
       miniFlag: this.miniFlag,
       isHoldingJump: this.isHoldingJump,
       jumpBufferTimer: this.jumpBufferTimer,
+      coyoteTimer: this.coyoteTimer,
       orbBufferArmed: this.orbBufferArmed,
+      robotHoldTimer: this.robotHoldTimer,
       vx,
       silentMode: this.silentMode,
       crashed: false,
@@ -903,10 +1191,17 @@ export class DashEngine {
       },
     };
 
-    strategy.integrateVertical(vCtx, dt);
+    if (this.dashOrbTimer > 0) {
+      // Straight horizontal dash lock: zero vertical velocity while dashing
+      vCtx.playerVy = 0;
+      vCtx.isGrounded = false;
+    } else {
+      strategy.integrateVertical(vCtx, dt);
+    }
     this.playerY = vCtx.playerY;
     this.playerVy = vCtx.playerVy;
     this.isGrounded = vCtx.isGrounded;
+    this.robotHoldTimer = vCtx.robotHoldTimer;
     if (vCtx.crashed) {
       this.triggerCrash();
       return;
@@ -931,13 +1226,19 @@ export class DashEngine {
       const effRow =
         obj.type === "saw_moving"
           ? computeMovingSawRow(obj, this.elapsedSeconds, this.stage.bpm)
-          : obj.row;
+          : obj.type === "piston"
+            ? computePistonRow(obj, this.elapsedSeconds, this.stage.bpm)
+            : obj.row;
       const oBottom = -effRow * TILE_SIZE;
       const oTop = oBottom - oh;
 
       if (ox + ow < pLeft - TILE_SIZE || ox > pRight + TILE_SIZE) continue;
 
-      if (obj.type === "block" || obj.type === "fading_block") {
+      if (
+        obj.type === "block" ||
+        obj.type === "fading_block" ||
+        obj.type === "piston"
+      ) {
         if (obj.type === "fading_block") {
           const alpha = computeFadingBlockAlpha(
             obj,
@@ -967,18 +1268,24 @@ export class DashEngine {
               return;
             }
           } else if (this.gravityDirection === 1) {
-            if (this.playerVy >= 0 && prevBottom <= oTop + 18) {
+            if (
+              (this.playerVy >= 0 && prevBottom <= oTop + 18) ||
+              (this.playerVy >= -165 && prevBottom <= oTop + 9)
+            ) {
               this.playerY = oTop - pSize;
-              this.playerVy = 0;
+              if (this.playerVy > 0) this.playerVy = 0;
               this.isGrounded = true;
             } else {
               this.triggerCrash();
               return;
             }
           } else {
-            if (this.playerVy <= 0 && prevTop >= oBottom - 18) {
+            if (
+              (this.playerVy <= 0 && prevTop >= oBottom - 18) ||
+              (this.playerVy <= 165 && prevTop >= oBottom - 9)
+            ) {
               this.playerY = oBottom;
-              this.playerVy = 0;
+              if (this.playerVy < 0) this.playerVy = 0;
               this.isGrounded = true;
             } else {
               this.triggerCrash();
@@ -1038,29 +1345,49 @@ export class DashEngine {
         }
       } else if (obj.type === "spike" || obj.type === "spike_mini") {
         const isMini = obj.type === "spike_mini";
-        const sLeft = ox + (isMini ? 10 : 12);
-        const sRight = ox + ow - (isMini ? 10 : 12);
-        const topInset = isMini ? 7 : 14;
-        const sTop = obj.flipped ? oTop : oTop + topInset;
-        const sBottom = obj.flipped ? oBottom - topInset : oBottom;
-        if (pRight > sLeft && pLeft < sRight && pBottom > sTop && pTop < sBottom) {
-          this.triggerCrash();
-          return;
+        // Tapered triangle-faithful inner core so airborne corners don't clip empty air outside spike tip
+        const baseInsetX = isMini ? 12 : 14;
+        const tipInsetX = isMini ? 15 : 17.5;
+        const topInset = isMini ? 8 : 16;
+        const hTop = obj.flipped ? oTop + 2 : oTop + topInset;
+        const hBottom = obj.flipped ? oBottom - topInset : oBottom - 2;
+        if (pBottom > hTop && pTop < hBottom) {
+          const bandSplit = oTop + oh * 0.56;
+          const inUpperHalf = obj.flipped ? pTop > bandSplit : pBottom < bandSplit;
+          const xInset = inUpperHalf ? tipInsetX : baseInsetX;
+          const sLeft = ox + xInset;
+          const sRight = ox + ow - xInset;
+          if (pRight > sLeft && pLeft < sRight) {
+            this.triggerCrash();
+            return;
+          }
         }
       } else if (
-        (obj.type === "pad" || obj.type === "pad_low" || obj.type === "pad_blue") &&
+        (obj.type === "pad" ||
+          obj.type === "pad_low" ||
+          obj.type === "pad_blue" ||
+          obj.type === "pad_red") &&
         !obj.triggered
       ) {
         const padTop = obj.flipped ? oTop : oBottom - 16;
         const padBottom = obj.flipped ? oTop + 16 : oBottom;
         if (pRight > ox + 4 && pLeft < ox + ow - 4 && pBottom >= padTop && pSolidTop <= padBottom) {
           obj.triggered = true;
+          this.dashOrbTimer = 0;
+          this.robotHoldTimer = 0;
+          this.coyoteTimer = 0;
+          this.jumpBufferTimer = 0;
+          this.orbBufferTimer = 0;
           if (obj.type === "pad_blue") {
             this.gravityDirection = this.gravityDirection === 1 ? -1 : 1;
             this.playerVy = PAD_BLUE_VELOCITY_MAG * this.gravityDirection;
           } else {
             const mag =
-              obj.type === "pad_low" ? PAD_LOW_VELOCITY_MAG : PAD_VELOCITY_MAG;
+              obj.type === "pad_red"
+                ? PAD_RED_VELOCITY_MAG
+                : obj.type === "pad_low"
+                  ? PAD_LOW_VELOCITY_MAG
+                  : PAD_VELOCITY_MAG;
             this.playerVy = -mag * this.gravityDirection;
           }
           this.isGrounded = false;
@@ -1107,7 +1434,7 @@ export class DashEngine {
               color: "accent",
             });
             this.spawnParticles(cxCoin, cyCoin, 14, "white", 80, 260, 3, 6);
-            soundEngine.playDashCollect();
+            soundEngine.playDashCoin();
           }
           this.emitHud(true);
         }
@@ -1151,6 +1478,12 @@ export class DashEngine {
             this.gravityDirection = 1;
             this.playerVy = 0;
             this.showBanner("WAVE MODE · HOLD TO CLIMB 45°", 2.4);
+          } else if (obj.type === "portal_robot") {
+            this.vehicleMode = "robot";
+            this.gravityDirection = 1;
+            this.robotHoldTimer = 0;
+            this.playerVy *= 0.35;
+            this.showBanner("ROBOT MODE · HOLD TO BOOST JUMP", 2.4);
           } else if (obj.type === "portal_cube") {
             this.vehicleMode = "cube";
             this.gravityDirection = 1;
@@ -1179,6 +1512,8 @@ export class DashEngine {
           }
 
           if (!this.silentMode) {
+            this.portalFlashTimer = 0.15;
+            this.portalFlashColor = PORTAL_FLASH_COLORS[obj.type] ?? this.activeBiome.accent;
             this.shockwaves.push({
               x: ox + ow * 0.5,
               y: pCenterY,
@@ -1187,7 +1522,7 @@ export class DashEngine {
               alpha: 0.9,
               color: "accent",
             });
-            soundEngine.playShiftChime();
+            soundEngine.playDashPortal(obj.type);
           }
           this.emitHud(true);
         }
@@ -1195,6 +1530,15 @@ export class DashEngine {
     }
 
     // 5. Post-Collision Vehicle Polish (Jump, Squash, Pitch / Rotation)
+    // Arm 80ms Coyote Time strictly on genuine ledge step-off (grounded last tick -> airborne downward this tick)
+    if (!this.isGrounded && wasGrounded && this.playerVy * this.gravityDirection >= 0) {
+      this.coyoteTimer = COYOTE_TIME_SEC;
+    } else if (this.isGrounded) {
+      this.coyoteTimer = 0;
+      // Touching ground clears stale airborne orb taps so a ground takeoff doesn't prematurely arm an upcoming orb
+      this.orbBufferTimer = 0;
+    }
+    const hadSurfaceGrace = this.isGrounded || this.coyoteTimer > 0;
     vCtx.playerX = this.playerX;
     vCtx.playerY = this.playerY;
     vCtx.playerVy = this.playerVy;
@@ -1202,17 +1546,27 @@ export class DashEngine {
     vCtx.squashY = this.squashY;
     vCtx.playerRotation = this.playerRotation;
     vCtx.jumpBufferTimer = this.jumpBufferTimer;
+    vCtx.coyoteTimer = this.coyoteTimer;
     vCtx.orbBufferArmed = this.orbBufferArmed;
+    vCtx.robotHoldTimer = this.robotHoldTimer;
     vCtx.gravityDirection = this.gravityDirection;
 
-    VEHICLE_STRATEGIES[this.vehicleMode].postCollision(vCtx, dt);
+    if (this.dashOrbTimer <= 0) {
+      VEHICLE_STRATEGIES[this.vehicleMode].postCollision(vCtx, dt);
+    }
 
     this.playerVy = vCtx.playerVy;
     this.isGrounded = vCtx.isGrounded;
     this.squashY = vCtx.squashY;
     this.playerRotation = vCtx.playerRotation;
     this.jumpBufferTimer = vCtx.jumpBufferTimer;
+    this.coyoteTimer = vCtx.coyoteTimer;
+    if (hadSurfaceGrace && !vCtx.isGrounded && vCtx.jumpBufferTimer === 0) {
+      // Consumed ground/coyote jump or ball flip -> do not auto-fire airborne orbs from that takeoff press
+      this.orbBufferTimer = 0;
+    }
     this.orbBufferArmed = vCtx.orbBufferArmed;
+    this.robotHoldTimer = vCtx.robotHoldTimer;
     this.gravityDirection = vCtx.gravityDirection;
 
     // 6. Camera Tracking
@@ -1241,17 +1595,45 @@ export class DashEngine {
   public update(dtRaw: number): void {
     const dt = Math.min(dtRaw, 0.05);
     if (dtRaw > 0.0005) {
-      this.lastFrameMs = this.lastFrameMs * 0.9 + dtRaw * 1000 * 0.1;
-      this.fpsEstimate = Math.round(1000 / Math.max(4, this.lastFrameMs));
+      const frameMs = dtRaw * 1000;
+      this.lastFrameMs = this.lastFrameMs * 0.9 + frameMs * 0.1;
+      this.frameTimesMs.push(Math.min(60, frameMs));
+      if (this.frameTimesMs.length > 60) this.frameTimesMs.shift();
+      let sum = 0;
+      for (let i = 0; i < this.frameTimesMs.length; i++) sum += this.frameTimesMs[i]!;
+      this.avgFrameMs = this.frameTimesMs.length > 0 ? sum / this.frameTimesMs.length : 16.7;
+      this.fpsEstimate = Math.round(1000 / Math.max(4, this.avgFrameMs));
     }
 
-    const beatPeriod = 60 / (this.stage.bpm * this.speedMultiplier);
+    // Lock beat pulse strictly to song BPM (never multiplied by speed portal) to avoid fast-stage strobe
+    const beatPeriod = 60 / this.stage.bpm;
     if (this.status === "playing") {
       const phase = (this.elapsedSeconds % beatPeriod) / beatPeriod;
       this.beatPulse = Math.pow(Math.max(0, 1 - phase * 2.4), 2);
     } else {
       this.beatPulse *= 0.9;
     }
+
+    if (this.portalFlashTimer > 0) {
+      this.portalFlashTimer = Math.max(0, this.portalFlashTimer - dt);
+    }
+    if (this.cueFlashAlpha > 0) {
+      this.cueFlashAlpha = Math.max(0, this.cueFlashAlpha - dt * 1.4);
+    }
+    if (this.lightningAlpha > 0) {
+      this.lightningAlpha = Math.max(0, this.lightningAlpha - dt * 1.6);
+    }
+    if (this.themeCrossfade < 1) {
+      this.themeCrossfade = Math.min(1, this.themeCrossfade + dt * 2.0); // 500ms crossfade
+    }
+    this.cueZoom += (this.targetCueZoom - this.cueZoom) * Math.min(1, dt * 4.5);
+    const desiredTilt =
+      !this.settings.reducedMotion &&
+      this.stage.id === "inversion" &&
+      this.gravityDirection === -1
+        ? 3
+        : 0;
+    this.cameraTiltDeg += (desiredTilt - this.cameraTiltDeg) * Math.min(1, dt * 6);
 
     for (let i = this.particles.length - 1; i >= 0; i--) {
       const p = this.particles[i]!;

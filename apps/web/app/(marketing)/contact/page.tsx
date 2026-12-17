@@ -5,16 +5,13 @@ import type {
 	ContactPagePayload,
 	SiteSettingsPayload,
 } from "@workspace/db";
-import {
-	ContactFormSection,
-	ContactHubsSection,
-} from "@/components/marketing/contact";
+import { ContactFormSection } from "@/components/marketing/contact";
 import { getCachedSection, getCachedServices } from "@/lib/cms/server";
 
 export const metadata = {
-	title: "Contact Aura Operations | Scope a Dedicated BPO Pod",
+	title: "Contact Aura Operations | Scope a Dedicated BPO Team",
 	description:
-		"Book an executive briefing, scope dedicated customer care or technical pods, or apply to join Aura's global delivery teams.",
+		"Book an executive briefing, scope dedicated customer care, technical, or UK accountancy teams, or connect with Aura leadership.",
 };
 
 export default async function ContactPage() {
@@ -46,9 +43,6 @@ export default async function ContactPage() {
 					services={services}
 				/>
 			</Suspense>
-
-			{/* Section 2: 4-Hub Follow-the-Sun Delivery Footprint */}
-			<ContactHubsSection pageConfig={pageConfig} />
 		</div>
 	);
 }

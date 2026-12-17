@@ -1,5 +1,6 @@
 import { ballVehicleStrategy } from "./ball";
 import { cubeVehicleStrategy } from "./cube";
+import { robotVehicleStrategy } from "./robot";
 import { shipVehicleStrategy } from "./ship";
 import type { DashVehicleMode, VehicleStrategy } from "./types";
 import { ufoVehicleStrategy } from "./ufo";
@@ -13,4 +14,5 @@ export const VEHICLE_STRATEGIES: Record<DashVehicleMode, VehicleStrategy> = {
   ball: ballVehicleStrategy,
   ufo: ufoVehicleStrategy,
   wave: waveVehicleStrategy,
+  robot: robotVehicleStrategy,
 };
