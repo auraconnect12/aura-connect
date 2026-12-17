@@ -4,13 +4,10 @@ import * as React from "react";
 import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
-  Database01Icon,
-  RefreshIcon,
   ArrowRight01Icon,
   CheckmarkCircle02Icon,
   Image01Icon,
 } from "@hugeicons/core-free-icons";
-import { Button } from "@workspace/ui/components/button";
 import {
   Card,
   CardContent,
@@ -19,8 +16,6 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card";
 import { Badge } from "@workspace/ui/components/badge";
-import { toast } from "@workspace/ui/components/toast";
-import { seedDatabaseAction, forceRevalidateWebAction } from "@/lib/actions";
 
 interface OverviewPanelProps {
   dbConnected: boolean;
@@ -65,43 +60,6 @@ export function OverviewPanel({
   recentApplications,
   recentLeads,
 }: OverviewPanelProps) {
-  const [seeding, setSeeding] = React.useState(false);
-  const [revalidating, setRevalidating] = React.useState(false);
-
-  async function handleSeed(overwrite = false) {
-    setSeeding(true);
-    try {
-      const res = await seedDatabaseAction(overwrite);
-      toast.add({
-        type: res.ok ? "success" : "error",
-        title: res.ok ? "Content Synced" : "Sync Notice",
-        description: res.message,
-      });
-    } catch {
-      toast.add({
-        type: "error",
-        title: "Sync Error",
-        description: "Unable to sync default content.",
-      });
-    } finally {
-      setSeeding(false);
-    }
-  }
-
-  async function handleRevalidate() {
-    setRevalidating(true);
-    try {
-      const res = await forceRevalidateWebAction();
-      toast.add({
-        type: res.ok ? "success" : "info",
-        title: res.ok ? "Website Cache Refreshed" : "Sync Notice",
-        description: res.message,
-      });
-    } finally {
-      setRevalidating(false);
-    }
-  }
-
   const statCards = [
     { label: "Services", value: counts.services, href: "/services", sub: "Core BPO Practices" },
     { label: "Industries", value: counts.industries, href: "/industries", sub: "Vertical Blueprints" },
@@ -116,7 +74,7 @@ export function OverviewPanel({
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="rounded-2xl bg-forest text-white p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div className="rounded-2xl bg-forest text-white p-6 sm:p-8">
         <div className="max-w-2xl">
           <span className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-primary block mb-2">
             Aura Enterprise CMS &bull; Control Plane
@@ -127,31 +85,6 @@ export function OverviewPanel({
           <p className="mt-2 text-xs sm:text-sm text-forest-muted leading-relaxed">
             Every update saved here automatically refreshes the live public website cache so edits appear immediately across all pages.
           </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <Button
-            type="button"
-            disabled={seeding || !dbConnected}
-            onClick={() => handleSeed(false)}
-            className="bg-primary text-primary-foreground hover:bg-primary-hover font-semibold gap-2 text-xs sm:text-sm h-10"
-          >
-            <HugeiconsIcon icon={Database01Icon} className="size-4" />
-            <span>{seeding ? "Syncing Content..." : "Sync Default Content"}</span>
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={revalidating}
-            onClick={handleRevalidate}
-            className="border-white/20 bg-white/5 text-white hover:bg-white/10 hover:text-white gap-2 text-xs sm:text-sm h-10"
-          >
-            <HugeiconsIcon
-              icon={RefreshIcon}
-              className={`size-4 ${revalidating ? "animate-spin" : ""}`}
-            />
-            <span>Refresh Live Site</span>
-          </Button>
         </div>
       </div>
 

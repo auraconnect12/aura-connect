@@ -360,22 +360,24 @@ export function ContactFormSection({
 								})
 							) : (
 								<>
-									<div className="p-4 sm:p-5 flex items-start gap-3.5">
-										<div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-background border border-border/70 text-foreground">
-											<HugeiconsIcon icon={Call02Icon} strokeWidth={2} className="size-4" />
+									{pageConfig?.phoneDisplay?.trim() && (
+										<div className="p-4 sm:p-5 flex items-start gap-3.5">
+											<div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-background border border-border/70 text-foreground">
+												<HugeiconsIcon icon={Call02Icon} strokeWidth={2} className="size-4" />
+											</div>
+											<div>
+												<span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground block">
+													Enterprise Desk
+												</span>
+												<a
+													href={`tel:${pageConfig.phoneDisplay.replace(/[^+\d]/g, "")}`}
+													className="text-sm font-semibold text-foreground hover:text-forest-surface dark:hover:text-primary transition-colors mt-0.5 block"
+												>
+													{pageConfig.phoneDisplay}
+												</a>
+											</div>
 										</div>
-										<div>
-											<span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground block">
-												Enterprise Desk
-											</span>
-											<a
-												href={`tel:${(pageConfig?.phoneDisplay || "+18004822872").replace(/[^+\d]/g, "")}`}
-												className="text-sm font-semibold text-foreground hover:text-forest-surface dark:hover:text-primary transition-colors mt-0.5 block"
-											>
-												{pageConfig?.phoneDisplay || "+1 (800) 482-AURA"}
-											</a>
-										</div>
-									</div>
+									)}
 
 									<div className="p-4 sm:p-5 flex items-start gap-3.5">
 										<div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-background border border-border/70 text-foreground">
@@ -383,14 +385,28 @@ export function ContactFormSection({
 										</div>
 										<div>
 											<span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground block">
-												Client Scoping &amp; Proposals
+												Contact Email
 											</span>
 											<a
-												href={`mailto:${pageConfig?.emailDisplay || "enterprise@aura.com"}`}
+												href={`mailto:${pageConfig?.emailDisplay || "contact@auraconnectbpo.com"}`}
 												className="text-sm font-semibold text-foreground hover:text-forest-surface dark:hover:text-primary transition-colors mt-0.5 block"
 											>
-												{pageConfig?.emailDisplay || "enterprise@aura.com"}
+												{pageConfig?.emailDisplay || "contact@auraconnectbpo.com"}
 											</a>
+										</div>
+									</div>
+
+									<div className="p-4 sm:p-5 flex items-start gap-3.5">
+										<div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-background border border-border/70 text-foreground">
+											<HugeiconsIcon icon={Location01Icon} strokeWidth={2} className="size-4" />
+										</div>
+										<div>
+											<span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground block">
+												Office Address
+											</span>
+											<span className="text-sm font-semibold text-foreground mt-0.5 block">
+												First Floor, Plaza No. 80, Block Y, Phase 3, DHA Lahore Cantt
+											</span>
 										</div>
 									</div>
 

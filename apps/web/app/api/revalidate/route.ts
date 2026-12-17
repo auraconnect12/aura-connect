@@ -29,6 +29,9 @@ export async function POST(request: Request) {
       // Immediate invalidation so refreshes right after CMS Save show fresh Neon content
       revalidateTag(tag, { expire: 0 });
     }
+    if (tags.includes("cms:all") || tags.includes("cms:sections")) {
+      revalidatePath("/", "layout");
+    }
     for (const path of paths) {
       revalidatePath(path);
     }

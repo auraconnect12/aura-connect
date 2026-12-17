@@ -559,7 +559,7 @@ export function SettingsStudio({
                         whatsapp: { ...settings.whatsapp, phoneNumber: e.target.value },
                       })
                     }
-                    placeholder="+18004822872"
+                    placeholder="Add WhatsApp number when available"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -650,6 +650,11 @@ export function SettingsStudio({
               </Button>
             </CardHeader>
             <CardContent className="space-y-3">
+              {settings.contacts.length === 0 && (
+                <p className="text-xs text-muted-foreground rounded-lg border border-dashed p-4">
+                  No contact rows configured yet. Click &ldquo;Add Contact Info&rdquo; to add an email, office address, SLA, or phone number.
+                </p>
+              )}
               {settings.contacts.map((c, idx) => (
                 <div
                   key={c.id}
@@ -748,6 +753,11 @@ export function SettingsStudio({
               </Button>
             </CardHeader>
             <CardContent className="space-y-3">
+              {settings.socials.length === 0 && (
+                <p className="text-xs text-muted-foreground rounded-lg border border-dashed p-4">
+                  No social media profiles added yet. Click &ldquo;Add Social Link&rdquo; whenever HR is ready to add LinkedIn, Instagram, or other channels.
+                </p>
+              )}
               {settings.socials.map((soc, idx) => (
                 <div
                   key={soc.id}

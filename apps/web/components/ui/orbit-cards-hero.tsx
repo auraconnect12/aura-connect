@@ -223,7 +223,7 @@ export function OrbitCardsHero({
     <section
       aria-label="Aura Global BPO Operations Hero"
       className={cn(
-        "relative w-full md:min-h-[calc(100dvh-5rem)] flex flex-col justify-between bg-gradient-to-b from-background via-background to-muted/20 border-b border-border/50 overflow-hidden",
+        "relative w-full min-h-[620px] md:min-h-[max(700px,calc(100dvh-5rem))] flex flex-col justify-between bg-gradient-to-b from-background via-background to-muted/20 border-b border-border/50 overflow-hidden",
         className
       )}
     >

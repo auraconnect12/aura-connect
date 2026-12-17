@@ -188,22 +188,15 @@ export function MarketingHeader({
 		[showBlog, showContact, showCareers]
 	);
 
-	const contactRows = settings?.contacts?.length
+	const contactRows = settings?.contacts
 		? settings.contacts
 		: [
-				{ id: "c1", kind: "phone" as const, label: "Enterprise Desk", value: "+1 (800) 482-AURA" },
-				{ id: "c2", kind: "email" as const, label: "Client Scoping & Inquiries", value: "enterprise@aura.com" },
+				{ id: "c2", kind: "email" as const, label: "Contact Email", value: global?.contactEmail || "contact@auraconnectbpo.com" },
+				{ id: "c3", kind: "address" as const, label: "Office Address", value: "First Floor, Plaza No. 80, Block Y, Phase 3, DHA Lahore Cantt" },
 				{ id: "c4", kind: "hours" as const, label: "First-Response SLA", value: "Under 15 minutes during business coverage" },
 		  ];
 
-	const socialRows = settings?.socials?.length
-		? settings.socials
-		: [
-				{ id: "s1", platform: "linkedin" as const, label: "LinkedIn", url: "https://linkedin.com" },
-				{ id: "s2", platform: "x" as const, label: "X", url: "https://x.com" },
-				{ id: "s3", platform: "github" as const, label: "GitHub", url: "https://github.com" },
-				{ id: "s4", platform: "instagram" as const, label: "Instagram", url: "https://instagram.com" },
-		  ];
+	const socialRows = settings ? settings.socials || [] : [];
 
 	const logoCentered = settings?.branding?.headerLogoAlign === "center";
 	const pathname = usePathname();
@@ -690,25 +683,27 @@ export function MarketingHeader({
 
 								{/* ── Drawer Bottom Socials & Briefing CTA ── */}
 								<div className="pt-8 mt-8 border-t border-border/50">
-									<div className="flex items-center justify-between mb-5">
-										<span className="text-xs font-mono text-muted-foreground">
-											Follow {(global?.brandName || "Aura").toUpperCase()}
-										</span>
-										<div className="flex items-center gap-1.5">
-											{socialRows.map((soc) => (
-												<a
-													key={soc.id}
-													href={soc.url}
-													target="_blank"
-													rel="noopener noreferrer"
-													aria-label={soc.label}
-													className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground hover:text-foreground transition-colors"
-												>
-													<SocialPlatformIcon platform={soc.platform} className="size-3.5" />
-												</a>
-											))}
+									{socialRows.length > 0 && (
+										<div className="flex items-center justify-between mb-5">
+											<span className="text-xs font-mono text-muted-foreground">
+												Follow {(global?.brandName || "Aura").toUpperCase()}
+											</span>
+											<div className="flex items-center gap-1.5">
+												{socialRows.map((soc) => (
+													<a
+														key={soc.id}
+														href={soc.url}
+														target="_blank"
+														rel="noopener noreferrer"
+														aria-label={soc.label}
+														className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground hover:text-foreground transition-colors"
+													>
+														<SocialPlatformIcon platform={soc.platform} className="size-3.5" />
+													</a>
+												))}
+											</div>
 										</div>
-									</div>
+									)}
 
 									<Link
 										href="/contact"

@@ -215,7 +215,7 @@ export function FormsStudio({
                   onChange={(e) =>
                     setFormCfg({ ...formCfg, notifyRecipientOverride: e.target.value })
                   }
-                  placeholder={defaultRecipientEmail || "operations@yourcompany.com"}
+                  placeholder={defaultRecipientEmail || "contact@auraconnectbpo.com"}
                 />
                 <p className="text-[11px] text-muted-foreground">
                   Leave empty to use your primary configured inbox address.
@@ -431,9 +431,10 @@ export function FormsStudio({
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Enterprise Desk Phone</Label>
+                  <Label>Enterprise Desk Phone (Optional)</Label>
                   <Input
                     value={pageCfg.phoneDisplay}
+                    placeholder="Add phone number when available"
                     onChange={(e) =>
                       setPageCfg({ ...pageCfg, phoneDisplay: e.target.value })
                     }

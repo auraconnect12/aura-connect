@@ -81,18 +81,26 @@ export function MarketingFooter({
 		return true;
 	});
 
-	const socials = settings?.socials?.length
-		? settings.socials
-		: [
-				{ id: "f1", platform: "linkedin" as const, label: "LinkedIn", url: "https://linkedin.com" },
-				{ id: "f2", platform: "x" as const, label: "X (Twitter)", url: "https://x.com" },
-				{ id: "f3", platform: "github" as const, label: "GitHub", url: "https://github.com" },
-				{ id: "f4", platform: "instagram" as const, label: "Instagram", url: "https://instagram.com" },
-		  ];
+	const socials = settings ? settings.socials || [] : [];
 
-	const footerContacts = (settings?.contacts || []).filter(
-		(c) => c.kind === "phone" || c.kind === "email"
-	);
+	const footerContacts = settings?.contacts
+		? settings.contacts.filter(
+				(c) => c.kind === "phone" || c.kind === "email" || c.kind === "address"
+			)
+		: [
+				{
+					id: "fc-email",
+					kind: "email" as const,
+					label: "Contact Email",
+					value: global?.contactEmail || "contact@auraconnectbpo.com",
+				},
+				{
+					id: "fc-address",
+					kind: "address" as const,
+					label: "Office Address",
+					value: "First Floor, Plaza No. 80, Block Y, Phase 3, DHA Lahore Cantt",
+				},
+			];
 	const logoCentered = settings?.branding?.footerLogoAlign === "center";
 	const bgColor = settings?.theme?.forestColor || "#0F1523";
 	const primaryAccent = settings?.theme?.primaryColor || "#17ACBA";
@@ -137,13 +145,30 @@ export function MarketingFooter({
 							</p>
 
 							{footerContacts.length > 0 && (
-								<div className="space-y-1 mb-5 text-xs font-mono text-white/75">
-									{footerContacts.map((c) => (
-										<div key={c.id}>
-											<span className="text-white/45">{c.label}: </span>
-											<span>{c.value}</span>
-										</div>
-									))}
+								<div className="space-y-1.5 mb-5 text-xs font-mono text-white/75">
+									{footerContacts.map((c) => {
+										const href =
+											c.kind === "email"
+												? `mailto:${c.value}`
+												: c.kind === "phone"
+													? `tel:${c.value.replace(/[^\d+]/g, "")}`
+													: null;
+										return (
+											<div key={c.id}>
+												<span className="text-white/45">{c.label}: </span>
+												{href ? (
+													<a
+														href={href}
+														className="hover:text-[#17ACBA] transition-colors"
+													>
+														{c.value}
+													</a>
+												) : (
+													<span>{c.value}</span>
+												)}
+											</div>
+										);
+									})}
 								</div>
 							)}
 						</div>
@@ -266,32 +291,34 @@ export function MarketingFooter({
 					/>
 				</div>
 
-				{/* ── Social Media Channels Row ── */}
-				<div className="py-8 flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-white/10">
-					<div className="flex items-center gap-3">
-						<span className="text-xs font-mono uppercase tracking-widest text-white/50">
-							Follow {brand.toUpperCase()}:
-						</span>
-						<span className="text-xs text-white/80 font-medium">
-							{tagline}
-						</span>
-					</div>
+				{/* ── Social Media Channels Row (Hidden until social links are added in CMS) ── */}
+				{socials.length > 0 && (
+					<div className="py-8 flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-white/10">
+						<div className="flex items-center gap-3">
+							<span className="text-xs font-mono uppercase tracking-widest text-white/50">
+								Follow {brand.toUpperCase()}:
+							</span>
+							<span className="text-xs text-white/80 font-medium">
+								{tagline}
+							</span>
+						</div>
 
-					<div className="flex items-center gap-2.5">
-						{socials.map((social) => (
-							<a
-								key={social.id}
-								href={social.url}
-								target="_blank"
-								rel="noopener noreferrer"
-								aria-label={social.label}
-								className="flex size-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-white/70 hover:text-white hover:bg-white/10 hover:border-white/20 transition-all duration-200 active:translate-y-px"
-							>
-								<SocialPlatformIcon platform={social.platform} className="size-4" />
-							</a>
-						))}
+						<div className="flex items-center gap-2.5">
+							{socials.map((social) => (
+								<a
+									key={social.id}
+									href={social.url}
+									target="_blank"
+									rel="noopener noreferrer"
+									aria-label={social.label}
+									className="flex size-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-white/70 hover:text-white hover:bg-white/10 hover:border-white/20 transition-all duration-200 active:translate-y-px"
+								>
+									<SocialPlatformIcon platform={social.platform} className="size-4" />
+								</a>
+							))}
+						</div>
 					</div>
-				</div>
+				)}
 
 				{/* ── Bottom Legal & Copyright Bar ── */}
 				<div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-white/50">

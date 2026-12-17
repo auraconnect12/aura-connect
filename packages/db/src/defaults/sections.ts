@@ -614,8 +614,8 @@ export const DEFAULT_SITE_SECTIONS: SiteSectionDefault[] = [
       headline: "Speak directly with our solutions directors.",
       subtext:
         "No endless phone trees or generic sales scripts. Every operational inquiry goes straight to a senior delivery leader.",
-      phoneDisplay: "+1 (800) 482-AURA",
-      emailDisplay: "enterprise@aura.com",
+      phoneDisplay: "",
+      emailDisplay: "contact@auraconnectbpo.com",
       slaTargetText: "< 24 Hours (Executive Response Target)",
       nextSteps: [
         {
@@ -758,7 +758,7 @@ export const DEFAULT_SITE_SECTIONS: SiteSectionDefault[] = [
       footerSummary:
         "Dedicated multilingual support teams, certified technical helpdesks, and back-office specialists delivering reliable 24/7 customer operations with 99.4% audited SLA adherence.",
       systemStatusText: "Operations Status: 99.98% Uptime",
-      contactEmail: "operations@auraops.io",
+      contactEmail: "contact@auraconnectbpo.com",
     } satisfies SiteGlobalPayload,
   },
   {
@@ -776,25 +776,25 @@ export const DEFAULT_SITE_SECTIONS: SiteSectionDefault[] = [
         footerLogoAlign: "left",
       },
       whatsapp: {
-        enabled: true,
+        enabled: false,
         position: "right",
-        phoneNumber: "+18004822872",
+        phoneNumber: "",
         prefillMessage:
-          "Hi Aura Operations, we would like to discuss a dedicated BPO deployment.",
+          "Hi Aura Connect, we would like to discuss a dedicated BPO deployment.",
         tooltipLabel: "Chat on WhatsApp",
       },
       contacts: [
         {
-          id: "c-phone",
-          kind: "phone",
-          label: "Enterprise Desk",
-          value: "+1 (800) 482-AURA",
-        },
-        {
           id: "c-email",
           kind: "email",
-          label: "Client Scoping & Proposals",
-          value: "enterprise@aura.com",
+          label: "Contact Email",
+          value: "contact@auraconnectbpo.com",
+        },
+        {
+          id: "c-address",
+          kind: "address",
+          label: "Office Address",
+          value: "First Floor, Plaza No. 80, Block Y, Phase 3, DHA Lahore Cantt",
         },
         {
           id: "c-hours",
@@ -803,32 +803,7 @@ export const DEFAULT_SITE_SECTIONS: SiteSectionDefault[] = [
           value: "Under 15 minutes during business coverage",
         },
       ],
-      socials: [
-        {
-          id: "s-li",
-          platform: "linkedin",
-          label: "LinkedIn",
-          url: "https://linkedin.com",
-        },
-        {
-          id: "s-x",
-          platform: "x",
-          label: "X (Twitter)",
-          url: "https://x.com",
-        },
-        {
-          id: "s-gh",
-          platform: "github",
-          label: "GitHub",
-          url: "https://github.com",
-        },
-        {
-          id: "s-ig",
-          platform: "instagram",
-          label: "Instagram",
-          url: "https://instagram.com",
-        },
-      ],
+      socials: [],
       theme: {
         forestColor: "#0F1523",
         forestSurfaceColor: "#182238",

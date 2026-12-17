@@ -185,7 +185,7 @@ export function CareersStandardsSection() {
 									</span>
 									<span>
 										Official recruitment correspondence originates strictly from verified{" "}
-										<span className="font-mono text-xs font-semibold">@aura.com</span> addresses.
+										<span className="font-mono text-xs font-semibold">@auraconnectbpo.com</span> addresses.
 									</span>
 								</li>
 							</ul>

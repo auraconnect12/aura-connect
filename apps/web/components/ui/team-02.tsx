@@ -26,8 +26,6 @@ export interface TeamMember {
   email?: string;
 }
 
-type SocialKind = "x" | "github";
-
 function resolveMemberSocials(member: TeamMember): NonNullable<TeamMember["socials"]> {
   if (member.socials && member.socials.length > 0) {
     return member.socials;
@@ -64,24 +62,8 @@ function resolveMemberSocials(member: TeamMember): NonNullable<TeamMember["socia
   return items;
 }
 
-function buildSocials(name: string, email: string, third: SocialKind): TeamMember["socials"] {
+function buildSocials(name: string, email: string): TeamMember["socials"] {
   return [
-    {
-      icon: <HugeiconsIcon icon={Linkedin01Icon} strokeWidth={2} className="size-4" />,
-      label: `${name} on LinkedIn`,
-      link: "https://linkedin.com",
-    },
-    third === "x"
-      ? {
-          icon: <HugeiconsIcon icon={NewTwitterIcon} strokeWidth={2} className="size-4" />,
-          label: `${name} on X`,
-          link: "https://x.com",
-        }
-      : {
-          icon: <HugeiconsIcon icon={GithubIcon} strokeWidth={2} className="size-4" />,
-          label: `${name} on GitHub`,
-          link: "https://github.com",
-        },
     {
       icon: <HugeiconsIcon icon={Mail01Icon} strokeWidth={2} className="size-4" />,
       label: `Email ${name}`,
@@ -99,7 +81,7 @@ export const DEFAULT_BPO_TEAM: TeamMember[] = [
     specialty: "16 yrs Global CX Operations",
     image:
       "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=800&q=80",
-    socials: buildSocials("Daniel Whitmore", "daniel@aura.com", "x"),
+    socials: buildSocials("Daniel Whitmore", "contact@auraconnectbpo.com"),
   },
   {
     name: "Amara Okafor",
@@ -107,7 +89,7 @@ export const DEFAULT_BPO_TEAM: TeamMember[] = [
     specialty: "Specialized in 24/7 Elastic Capacity",
     image:
       "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=800&q=80",
-    socials: buildSocials("Amara Okafor", "amara@aura.com", "x"),
+    socials: buildSocials("Amara Okafor", "contact@auraconnectbpo.com"),
   },
   {
     name: "Imran Siddiqui",
@@ -115,7 +97,7 @@ export const DEFAULT_BPO_TEAM: TeamMember[] = [
     specialty: "Fintech & Incident Triage Lead",
     image:
       "https://images.unsplash.com/photo-1547425260-76bcadfb4f2c?auto=format&fit=crop&w=800&q=80",
-    socials: buildSocials("Imran Siddiqui", "imran@aura.com", "github"),
+    socials: buildSocials("Imran Siddiqui", "contact@auraconnectbpo.com"),
   },
   {
     name: "Nadia Laurent",
@@ -123,7 +105,7 @@ export const DEFAULT_BPO_TEAM: TeamMember[] = [
     specialty: "Multilingual 24/7 Operations",
     image:
       "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=800&q=80",
-    socials: buildSocials("Nadia Laurent", "nadia@aura.com", "x"),
+    socials: buildSocials("Nadia Laurent", "contact@auraconnectbpo.com"),
   },
 ];
 

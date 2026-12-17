@@ -141,7 +141,8 @@ export async function sendContactInquiryEmails(input: {
   notifyEmailOverride?: string;
 }): Promise<EmailDispatchResult> {
   const { apiKey, fromEmail, toEmail } = getResendConfig();
-  const recipientAdmin = input.notifyEmailOverride?.trim() || toEmail;
+  const recipientAdmin =
+    input.notifyEmailOverride?.trim() || toEmail || "contact@auraconnectbpo.com";
 
   if (!apiKey) {
     return {
@@ -268,11 +269,12 @@ export async function sendCareerApplicationEmails(input: {
   let userThankYouSent = false;
   let errorMsg: string | undefined;
 
-  if (toEmail) {
+  const recipientTalent = toEmail || "contact@auraconnectbpo.com";
+  if (recipientTalent) {
     try {
       const res = await resend.emails.send({
         from: fromEmail,
-        to: [toEmail],
+        to: [recipientTalent],
         replyTo: input.email,
         subject: `[Aura Careers ${input.referenceCode}] ${input.jobTitle} — ${input.fullName}`,
         html: renderPlainEmailHtml({
@@ -326,7 +328,7 @@ export async function sendCareerApplicationEmails(input: {
         closing:
           "If your experience aligns with this cohort, we will reach out within 3 business days to schedule an initial operational conversation.",
         footerNote:
-          "Aura Talent & Operations Academy • careers@auraops.io",
+          "Aura Talent & Operations Academy • contact@auraconnectbpo.com",
       }),
     });
     if (!res.error) userThankYouSent = true;

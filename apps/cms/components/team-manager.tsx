@@ -28,10 +28,10 @@ export function TeamManager({ initialItems }: { initialItems: TeamMemberRecord[]
       specialty: "",
       image:
         "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=800&q=80",
-      linkedinUrl: "https://linkedin.com",
-      xUrl: "https://x.com",
+      linkedinUrl: "",
+      xUrl: "",
       githubUrl: "",
-      email: "operations@auraops.io",
+      email: "contact@auraconnectbpo.com",
       sortOrder: items.length + 1,
       published: true,
     });

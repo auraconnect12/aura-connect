@@ -185,7 +185,7 @@ export function HeroSection({ content }: { content?: HeroSectionContent }) {
 	return (
 		<section className="w-full px-4 pt-0 pb-6 sm:px-6 sm:pt-0 sm:pb-8 lg:px-8 flex justify-center">
 			{/* ── Floating Framed Canvas with Expansive Max-Width & Sweeping Rounded Corners ── */}
-			<div className="relative min-h-[calc(100vh-6rem)] w-full max-w-[2060px] mx-auto overflow-hidden rounded-[2.75rem] shadow-2xl">
+			<div className="relative min-h-[max(600px,calc(100svh-6rem))] sm:min-h-[max(640px,calc(100svh-6rem))] lg:min-h-[max(680px,calc(100vh-6rem))] w-full max-w-[2060px] mx-auto overflow-hidden rounded-[2.75rem] shadow-2xl">
 				{/* ── Background Image: Custom hero-1.png ── */}
 				{/* eslint-disable-next-line @next/next/no-img-element */}
 				<img
@@ -199,7 +199,7 @@ export function HeroSection({ content }: { content?: HeroSectionContent }) {
 				<div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
 
 				{/* ── Left Content: Clean, Impactful, Zendesk-Level Typography ── */}
-				<div className="relative flex h-full min-h-[calc(100vh-6rem)] flex-col justify-center px-8 py-16 sm:px-14 lg:px-20 xl:px-24 max-w-4xl">
+				<div className="relative flex h-full min-h-[max(600px,calc(100svh-6rem))] sm:min-h-[max(640px,calc(100svh-6rem))] lg:min-h-[max(680px,calc(100vh-6rem))] flex-col justify-center px-8 py-16 sm:px-14 lg:px-20 xl:px-24 max-w-4xl">
 					{/* Category Kicker */}
 					<p className="mb-4 text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-white/90 font-mono">
 						{content?.eyebrow || "Enterprise BPO & Strategic Customer Operations"}

@@ -21,7 +21,7 @@ import {
   type SiteGlobalPayload,
 } from "@workspace/db";
 
-const CACHE_TTL_SECONDS = 3600;
+const CACHE_TTL_SECONDS = process.env.NODE_ENV === "development" ? 5 : 3600;
 
 export const getCachedServices = unstable_cache(
   async () => getAllServices(),
