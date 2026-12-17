@@ -1,0 +1,604 @@
+{
+  "stageId": "horizon",
+  "code": "02",
+  "name": "HORIZON",
+  "scripted": true,
+  "durationSec": 102.6,
+  "lengthCols": 1137,
+  "peakClicksPerSec": 2,
+  "slack": {
+    "minSlackMs": 117,
+    "avgSlackMs": 207,
+    "tightestCol": 377.7
+  },
+  "events": [
+    {
+      "frame": 153,
+      "col": 26.48,
+      "exactCol": 26.484299999999863,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 238,
+      "col": 41.2,
+      "exactCol": 41.19779999999964,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 284,
+      "col": 49.16,
+      "exactCol": 49.16039999999984,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 335,
+      "col": 57.99,
+      "exactCol": 57.988500000000755,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 364,
+      "col": 63.01,
+      "exactCol": 63.00840000000128,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 398,
+      "col": 68.89,
+      "exactCol": 68.89380000000189,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 499,
+      "col": 86.38,
+      "exactCol": 86.37690000000372,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 530,
+      "col": 91.74,
+      "exactCol": 91.74300000000427,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 622,
+      "col": 107.67,
+      "exactCol": 107.66820000000247,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 644,
+      "col": 111.48,
+      "exactCol": 111.47640000000196,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 776,
+      "col": 134.33,
+      "exactCol": 134.32559999999887,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 860,
+      "col": 148.87,
+      "exactCol": 148.86599999999692,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 893,
+      "col": 154.58,
+      "exactCol": 154.57829999999615,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 1457,
+      "col": 252.21,
+      "exactCol": 252.20669999998302,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 1488,
+      "col": 257.57,
+      "exactCol": 257.5727999999823,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 1749,
+      "col": 302.75,
+      "exactCol": 302.7518999999762,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 2152,
+      "col": 372.51,
+      "exactCol": 372.51119999996683,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 2182,
+      "col": 377.7,
+      "exactCol": 377.70419999996614,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 2203,
+      "col": 381.34,
+      "exactCol": 381.33929999996565,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 2308,
+      "col": 399.51,
+      "exactCol": 399.5147999999632,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 2338,
+      "col": 404.71,
+      "exactCol": 404.7077999999625,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 2356,
+      "col": 407.82,
+      "exactCol": 407.8235999999621,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 2446,
+      "col": 423.4,
+      "exactCol": 423.40259999996,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 2477,
+      "col": 428.77,
+      "exactCol": 428.76869999995927,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 2495,
+      "col": 431.88,
+      "exactCol": 431.88449999995885,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 2517,
+      "col": 435.69,
+      "exactCol": 435.69269999995834,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 2608,
+      "col": 451.44,
+      "exactCol": 451.4447999999562,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 2633,
+      "col": 455.77,
+      "exactCol": 455.77229999995564,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 2652,
+      "col": 459.06,
+      "exactCol": 459.0611999999552,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 2794,
+      "col": 483.64,
+      "exactCol": 483.6413999999519,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 2880,
+      "col": 498.53,
+      "exactCol": 498.5279999999499,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 2910,
+      "col": 503.72,
+      "exactCol": 503.7209999999492,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 2931,
+      "col": 507.36,
+      "exactCol": 507.3560999999487,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 3030,
+      "col": 524.49,
+      "exactCol": 524.4929999999464,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 3060,
+      "col": 529.69,
+      "exactCol": 529.6859999999457,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 3079,
+      "col": 532.97,
+      "exactCol": 532.9748999999453,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 3101,
+      "col": 536.78,
+      "exactCol": 536.7830999999447,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 3192,
+      "col": 552.54,
+      "exactCol": 552.5351999999426,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 3216,
+      "col": 556.69,
+      "exactCol": 556.6895999999421,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 3235,
+      "col": 559.98,
+      "exactCol": 559.9784999999416,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 3406,
+      "col": 589.58,
+      "exactCol": 589.5785999999376,
+      "vehicle": "ship",
+      "durationFrames": 55
+    },
+    {
+      "frame": 3496,
+      "col": 605.16,
+      "exactCol": 605.1575999999355,
+      "vehicle": "ship",
+      "durationFrames": 27
+    },
+    {
+      "frame": 3600,
+      "col": 623.16,
+      "exactCol": 623.1599999999331,
+      "vehicle": "ship",
+      "durationFrames": 24
+    },
+    {
+      "frame": 3710,
+      "col": 642.2,
+      "exactCol": 642.2009999999306,
+      "vehicle": "ship",
+      "durationFrames": 25
+    },
+    {
+      "frame": 3788,
+      "col": 655.7,
+      "exactCol": 655.7027999999287,
+      "vehicle": "ship",
+      "durationFrames": 20
+    },
+    {
+      "frame": 3861,
+      "col": 668.34,
+      "exactCol": 668.339099999927,
+      "vehicle": "ship",
+      "durationFrames": 19
+    },
+    {
+      "frame": 3954,
+      "col": 684.44,
+      "exactCol": 684.4373999999249,
+      "vehicle": "ship",
+      "durationFrames": 25
+    },
+    {
+      "frame": 4034,
+      "col": 698.29,
+      "exactCol": 698.285399999923,
+      "vehicle": "ship",
+      "durationFrames": 23
+    },
+    {
+      "frame": 4120,
+      "col": 713.17,
+      "exactCol": 713.171999999921,
+      "vehicle": "ship",
+      "durationFrames": 23
+    },
+    {
+      "frame": 4199,
+      "col": 726.85,
+      "exactCol": 726.8468999999192,
+      "vehicle": "ship",
+      "durationFrames": 24
+    },
+    {
+      "frame": 4296,
+      "col": 743.64,
+      "exactCol": 743.6375999999169,
+      "vehicle": "ship",
+      "durationFrames": 23
+    },
+    {
+      "frame": 4463,
+      "col": 773.12,
+      "exactCol": 773.1236703749098,
+      "vehicle": "ship",
+      "durationFrames": 10
+    },
+    {
+      "frame": 4563,
+      "col": 794.64,
+      "exactCol": 794.6400003748832,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 4637,
+      "col": 810.56,
+      "exactCol": 810.5620845748635,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 4664,
+      "col": 816.37,
+      "exactCol": 816.3714936748564,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 4711,
+      "col": 826.48,
+      "exactCol": 826.4841687748439,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 4859,
+      "col": 858.33,
+      "exactCol": 858.3283371748046,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 4884,
+      "col": 863.71,
+      "exactCol": 863.707419674798,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 4901,
+      "col": 867.37,
+      "exactCol": 867.3651957747934,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 4971,
+      "col": 882.43,
+      "exactCol": 882.4266267747748,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 4998,
+      "col": 888.24,
+      "exactCol": 888.2360358747676,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5045,
+      "col": 898.35,
+      "exactCol": 898.3487109747551,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5116,
+      "col": 913.63,
+      "exactCol": 913.6253052747362,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5188,
+      "col": 929.12,
+      "exactCol": 929.1170628747171,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5213,
+      "col": 934.5,
+      "exactCol": 934.4961453747105,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5258,
+      "col": 944.18,
+      "exactCol": 944.1784938746986,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5353,
+      "col": 964.62,
+      "exactCol": 964.6190073746733,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5377,
+      "col": 969.78,
+      "exactCol": 969.7829265746669,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5395,
+      "col": 973.66,
+      "exactCol": 973.6558659746621,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5486,
+      "col": 993.24,
+      "exactCol": 993.235726274638,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5512,
+      "col": 998.83,
+      "exactCol": 998.829972074631,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5529,
+      "col": 1002.49,
+      "exactCol": 1002.4877481746265,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5551,
+      "col": 1007.22,
+      "exactCol": 1007.2213407746207,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5616,
+      "col": 1021.21,
+      "exactCol": 1021.2069552746034,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5642,
+      "col": 1026.8,
+      "exactCol": 1026.8012010745965,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5662,
+      "col": 1031.1,
+      "exactCol": 1031.1044670745912,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5740,
+      "col": 1047.89,
+      "exactCol": 1047.8872044745704,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5767,
+      "col": 1053.7,
+      "exactCol": 1053.6966135745633,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5785,
+      "col": 1057.57,
+      "exactCol": 1057.5695529745585,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5819,
+      "col": 1064.89,
+      "exactCol": 1064.8851051745494,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5886,
+      "col": 1079.3,
+      "exactCol": 1079.3010462745317,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5913,
+      "col": 1085.11,
+      "exactCol": 1085.1104553745245,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5959,
+      "col": 1095.01,
+      "exactCol": 1095.0079671745123,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 6016,
+      "col": 1107.27,
+      "exactCol": 1107.2722752744971,
+      "vehicle": "cube",
+      "durationFrames": 6
+    }
+  ]
+}

@@ -6,6 +6,11 @@ import {
   PLAYER_SIZE,
   TILE_SIZE,
 } from "./dash-engine";
+import {
+  computeFadingBlockAlpha,
+  computeMovingSawRow,
+} from "./engine/collision";
+import { COIN_TRIGGER_RADIUS, MINI_SCALE } from "./engine/constants";
 
 // Cached browser Image singleton for the official Aura Dash SVG emblem
 let auraIconImg: HTMLImageElement | null = null;
@@ -44,7 +49,12 @@ export function renderDashCanvas(
   const isDark = theme === "obsidian";
   const biome = engine.activeBiome;
   const accent = biome.accent;
-  const beat = engine.beatPulse;
+  const reducedMotion = engine.settings.reducedMotion;
+  const beat = reducedMotion ? 0 : engine.beatPulse;
+  const isLowQuality =
+    engine.settings.quality === "low" ||
+    (engine.settings.quality === "auto" && engine.fpsEstimate < 42);
+  const viewScale = Math.max(0.85, Math.min(1.0, engine.settings.viewScale));
 
   const progressFrac =
     engine.stage.lengthCols > 0
@@ -58,7 +68,7 @@ export function renderDashCanvas(
 
   let shakeX = 0;
   let shakeY = 0;
-  if (engine.shakeTime > 0) {
+  if (!reducedMotion && engine.shakeTime > 0) {
     const mag = engine.shakeIntensity * (engine.shakeTime / 0.22);
     shakeX = (Math.random() - 0.5) * mag * 2;
     shakeY = (Math.random() - 0.5) * mag * 2;
@@ -132,7 +142,8 @@ export function renderDashCanvas(
 
   // ── 4. Parallax Layer 3: Floating Dust Motes & Speed Streaks ──────
   ctx.save();
-  for (let i = 0; i < 30; i++) {
+  const dustCount = isLowQuality ? 10 : 30;
+  for (let i = 0; i < dustCount; i++) {
     const seed = i * 97.31;
     const speedFactor = 0.18 + (i % 4) * 0.08;
     const mx =
@@ -171,9 +182,22 @@ export function renderDashCanvas(
   }
   ctx.restore();
 
+  const viewLeft = -playerScreenAnchorX * (1 / viewScale - 1) - 80;
+  const viewRight =
+    playerScreenAnchorX + (width - playerScreenAnchorX) / viewScale + 120;
+  const viewWidth = viewRight - viewLeft;
+
+  ctx.save();
+  if (viewScale < 0.999) {
+    ctx.translate(playerScreenAnchorX, groundScreenY);
+    ctx.scale(viewScale, viewScale);
+    ctx.translate(-playerScreenAnchorX, -groundScreenY);
+  }
+
   // ── 5. Beveled Ground Floor Plane + 3D Perspective Grid ───────────
   const gY = worldToScreenY(0);
-  const floorGrad = ctx.createLinearGradient(0, gY, 0, height);
+  const floorSpanH = (height - gY) / viewScale + 140;
+  const floorGrad = ctx.createLinearGradient(0, gY, 0, gY + floorSpanH);
   if (isDark) {
     floorGrad.addColorStop(0, "#10192D");
     floorGrad.addColorStop(1, "#070B14");
@@ -182,11 +206,11 @@ export function renderDashCanvas(
     floorGrad.addColorStop(1, "#182238");
   }
   ctx.fillStyle = floorGrad;
-  ctx.fillRect(0, gY, width, height - gY + 80);
+  ctx.fillRect(viewLeft, gY, viewWidth, floorSpanH);
 
   ctx.save();
   ctx.beginPath();
-  ctx.rect(0, gY, width, height - gY + 80);
+  ctx.rect(viewLeft, gY, viewWidth, floorSpanH);
   ctx.clip();
 
   const floorGridStep = TILE_SIZE * 1.5;
@@ -195,29 +219,32 @@ export function renderDashCanvas(
   ctx.lineWidth = 1;
 
   for (
-    let gx = -scrollOffset - floorGridStep;
-    gx < width + floorGridStep * 2;
+    let gx = viewLeft - scrollOffset - floorGridStep;
+    gx < viewRight + floorGridStep * 2;
     gx += floorGridStep
   ) {
     ctx.beginPath();
     ctx.moveTo(gx, gY);
-    ctx.lineTo(gx - 56, height + 20);
+    ctx.lineTo(gx - 56, gY + floorSpanH);
     ctx.stroke();
   }
 
   [22, 54, 102, 168].forEach((offset, idx) => {
     ctx.strokeStyle = `rgba(244, 247, 250, ${(0.08 - idx * 0.016).toFixed(3)})`;
     ctx.beginPath();
-    ctx.moveTo(0, gY + offset);
-    ctx.lineTo(width, gY + offset);
+    ctx.moveTo(viewLeft, gY + offset);
+    ctx.lineTo(viewRight, gY + offset);
     ctx.stroke();
   });
 
+  const pSize = engine.miniFlag ? PLAYER_SIZE * MINI_SCALE : PLAYER_SIZE;
+  const playerColNow = engine.playerX / TILE_SIZE;
+
   if (engine.status !== "crashed") {
-    const px = worldToScreenX(engine.playerX + PLAYER_SIZE * 0.5);
-    const heightAboveFloor = Math.max(0, -(engine.playerY + PLAYER_SIZE));
+    const px = worldToScreenX(engine.playerX + pSize * 0.5);
+    const heightAboveFloor = Math.max(0, -(engine.playerY + pSize));
     const reflAlpha = Math.max(0.04, 0.3 - heightAboveFloor / 380);
-    const reflW = Math.max(14, PLAYER_SIZE * 0.9 - heightAboveFloor * 0.05);
+    const reflW = Math.max(12, pSize * 0.9 - heightAboveFloor * 0.05);
     ctx.fillStyle = hexToRgba(accent, reflAlpha);
     ctx.beginPath();
     ctx.ellipse(px, gY + 12, reflW * 0.65, 5, 0, 0, Math.PI * 2);
@@ -227,7 +254,7 @@ export function renderDashCanvas(
 
   // Floor glowing horizon rail
   ctx.fillStyle = accent;
-  ctx.fillRect(0, gY - 1.5, width, 3);
+  ctx.fillRect(viewLeft, gY - 1.5, viewWidth, 3);
 
   // ── 6. Sleek Architectural Ceiling Girder Rail (ZERO Black Curtain!) ─
   // Drawn cleanly as an 18px suspended truss beam right at CEILING_Y, fading smoothly by distance!
@@ -267,14 +294,14 @@ export function renderDashCanvas(
 
     // Suspended architectural girder body (16px tall only — sky & HUD stay 100% open!)
     ctx.fillStyle = isDark ? "rgba(15, 23, 42, 0.92)" : "#0F1523";
-    ctx.fillRect(0, cY - beamH, width, beamH);
+    ctx.fillRect(viewLeft, cY - beamH, viewWidth, beamH);
 
     // Subtle moving diagonal truss ticks along the girder
     const trussStep = 36;
     const trussOff = ((engine.cameraX % trussStep) + trussStep) % trussStep;
     ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
     ctx.lineWidth = 1;
-    for (let tx = -trussOff; tx < width + trussStep; tx += trussStep) {
+    for (let tx = viewLeft - trussOff; tx < viewRight + trussStep; tx += trussStep) {
       ctx.beginPath();
       ctx.moveTo(tx, cY - beamH + 2);
       ctx.lineTo(tx + 14, cY - 2);
@@ -283,7 +310,7 @@ export function renderDashCanvas(
 
     // Crisp underside contact rail
     ctx.fillStyle = railColor;
-    ctx.fillRect(0, cY - 2, width, 2.5);
+    ctx.fillRect(viewLeft, cY - 2, viewWidth, 2.5);
     ctx.restore();
   }
 
@@ -292,7 +319,7 @@ export function renderDashCanvas(
     const bestX = worldToScreenX(
       (engine.bestPct / 100) * engine.stage.lengthCols * TILE_SIZE
     );
-    if (bestX > -40 && bestX < width + 40) {
+    if (bestX > viewLeft - 40 && bestX < viewRight + 40) {
       ctx.save();
       ctx.setLineDash([4, 5]);
       ctx.strokeStyle = hexToRgba(accent, 0.45);
@@ -313,7 +340,7 @@ export function renderDashCanvas(
   // ── 7. Stage Finish Gate (100%) ───────────────────────────────────
   if (engine.stage.lengthCols > 0) {
     const finishX = worldToScreenX(engine.stage.lengthCols * TILE_SIZE);
-    if (finishX > -120 && finishX < width + 180) {
+    if (finishX > viewLeft - 120 && finishX < viewRight + 120) {
       ctx.save();
       const gateGrad = ctx.createLinearGradient(finishX - 42, 0, finishX + 42, 0);
       gateGrad.addColorStop(0, hexToRgba(accent, 0));
@@ -343,25 +370,50 @@ export function renderDashCanvas(
     const ow = (obj.w ?? 1) * TILE_SIZE;
     const oh = (obj.h ?? 1) * TILE_SIZE;
     const sx = worldToScreenX(wx);
-    if (sx + ow < -80 || sx > width + 80) continue;
+    if (sx > viewRight) break;
+    if (sx + ow < viewLeft) continue;
 
-    const sBottom = worldToScreenY(-obj.row * TILE_SIZE);
+    const effRow =
+      obj.type === "saw_moving"
+        ? computeMovingSawRow(obj, engine.elapsedSeconds, engine.stage.bpm)
+        : obj.row;
+    const sBottom = worldToScreenY(-effRow * TILE_SIZE);
     const sTop = sBottom - oh;
 
-    if (obj.type === "block") {
+    if (obj.type === "block" || obj.type === "fading_block") {
+      const fadeAlpha =
+        obj.type === "fading_block"
+          ? computeFadingBlockAlpha(
+              obj,
+              playerColNow,
+              engine.elapsedSeconds,
+              engine.stage.bpm
+            )
+          : 1;
       ctx.save();
+      ctx.globalAlpha = fadeAlpha;
       ctx.fillStyle = isDark ? "#17223B" : "#141D30";
       ctx.beginPath();
       ctx.roundRect(sx + 1, sTop + 1, ow - 2, oh - 2, 5);
       ctx.fill();
 
-      ctx.strokeStyle = "rgba(244, 247, 250, 0.14)";
+      ctx.strokeStyle =
+        obj.type === "fading_block" && fadeAlpha < 0.55
+          ? hexToRgba("#A855F7", 0.75)
+          : "rgba(244, 247, 250, 0.14)";
+      if (obj.type === "fading_block" && fadeAlpha < 0.7) {
+        ctx.setLineDash([4, 4]);
+      }
       ctx.lineWidth = 1.2;
       ctx.stroke();
+      ctx.setLineDash([]);
 
       ctx.clip();
       const tilesX = Math.max(1, Math.floor(obj.w ?? 1));
-      ctx.strokeStyle = hexToRgba(accent, 0.24);
+      ctx.strokeStyle = hexToRgba(
+        obj.type === "fading_block" ? "#A855F7" : accent,
+        0.24
+      );
       ctx.lineWidth = 1;
       for (let tx = 0; tx < tilesX; tx++) {
         ctx.strokeRect(
@@ -372,14 +424,59 @@ export function renderDashCanvas(
         );
       }
 
-      ctx.fillStyle = accent;
+      ctx.fillStyle = obj.type === "fading_block" ? "#A855F7" : accent;
       ctx.fillRect(sx + 3, sTop + 1, ow - 6, 3);
       if (engine.gravityDirection === -1) {
         ctx.fillStyle = "#38BDF8";
         ctx.fillRect(sx + 3, sBottom - 4, ow - 6, 3);
       }
       ctx.restore();
-    } else if (obj.type === "sawblade") {
+    } else if (obj.type === "slope_up" || obj.type === "slope_down") {
+      ctx.save();
+      ctx.beginPath();
+      if (!obj.flipped) {
+        if (obj.type === "slope_up") {
+          ctx.moveTo(sx, sBottom);
+          ctx.lineTo(sx + ow, sTop);
+          ctx.lineTo(sx + ow, sBottom);
+        } else {
+          ctx.moveTo(sx, sTop);
+          ctx.lineTo(sx + ow, sBottom);
+          ctx.lineTo(sx, sBottom);
+        }
+      } else {
+        if (obj.type === "slope_up") {
+          ctx.moveTo(sx, sTop);
+          ctx.lineTo(sx + ow, sTop);
+          ctx.lineTo(sx + ow, sBottom);
+        } else {
+          ctx.moveTo(sx, sTop);
+          ctx.lineTo(sx + ow, sTop);
+          ctx.lineTo(sx, sBottom);
+        }
+      }
+      ctx.closePath();
+      ctx.fillStyle = isDark ? "#17223B" : "#141D30";
+      ctx.fill();
+      ctx.strokeStyle = obj.flipped ? "#38BDF8" : accent;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+    } else if (obj.type === "sawblade" || obj.type === "saw_moving") {
+      if (obj.type === "saw_moving" && obj.moveAmp) {
+        const railCenterX = sx + ow * 0.5;
+        const railMinY = worldToScreenY(-(obj.row + obj.moveAmp) * TILE_SIZE) - oh * 0.5;
+        const railMaxY = worldToScreenY(-(obj.row - obj.moveAmp) * TILE_SIZE) - oh * 0.5;
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = "rgba(244, 63, 94, 0.35)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(railCenterX, railMinY);
+        ctx.lineTo(railCenterX, railMaxY);
+        ctx.stroke();
+        ctx.restore();
+      }
       // Spinning 10-tooth Architectural Sawblade
       ctx.save();
       const cx = sx + ow * 0.5;
@@ -426,48 +523,75 @@ export function renderDashCanvas(
       ctx.fill();
 
       ctx.restore();
-    } else if (obj.type === "spike") {
+    } else if (
+      obj.type === "spike" ||
+      obj.type === "spike_mini" ||
+      obj.type === "fake_spike"
+    ) {
       ctx.save();
+      const isFake = obj.type === "fake_spike";
       const midX = sx + ow * 0.5;
       const baseLine = obj.flipped ? sTop : sBottom;
-      const tipY = obj.flipped ? sBottom - 4 : sTop + 4;
-      const tipDotY = obj.flipped ? sBottom - 7 : sTop + 7;
+      const tipInset = obj.type === "spike_mini" ? 2 : 4;
+      const tipY = obj.flipped ? sBottom - tipInset : sTop + tipInset;
+      const tipDotY = obj.flipped ? sBottom - 6 : sTop + 6;
+
+      if (isFake) {
+        ctx.globalAlpha = 0.36;
+        ctx.setLineDash([4, 3]);
+      }
 
       ctx.beginPath();
       ctx.moveTo(sx + 3, baseLine);
       ctx.lineTo(midX, tipY);
       ctx.lineTo(sx + ow - 3, baseLine);
       ctx.closePath();
-      ctx.fillStyle = isDark ? "#0A0F1D" : "#0F1523";
-      ctx.fill();
+      if (!isFake) {
+        ctx.fillStyle = isDark ? "#0A0F1D" : "#0F1523";
+        ctx.fill();
 
-      ctx.beginPath();
-      ctx.moveTo(sx + 3, baseLine);
-      ctx.lineTo(midX, tipY);
-      ctx.lineTo(midX, baseLine);
-      ctx.closePath();
-      ctx.fillStyle = "rgba(255,255,255,0.09)";
-      ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(sx + 3, baseLine);
+        ctx.lineTo(midX, tipY);
+        ctx.lineTo(midX, baseLine);
+        ctx.closePath();
+        ctx.fillStyle = "rgba(255,255,255,0.09)";
+        ctx.fill();
+      }
 
       ctx.beginPath();
       ctx.moveTo(sx + 3, baseLine);
       ctx.lineTo(midX, tipY);
       ctx.lineTo(sx + ow - 3, baseLine);
       ctx.closePath();
-      ctx.strokeStyle = isDark ? "#F4F7FA" : "#E11D48";
-      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = isFake
+        ? accent
+        : isDark
+          ? "#F4F7FA"
+          : "#E11D48";
+      ctx.lineWidth = isFake ? 1.4 : 1.6;
       ctx.lineJoin = "round";
       ctx.stroke();
 
-      ctx.beginPath();
-      ctx.arc(midX, tipDotY, 2.2, 0, Math.PI * 2);
-      ctx.fillStyle = "#FB7185";
-      ctx.fill();
+      if (!isFake) {
+        ctx.beginPath();
+        ctx.arc(midX, tipDotY, 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = "#FB7185";
+        ctx.fill();
+      }
       ctx.restore();
-    } else if (obj.type === "pad" || obj.type === "pad_low") {
+    } else if (
+      obj.type === "pad" ||
+      obj.type === "pad_low" ||
+      obj.type === "pad_blue"
+    ) {
       ctx.save();
-      const isLow = obj.type === "pad_low";
-      const padColor = isLow ? "#F59E0B" : accent;
+      const padColor =
+        obj.type === "pad_low"
+          ? "#F59E0B"
+          : obj.type === "pad_blue"
+            ? "#38BDF8"
+            : accent;
       const pulse = 0.5 + 0.5 * Math.sin(timeSec * 8);
       const yAnchor = obj.flipped ? sTop : sBottom;
       const dir = obj.flipped ? 1 : -1;
@@ -506,8 +630,10 @@ export function renderDashCanvas(
       ctx.restore();
     } else if (
       obj.type === "orb" ||
+      obj.type === "orb_pink" ||
       obj.type === "orb_super" ||
-      obj.type === "orb_flip"
+      obj.type === "orb_flip" ||
+      obj.type === "orb_green"
     ) {
       ctx.save();
       const cx = sx + ow * 0.5;
@@ -515,8 +641,8 @@ export function renderDashCanvas(
       const oxWorld = obj.col * TILE_SIZE + TILE_SIZE * 0.5;
       const oyWorld = -(obj.row * TILE_SIZE + TILE_SIZE * 0.5);
       const pDist = Math.hypot(
-        engine.playerX + PLAYER_SIZE * 0.5 - oxWorld,
-        engine.playerY + PLAYER_SIZE * 0.5 - oyWorld
+        engine.playerX + pSize * 0.5 - oxWorld,
+        engine.playerY + pSize * 0.5 - oyWorld
       );
       const inRange = !obj.triggered && pDist <= ORB_TRIGGER_RADIUS * 1.15;
       const orbColor =
@@ -524,8 +650,12 @@ export function renderDashCanvas(
           ? "#F59E0B"
           : obj.type === "orb_flip"
             ? "#38BDF8"
-            : accent;
-      const pulse = 1 + Math.sin(timeSec * 7) * 0.1 + beat * 0.1;
+            : obj.type === "orb_pink"
+              ? "#EC4899"
+              : obj.type === "orb_green"
+                ? "#22C55E"
+                : accent;
+      const pulse = 1 + Math.sin(timeSec * 7) * 0.08 + beat * 0.08;
 
       if (inRange) {
         ctx.beginPath();
@@ -545,7 +675,7 @@ export function renderDashCanvas(
       ctx.stroke();
       ctx.setLineDash([]);
 
-      if (obj.type === "orb_super") {
+      if (obj.type === "orb_super" || obj.type === "orb_green") {
         ctx.beginPath();
         ctx.arc(0, 0, 23 * pulse, 0, Math.PI * 2);
         ctx.strokeStyle = hexToRgba(orbColor, 0.35);
@@ -563,18 +693,59 @@ export function renderDashCanvas(
       ctx.fillStyle = "#FFFFFF";
       ctx.fill();
       ctx.restore();
+    } else if (obj.type === "coin") {
+      ctx.save();
+      const cx = sx + ow * 0.5;
+      const cy = sBottom - oh * 0.5;
+      const shimmer = 1 + Math.sin(timeSec * 4.5 + obj.col) * 0.08;
+      ctx.translate(cx, cy);
+      ctx.scale(Math.cos(timeSec * 2.8) * 0.22 + 0.78, shimmer);
+      if (obj.triggered) {
+        ctx.globalAlpha = 0.24;
+      }
+      ctx.beginPath();
+      ctx.arc(0, 0, 16, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(251, 191, 36, 0.2)";
+      ctx.fill();
+      ctx.strokeStyle = "#FBBF24";
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, 9.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#F59E0B";
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(0, -5);
+      ctx.lineTo(3.5, 0);
+      ctx.lineTo(0, 5);
+      ctx.lineTo(-3.5, 0);
+      ctx.closePath();
+      ctx.fillStyle = "#FEF3C7";
+      ctx.fill();
+      ctx.restore();
     } else if (obj.type.startsWith("portal_")) {
       ctx.save();
       const cx = sx + ow * 0.5;
       const portalMap: Record<string, { color: string; tag: string }> = {
-        portal_fast: { color: "#17ACBA", tag: "1.25×" },
-        portal_hyper: { color: "#F59E0B", tag: "1.40×" },
-        portal_turbo: { color: "#F43F5E", tag: "1.52×" },
-        portal_normal: { color: "#F59E0B", tag: "1.0×" },
+        portal_speed_slow: { color: "#64748B", tag: "0.81×" },
+        portal_normal: { color: "#F59E0B", tag: "1.00×" },
+        portal_fast: { color: "#17ACBA", tag: "1.24×" },
+        portal_speed_fast: { color: "#17ACBA", tag: "1.24×" },
+        portal_hyper: { color: "#F59E0B", tag: "1.50×" },
+        portal_speed_very_fast: { color: "#F59E0B", tag: "1.50×" },
+        portal_turbo: { color: "#F43F5E", tag: "1.85×" },
+        portal_speed_extreme: { color: "#F43F5E", tag: "1.85×" },
         portal_gravity_flip: { color: "#38BDF8", tag: "FLIP ↑" },
         portal_gravity_normal: { color: "#F59E0B", tag: "DOWN ↓" },
         portal_ship: { color: "#2DD4BF", tag: "ROCKET" },
+        portal_ball: { color: "#F97316", tag: "BALL" },
+        portal_ufo: { color: "#A855F7", tag: "UFO" },
+        portal_wave: { color: "#22D3EE", tag: "WAVE" },
         portal_cube: { color: "#17ACBA", tag: "CUBE" },
+        portal_size_mini: { color: "#EC4899", tag: "MINI" },
+        portal_size_normal: { color: "#22C55E", tag: "1.0×" },
       };
       const meta = portalMap[obj.type] ?? { color: accent, tag: "GATE" };
       const topY = Math.max(cY, sTop);
@@ -605,6 +776,26 @@ export function renderDashCanvas(
     }
   }
 
+  // ── 8b. Practice Mode Checkpoints (World-Space Diamond Beacons) ─
+  if (engine.practiceMode && engine.checkpoints.count > 0) {
+    ctx.save();
+    for (const cp of engine.checkpoints.all) {
+      const cpx = worldToScreenX(cp.playerX + PLAYER_SIZE * 0.5);
+      if (cpx < -40 || cpx > width + 40) continue;
+      const cpy = worldToScreenY(cp.playerY + PLAYER_SIZE * 0.5);
+      ctx.save();
+      ctx.translate(cpx, cpy);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = hexToRgba("#2DD4BF", cp.isManual ? 0.35 : 0.22);
+      ctx.strokeStyle = cp.isManual ? "#2DD4BF" : hexToRgba("#2DD4BF", 0.72);
+      ctx.lineWidth = cp.isManual ? 2 : 1.4;
+      ctx.fillRect(-7, -7, 14, 14);
+      ctx.strokeRect(-7, -7, 14, 14);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
   // ── 9. Shockwaves & Motion Ribbon Trail ───────────────────────────
   for (const sw of engine.shockwaves) {
     ctx.save();
@@ -630,28 +821,47 @@ export function renderDashCanvas(
 
   if (engine.trail.length > 2 && engine.status !== "crashed") {
     ctx.save();
-    for (let i = 1; i < engine.trail.length; i++) {
-      const prev = engine.trail[i - 1]!;
-      const curr = engine.trail[i]!;
-      const frac = i / engine.trail.length;
+    if (engine.vehicleMode === "wave") {
       ctx.beginPath();
-      ctx.moveTo(worldToScreenX(prev.x), worldToScreenY(prev.y));
-      ctx.lineTo(worldToScreenX(curr.x), worldToScreenY(curr.y));
-      ctx.strokeStyle = hexToRgba(accent, curr.alpha * frac * 0.56);
-      ctx.lineWidth = Math.max(2, frac * (engine.vehicleMode === "ship" ? 16 : 14));
-      ctx.lineCap = "round";
+      const first = engine.trail[0]!;
+      ctx.moveTo(worldToScreenX(first.x), worldToScreenY(first.y));
+      for (let i = 1; i < engine.trail.length; i++) {
+        const pt = engine.trail[i]!;
+        ctx.lineTo(worldToScreenX(pt.x), worldToScreenY(pt.y));
+      }
+      ctx.strokeStyle = hexToRgba(accent, 0.85);
+      ctx.lineWidth = engine.miniFlag ? 4 : 6;
+      ctx.lineJoin = "miter";
+      ctx.lineCap = "square";
       ctx.stroke();
+    } else {
+      for (let i = 1; i < engine.trail.length; i++) {
+        const prev = engine.trail[i - 1]!;
+        const curr = engine.trail[i]!;
+        const frac = i / engine.trail.length;
+        ctx.beginPath();
+        ctx.moveTo(worldToScreenX(prev.x), worldToScreenY(prev.y));
+        ctx.lineTo(worldToScreenX(curr.x), worldToScreenY(curr.y));
+        ctx.strokeStyle = hexToRgba(accent, curr.alpha * frac * 0.56);
+        ctx.lineWidth = Math.max(
+          2,
+          frac * (engine.vehicleMode === "ship" ? 16 : 14) * (engine.miniFlag ? 0.65 : 1)
+        );
+        ctx.lineCap = "round";
+        ctx.stroke();
+      }
     }
     ctx.restore();
   }
 
-  // ── 10. Player Cube (Dark Contrast Container + Aura SVG) OR Custom Rocket ─
+  // ── 10. Player Avatar (Cube · Rocket · Ball · UFO · Wave) ────────
   if (engine.status !== "crashed") {
-    const cx = worldToScreenX(engine.playerX + PLAYER_SIZE * 0.5);
-    const cy = worldToScreenY(engine.playerY + PLAYER_SIZE * 0.5);
+    const cx = worldToScreenX(engine.playerX + pSize * 0.5);
+    const cy = worldToScreenY(engine.playerY + pSize * 0.5);
     const half = PLAYER_SIZE * 0.5;
-    const scaleY = engine.squashY;
-    const scaleX = 2 - scaleY;
+    const sizeScale = engine.miniFlag ? MINI_SCALE : 1;
+    const scaleY = engine.squashY * sizeScale;
+    const scaleX = (2 - engine.squashY) * sizeScale;
     const iconImg = getAuraDashIcon();
 
     ctx.save();
@@ -727,9 +937,87 @@ export function renderDashCanvas(
       if (iconImg) {
         ctx.drawImage(iconImg, 82, 82, 251, 251, -11, -11, 22, 22);
       }
+    } else if (engine.vehicleMode === "ball") {
+      // ── Geometric Gravity-Flip Core Wheel ──
+      ctx.fillStyle = "#0F1523";
+      ctx.beginPath();
+      ctx.arc(0, 0, half, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = isDark ? "rgba(255,255,255,0.9)" : accent;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      // 4 radial blades
+      ctx.fillStyle = accent;
+      for (let b = 0; b < 4; b++) {
+        ctx.save();
+        ctx.rotate((b * Math.PI) / 2);
+        ctx.beginPath();
+        ctx.moveTo(4, -3);
+        ctx.lineTo(half - 4, -5);
+        ctx.lineTo(half - 4, 5);
+        ctx.lineTo(4, 3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.beginPath();
+      ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fill();
+    } else if (engine.vehicleMode === "ufo") {
+      // ── Architectural Domed Interceptor Saucer ──
+      // Top canopy dome
+      ctx.beginPath();
+      ctx.arc(0, -3, 12, Math.PI, 0);
+      ctx.fillStyle = hexToRgba(accent, 0.35);
+      ctx.fill();
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Sleek hull disc
+      ctx.fillStyle = "#0F1523";
+      ctx.beginPath();
+      ctx.roundRect(-half, -4, PLAYER_SIZE, 14, 7);
+      ctx.fill();
+      ctx.strokeStyle = isDark ? "rgba(255,255,255,0.88)" : accent;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      // Hover rim nodes
+      ctx.fillStyle = accent;
+      [-10, 0, 10].forEach((nx) => {
+        ctx.beginPath();
+        ctx.arc(nx, 3, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    } else if (engine.vehicleMode === "wave") {
+      // ── Precision 45° Razor Wave Dart ──
+      ctx.fillStyle = "#0F1523";
+      ctx.beginPath();
+      ctx.moveTo(half + 4, 0);
+      ctx.lineTo(-half + 2, -13);
+      ctx.lineTo(-half + 7, 0);
+      ctx.lineTo(-half + 2, 13);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = isDark ? "#FFFFFF" : accent;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.moveTo(half - 1, 0);
+      ctx.lineTo(-4, -6);
+      ctx.lineTo(-4, 6);
+      ctx.closePath();
+      ctx.fill();
     } else {
       // ── High-Contrast Midnight Navy Aura Cube Container + SVG Icon ──
-      if (isDark) {
+      if (isDark && !isLowQuality) {
         ctx.shadowColor = hexToRgba(accent, 0.36);
         ctx.shadowBlur = 10;
       }
@@ -786,6 +1074,152 @@ export function renderDashCanvas(
     ctx.fillRect(-p.size * 0.5, -p.size * 0.5, p.size, p.size);
     ctx.restore();
   }
+
+  // ── 12. Speed Portal 120ms Stretch Pulse & Streaks ────────────────
+  if (engine.speedTransitionTimer > 0) {
+    const frac = Math.min(1, engine.speedTransitionTimer / 0.12);
+    ctx.save();
+    ctx.strokeStyle = hexToRgba(accent, frac * 0.32);
+    ctx.lineWidth = 1.5;
+    for (let i = 0; i < 6; i++) {
+      const sy = ((i + 0.5) / 6) * groundScreenY;
+      const len = 80 + frac * 140;
+      const xStart = ((i * 237 + engine.cameraX * 1.4) % (width + 200)) - 100;
+      ctx.beginPath();
+      ctx.moveTo(xStart, sy);
+      ctx.lineTo(xStart - len, sy);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // ── 13. Hitbox & Grid Debug Overlay (`H` / ?debug=1) ──────────────
+  if (engine.debugOverlay) {
+    renderDebugOverlay(ctx, engine, width, groundScreenY, worldToScreenX, worldToScreenY);
+  }
+  ctx.restore();
+}
+
+function renderDebugOverlay(
+  ctx: CanvasRenderingContext2D,
+  engine: DashEngine,
+  width: number,
+  groundScreenY: number,
+  worldToScreenX: (wx: number) => number,
+  worldToScreenY: (wy: number) => number
+): void {
+  ctx.save();
+
+  // Grid columns & labels
+  const startCol = Math.max(0, Math.floor((engine.cameraX - width * 0.35) / TILE_SIZE));
+  const endCol = Math.ceil((engine.cameraX + width * 0.9) / TILE_SIZE);
+  ctx.font = '600 9px "Geist Mono", ui-monospace, monospace';
+  ctx.textAlign = "center";
+
+  for (let col = startCol; col <= endCol; col++) {
+    const gx = worldToScreenX(col * TILE_SIZE);
+    ctx.strokeStyle = col % 5 === 0 ? "rgba(56, 189, 248, 0.24)" : "rgba(148, 163, 184, 0.1)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(gx, 0);
+    ctx.lineTo(gx, groundScreenY);
+    ctx.stroke();
+
+    if (col % 5 === 0) {
+      ctx.fillStyle = "rgba(56, 189, 248, 0.85)";
+      ctx.fillText(`c${col}`, gx + TILE_SIZE * 0.5, groundScreenY - 6);
+    }
+  }
+
+  // Visible object hitboxes
+  for (const obj of engine.objects) {
+    const ox = obj.col * TILE_SIZE;
+    const ow = (obj.w ?? 1) * TILE_SIZE;
+    const oh = (obj.h ?? 1) * TILE_SIZE;
+    const sx = worldToScreenX(ox);
+    if (sx > width + 80) break;
+    if (sx + ow < -80) continue;
+
+    const effRow =
+      obj.type === "saw_moving"
+        ? computeMovingSawRow(obj, engine.elapsedSeconds, engine.stage.bpm)
+        : obj.row;
+    const sBottom = worldToScreenY(-effRow * TILE_SIZE);
+    const sTop = sBottom - oh;
+
+    if (obj.type === "block" || obj.type === "fading_block") {
+      ctx.strokeStyle = "#22C55E";
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(sx + 2, sTop, ow - 4, oh);
+    } else if (obj.type === "slope_up" || obj.type === "slope_down") {
+      ctx.strokeStyle = "#22C55E";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(sx + 2, sTop, ow - 4, oh);
+    } else if (obj.type === "spike" || obj.type === "spike_mini") {
+      const isMini = obj.type === "spike_mini";
+      const sLeft = sx + (isMini ? 10 : 12);
+      const sRight = sx + ow - (isMini ? 10 : 12);
+      const tInset = isMini ? 7 : 14;
+      const hTop = obj.flipped ? sTop : sTop + tInset;
+      const hBottom = obj.flipped ? sBottom - tInset : sBottom;
+      ctx.strokeStyle = "#F43F5E";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(sLeft, hTop, sRight - sLeft, hBottom - hTop);
+    } else if (obj.type === "sawblade" || obj.type === "saw_moving") {
+      const cx = sx + ow * 0.5;
+      const cy = sBottom - oh * 0.5;
+      const radius = Math.min(ow, oh) * 0.36;
+      ctx.strokeStyle = "#F43F5E";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (obj.type.startsWith("orb")) {
+      const cx = sx + ow * 0.5;
+      const cy = sBottom - oh * 0.5;
+      ctx.strokeStyle = "#38BDF8";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, ORB_TRIGGER_RADIUS, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (obj.type === "coin") {
+      const cx = sx + ow * 0.5;
+      const cy = sBottom - oh * 0.5;
+      ctx.strokeStyle = "#FBBF24";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, COIN_TRIGGER_RADIUS, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+
+  // Player hitbox
+  const activeSz = engine.miniFlag ? PLAYER_SIZE * MINI_SCALE : PLAYER_SIZE;
+  const inset = engine.miniFlag ? 2 : 3;
+  const px = worldToScreenX(engine.playerX + inset);
+  const py = worldToScreenY(engine.playerY + inset);
+  ctx.strokeStyle = "#F59E0B";
+  ctx.lineWidth = 1.8;
+  ctx.strokeRect(px, py, activeSz - inset * 2, activeSz - inset);
+
+  // Telemetry debug badge + local death histogram bar
+  const colNow = (engine.playerX / TILE_SIZE).toFixed(1);
+  const deaths = engine.saveData.deaths[engine.stage.id] ?? [];
+  for (const dc of deaths) {
+    const dx = worldToScreenX(dc * TILE_SIZE);
+    if (dx < -20 || dx > width + 20) continue;
+    ctx.fillStyle = "rgba(244, 63, 94, 0.35)";
+    ctx.fillRect(dx - 3, groundScreenY - 10, 6, 10);
+  }
+  const label = `FPS ${engine.fpsEstimate} (${engine.lastFrameMs.toFixed(1)}ms) · col ${colNow} · vy ${Math.round(engine.playerVy)} · ${engine.speedMultiplier.toFixed(2)}x · objs ${engine.objects.length} · deaths ${deaths.length}`;
+  ctx.fillStyle = "rgba(15, 21, 35, 0.86)";
+  ctx.fillRect(14, groundScreenY + 14, Math.min(width - 28, 480), 22);
+  ctx.fillStyle = "#38BDF8";
+  ctx.textAlign = "left";
+  ctx.font = '600 10px "Geist Mono", ui-monospace, monospace';
+  ctx.fillText(label, 22, groundScreenY + 29);
+
+  ctx.restore();
 }
 
 function drawMountainRange(

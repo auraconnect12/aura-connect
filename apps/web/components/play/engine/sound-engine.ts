@@ -45,6 +45,8 @@ const STORAGE_KEY = "aura_lounge_muted";
 class SoundEngine {
   private ctx: AudioContext | null = null;
   private muted = false;
+  private musicVolume = 0.75;
+  private sfxVolume = 0.85;
   private initializedPref = false;
 
   // DASH rhythmic beat scheduler
@@ -60,6 +62,22 @@ class SoundEngine {
     } catch {
       this.muted = false;
     }
+  }
+
+  public getMusicVolume(): number {
+    return this.musicVolume;
+  }
+
+  public setMusicVolume(v: number): void {
+    this.musicVolume = Math.max(0, Math.min(1, v));
+  }
+
+  public getSfxVolume(): number {
+    return this.sfxVolume;
+  }
+
+  public setSfxVolume(v: number): void {
+    this.sfxVolume = Math.max(0, Math.min(1, v));
   }
 
   public isMuted(): boolean {
@@ -114,7 +132,7 @@ class SoundEngine {
   }
 
   public playHoverTick(freq = 640): void {
-    if (this.isMuted()) return;
+    if (this.isMuted() || this.sfxVolume <= 0.01) return;
     const ctx = this.unlock();
     if (!ctx) return;
 
@@ -126,7 +144,7 @@ class SoundEngine {
     osc.frequency.setValueAtTime(freq, now);
     osc.frequency.exponentialRampToValueAtTime(freq * 0.72, now + 0.025);
 
-    gain.gain.setValueAtTime(0.035, now);
+    gain.gain.setValueAtTime(0.035 * this.sfxVolume, now);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.03);
 
     osc.connect(gain);
@@ -134,6 +152,31 @@ class SoundEngine {
 
     osc.start(now);
     osc.stop(now + 0.032);
+  }
+
+  public playSliderTick(): void {
+    this.playHoverTick(720);
+  }
+
+  public playStarUnlock(): void {
+    if (this.isMuted() || this.sfxVolume <= 0.01) return;
+    const ctx = this.unlock();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+      const t = now + i * 0.055;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(0.095 * this.sfxVolume, t + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.44);
+    });
   }
 
   public playRouteSnap(): void {
@@ -238,7 +281,7 @@ class SoundEngine {
   // ── DASH (Geometry Dash-inspired) Foley & Procedural Groove ────────
 
   public playDashJump(): void {
-    if (this.isMuted()) return;
+    if (this.isMuted() || this.sfxVolume <= 0.01) return;
     const ctx = this.unlock();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -247,7 +290,7 @@ class SoundEngine {
     osc.type = "triangle";
     osc.frequency.setValueAtTime(220, now);
     osc.frequency.exponentialRampToValueAtTime(460, now + 0.07);
-    gain.gain.setValueAtTime(0.085, now);
+    gain.gain.setValueAtTime(0.085 * this.sfxVolume, now);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
     osc.connect(gain);
     gain.connect(ctx.destination);
@@ -255,8 +298,46 @@ class SoundEngine {
     osc.stop(now + 0.1);
   }
 
+  public playBallFlip(gravityDir: 1 | -1): void {
+    if (this.isMuted() || this.sfxVolume <= 0.01) return;
+    const ctx = this.unlock();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    const startF = gravityDir === -1 ? 260 : 390;
+    const endF = gravityDir === -1 ? 420 : 210;
+    osc.frequency.setValueAtTime(startF, now);
+    osc.frequency.exponentialRampToValueAtTime(endF, now + 0.065);
+    gain.gain.setValueAtTime(0.08 * this.sfxVolume, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.085);
+  }
+
+  public playUfoHop(): void {
+    if (this.isMuted() || this.sfxVolume <= 0.01) return;
+    const ctx = this.unlock();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(320, now);
+    osc.frequency.exponentialRampToValueAtTime(640, now + 0.06);
+    gain.gain.setValueAtTime(0.08 * this.sfxVolume, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.09);
+  }
+
   public playDashPad(): void {
-    if (this.isMuted()) return;
+    if (this.isMuted() || this.sfxVolume <= 0.01) return;
     const ctx = this.unlock();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -265,7 +346,7 @@ class SoundEngine {
     osc.type = "sine";
     osc.frequency.setValueAtTime(280, now);
     osc.frequency.exponentialRampToValueAtTime(780, now + 0.14);
-    gain.gain.setValueAtTime(0.12, now);
+    gain.gain.setValueAtTime(0.12 * this.sfxVolume, now);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.19);
     osc.connect(gain);
     gain.connect(ctx.destination);
@@ -275,7 +356,7 @@ class SoundEngine {
   }
 
   public playDashOrb(): void {
-    if (this.isMuted()) return;
+    if (this.isMuted() || this.sfxVolume <= 0.01) return;
     const ctx = this.unlock();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -285,7 +366,7 @@ class SoundEngine {
       osc.type = "triangle";
       osc.frequency.setValueAtTime(freq, now + i * 0.02);
       osc.frequency.exponentialRampToValueAtTime(freq * 1.25, now + 0.11 + i * 0.02);
-      gain.gain.setValueAtTime(0.09, now + i * 0.02);
+      gain.gain.setValueAtTime(0.09 * this.sfxVolume, now + i * 0.02);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18 + i * 0.02);
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -296,7 +377,7 @@ class SoundEngine {
   }
 
   public playDashCollect(): void {
-    if (this.isMuted()) return;
+    if (this.isMuted() || this.sfxVolume <= 0.01) return;
     const ctx = this.unlock();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -306,7 +387,7 @@ class SoundEngine {
       const gain = ctx.createGain();
       osc.type = "sine";
       osc.frequency.setValueAtTime(freq, t);
-      gain.gain.setValueAtTime(0.08, t);
+      gain.gain.setValueAtTime(0.08 * this.sfxVolume, t);
       gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -316,7 +397,7 @@ class SoundEngine {
   }
 
   public playDashCrash(): void {
-    if (this.isMuted()) return;
+    if (this.isMuted() || this.sfxVolume <= 0.01) return;
     const ctx = this.unlock();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -333,7 +414,7 @@ class SoundEngine {
     filter.frequency.setValueAtTime(620, now);
     filter.frequency.exponentialRampToValueAtTime(90, now + 0.24);
 
-    gain.gain.setValueAtTime(0.14, now);
+    gain.gain.setValueAtTime(0.14 * this.sfxVolume, now);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
 
     osc.connect(filter);
@@ -345,7 +426,7 @@ class SoundEngine {
   }
 
   public playDashVictory(): void {
-    if (this.isMuted()) return;
+    if (this.isMuted() || this.sfxVolume <= 0.01) return;
     const ctx = this.unlock();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -357,7 +438,7 @@ class SoundEngine {
       osc.type = "triangle";
       osc.frequency.setValueAtTime(freq, t);
       gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.linearRampToValueAtTime(0.09, t + 0.015);
+      gain.gain.linearRampToValueAtTime(0.09 * this.sfxVolume, t + 0.015);
       gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.65);
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -382,11 +463,16 @@ class SoundEngine {
         this.stopDashBeat();
         return;
       }
+      if (this.musicVolume <= 0.01) {
+        this.beatStep += 1;
+        return;
+      }
       const c = this.ctx;
       if (!c || c.state !== "running") return;
 
       const now = c.currentTime;
       const step = this.beatStep % 16;
+      const mv = this.musicVolume / 0.75;
 
       // 1. Clean muted four-on-the-floor kick on even steps (0, 2, 4, 6...)
       if (step % 2 === 0) {
@@ -395,7 +481,7 @@ class SoundEngine {
         kick.type = "sine";
         kick.frequency.setValueAtTime(118, now);
         kick.frequency.exponentialRampToValueAtTime(42, now + 0.09);
-        kGain.gain.setValueAtTime(0.11, now);
+        kGain.gain.setValueAtTime(0.11 * mv, now);
         kGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
         kick.connect(kGain);
         kGain.connect(c.destination);
@@ -412,7 +498,7 @@ class SoundEngine {
       bass.frequency.setValueAtTime(bassFreq, now);
       bFilter.type = "lowpass";
       bFilter.frequency.setValueAtTime(step % 2 === 1 ? 360 : 220, now);
-      bGain.gain.setValueAtTime(0.055, now);
+      bGain.gain.setValueAtTime(0.055 * mv, now);
       bGain.gain.exponentialRampToValueAtTime(0.0001, now + (stepMs / 1000) * 0.92);
       bass.connect(bFilter);
       bFilter.connect(bGain);
@@ -431,7 +517,7 @@ class SoundEngine {
         aFilter.type = "lowpass";
         aFilter.frequency.setValueAtTime(1250, now);
         aFilter.frequency.exponentialRampToValueAtTime(340, now + 0.14);
-        aGain.gain.setValueAtTime(0.028, now);
+        aGain.gain.setValueAtTime(0.028 * mv, now);
         aGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
         arp.connect(aFilter);
         aFilter.connect(aGain);

@@ -1,0 +1,492 @@
+{
+  "stageId": "deep_current",
+  "code": "07",
+  "name": "DEEP CURRENT",
+  "scripted": true,
+  "durationSec": 115.7,
+  "lengthCols": 1202,
+  "peakClicksPerSec": 2,
+  "slack": {
+    "minSlackMs": 117,
+    "avgSlackMs": 213,
+    "tightestCol": 860.83
+  },
+  "events": [
+    {
+      "frame": 133,
+      "col": 23.02,
+      "exactCol": 23.022299999999913,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 223,
+      "col": 38.6,
+      "exactCol": 38.60129999999968,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 277,
+      "col": 47.95,
+      "exactCol": 47.94869999999971,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 622,
+      "col": 107.67,
+      "exactCol": 107.66820000000247,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 705,
+      "col": 122.04,
+      "exactCol": 122.03550000000054,
+      "vehicle": "wave",
+      "durationFrames": 44
+    },
+    {
+      "frame": 775,
+      "col": 134.15,
+      "exactCol": 134.1524999999989,
+      "vehicle": "wave",
+      "durationFrames": 17
+    },
+    {
+      "frame": 839,
+      "col": 145.23,
+      "exactCol": 145.2308999999974,
+      "vehicle": "wave",
+      "durationFrames": 44
+    },
+    {
+      "frame": 909,
+      "col": 157.35,
+      "exactCol": 157.34789999999578,
+      "vehicle": "wave",
+      "durationFrames": 17
+    },
+    {
+      "frame": 1021,
+      "col": 176.74,
+      "exactCol": 176.73509999999317,
+      "vehicle": "wave",
+      "durationFrames": 26
+    },
+    {
+      "frame": 1066,
+      "col": 184.52,
+      "exactCol": 184.52459999999212,
+      "vehicle": "wave",
+      "durationFrames": 96
+    },
+    {
+      "frame": 1201,
+      "col": 207.89,
+      "exactCol": 207.89309999998898,
+      "vehicle": "wave",
+      "durationFrames": 10
+    },
+    {
+      "frame": 1221,
+      "col": 211.36,
+      "exactCol": 211.3550999999885,
+      "vehicle": "wave",
+      "durationFrames": 89
+    },
+    {
+      "frame": 1336,
+      "col": 231.26,
+      "exactCol": 231.26159999998583,
+      "vehicle": "wave",
+      "durationFrames": 18
+    },
+    {
+      "frame": 1413,
+      "col": 244.59,
+      "exactCol": 244.59029999998404,
+      "vehicle": "wave",
+      "durationFrames": 44
+    },
+    {
+      "frame": 1494,
+      "col": 258.61,
+      "exactCol": 258.61139999998215,
+      "vehicle": "wave",
+      "durationFrames": 37
+    },
+    {
+      "frame": 1583,
+      "col": 274.02,
+      "exactCol": 274.0172999999801,
+      "vehicle": "wave",
+      "durationFrames": 36
+    },
+    {
+      "frame": 1648,
+      "col": 285.27,
+      "exactCol": 285.26879999997857,
+      "vehicle": "wave",
+      "durationFrames": 141
+    },
+    {
+      "frame": 1877,
+      "col": 324.91,
+      "exactCol": 324.90869999997324,
+      "vehicle": "wave",
+      "durationFrames": 32
+    },
+    {
+      "frame": 1935,
+      "col": 334.95,
+      "exactCol": 334.9484999999719,
+      "vehicle": "wave",
+      "durationFrames": 17
+    },
+    {
+      "frame": 1966,
+      "col": 340.31,
+      "exactCol": 340.31459999997116,
+      "vehicle": "wave",
+      "durationFrames": 23
+    },
+    {
+      "frame": 2059,
+      "col": 356.41,
+      "exactCol": 356.412899999969,
+      "vehicle": "wave",
+      "durationFrames": 39
+    },
+    {
+      "frame": 2109,
+      "col": 365.07,
+      "exactCol": 365.06789999996784,
+      "vehicle": "wave",
+      "durationFrames": 11
+    },
+    {
+      "frame": 2185,
+      "col": 378.22,
+      "exactCol": 378.22349999996607,
+      "vehicle": "wave",
+      "durationFrames": 32
+    },
+    {
+      "frame": 2243,
+      "col": 388.26,
+      "exactCol": 388.2632999999647,
+      "vehicle": "wave",
+      "durationFrames": 17
+    },
+    {
+      "frame": 2275,
+      "col": 393.8,
+      "exactCol": 393.80249999996397,
+      "vehicle": "wave",
+      "durationFrames": 24
+    },
+    {
+      "frame": 2338,
+      "col": 404.71,
+      "exactCol": 404.7077999999625,
+      "vehicle": "wave",
+      "durationFrames": 44
+    },
+    {
+      "frame": 2426,
+      "col": 419.94,
+      "exactCol": 419.94059999996045,
+      "vehicle": "wave",
+      "durationFrames": 92
+    },
+    {
+      "frame": 2544,
+      "col": 440.37,
+      "exactCol": 440.3663999999577,
+      "vehicle": "wave",
+      "durationFrames": 18
+    },
+    {
+      "frame": 2658,
+      "col": 460.1,
+      "exactCol": 460.09979999995505,
+      "vehicle": "wave",
+      "durationFrames": 26
+    },
+    {
+      "frame": 2703,
+      "col": 467.89,
+      "exactCol": 467.889299999954,
+      "vehicle": "wave",
+      "durationFrames": 273
+    },
+    {
+      "frame": 3004,
+      "col": 519.99,
+      "exactCol": 519.992399999947,
+      "vehicle": "wave",
+      "durationFrames": 20
+    },
+    {
+      "frame": 3116,
+      "col": 539.38,
+      "exactCol": 539.3795999999444,
+      "vehicle": "wave",
+      "durationFrames": 28
+    },
+    {
+      "frame": 3165,
+      "col": 547.86,
+      "exactCol": 547.8614999999432,
+      "vehicle": "wave",
+      "durationFrames": 254
+    },
+    {
+      "frame": 3437,
+      "col": 594.94,
+      "exactCol": 594.9446999999369,
+      "vehicle": "wave",
+      "durationFrames": 13
+    },
+    {
+      "frame": 3700,
+      "col": 640.47,
+      "exactCol": 640.4699999999308,
+      "vehicle": "wave",
+      "durationFrames": 67
+    },
+    {
+      "frame": 3804,
+      "col": 658.47,
+      "exactCol": 658.4723999999284,
+      "vehicle": "wave",
+      "durationFrames": 56
+    },
+    {
+      "frame": 3889,
+      "col": 673.19,
+      "exactCol": 673.1858999999264,
+      "vehicle": "ship",
+      "durationFrames": 24
+    },
+    {
+      "frame": 3990,
+      "col": 690.67,
+      "exactCol": 690.668999999924,
+      "vehicle": "ship",
+      "durationFrames": 43
+    },
+    {
+      "frame": 4070,
+      "col": 704.52,
+      "exactCol": 704.5169999999222,
+      "vehicle": "ship",
+      "durationFrames": 22
+    },
+    {
+      "frame": 4490,
+      "col": 777.22,
+      "exactCol": 777.2189999999125,
+      "vehicle": "ship",
+      "durationFrames": 43
+    },
+    {
+      "frame": 4716,
+      "col": 816.34,
+      "exactCol": 816.3395999999073,
+      "vehicle": "ship",
+      "durationFrames": 13
+    },
+    {
+      "frame": 4780,
+      "col": 827.42,
+      "exactCol": 827.4179999999058,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 4811,
+      "col": 832.78,
+      "exactCol": 832.784099999905,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 4829,
+      "col": 835.9,
+      "exactCol": 835.8998999999046,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 4851,
+      "col": 839.71,
+      "exactCol": 839.7080999999041,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 4942,
+      "col": 855.46,
+      "exactCol": 855.460199999902,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 4973,
+      "col": 860.83,
+      "exactCol": 860.8262999999013,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 4994,
+      "col": 864.46,
+      "exactCol": 864.4613999999008,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5092,
+      "col": 881.43,
+      "exactCol": 881.4251999998985,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5117,
+      "col": 885.75,
+      "exactCol": 885.7526999998979,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5136,
+      "col": 889.04,
+      "exactCol": 889.0415999998975,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5289,
+      "col": 915.53,
+      "exactCol": 915.5258999998939,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5389,
+      "col": 932.84,
+      "exactCol": 932.8358999998916,
+      "vehicle": "wave",
+      "durationFrames": 44
+    },
+    {
+      "frame": 5477,
+      "col": 948.07,
+      "exactCol": 948.0686999998895,
+      "vehicle": "wave",
+      "durationFrames": 99
+    },
+    {
+      "frame": 5613,
+      "col": 971.61,
+      "exactCol": 971.6102999998864,
+      "vehicle": "wave",
+      "durationFrames": 78
+    },
+    {
+      "frame": 5721,
+      "col": 990.31,
+      "exactCol": 990.3050999998839,
+      "vehicle": "wave",
+      "durationFrames": 16
+    },
+    {
+      "frame": 5761,
+      "col": 997.23,
+      "exactCol": 997.2290999998829,
+      "vehicle": "wave",
+      "durationFrames": 27
+    },
+    {
+      "frame": 5807,
+      "col": 1005.19,
+      "exactCol": 1005.1916999998818,
+      "vehicle": "wave",
+      "durationFrames": 124
+    },
+    {
+      "frame": 5966,
+      "col": 1032.71,
+      "exactCol": 1032.7145999998781,
+      "vehicle": "wave",
+      "durationFrames": 121
+    },
+    {
+      "frame": 6147,
+      "col": 1064.05,
+      "exactCol": 1064.045699999874,
+      "vehicle": "wave",
+      "durationFrames": 44
+    },
+    {
+      "frame": 6217,
+      "col": 1076.16,
+      "exactCol": 1076.1626999998723,
+      "vehicle": "wave",
+      "durationFrames": 17
+    },
+    {
+      "frame": 6269,
+      "col": 1085.16,
+      "exactCol": 1085.163899999871,
+      "vehicle": "wave",
+      "durationFrames": 44
+    },
+    {
+      "frame": 6343,
+      "col": 1097.97,
+      "exactCol": 1097.9732999998694,
+      "vehicle": "wave",
+      "durationFrames": 17
+    },
+    {
+      "frame": 6385,
+      "col": 1105.24,
+      "exactCol": 1105.2434999998684,
+      "vehicle": "wave",
+      "durationFrames": 27
+    },
+    {
+      "frame": 6431,
+      "col": 1113.21,
+      "exactCol": 1113.2060999998673,
+      "vehicle": "wave",
+      "durationFrames": 124
+    },
+    {
+      "frame": 6590,
+      "col": 1140.73,
+      "exactCol": 1140.7289999998636,
+      "vehicle": "wave",
+      "durationFrames": 78
+    },
+    {
+      "frame": 6707,
+      "col": 1160.98,
+      "exactCol": 1160.981699999861,
+      "vehicle": "wave",
+      "durationFrames": 10
+    },
+    {
+      "frame": 6727,
+      "col": 1164.44,
+      "exactCol": 1164.4436999998604,
+      "vehicle": "wave",
+      "durationFrames": 60
+    }
+  ]
+}

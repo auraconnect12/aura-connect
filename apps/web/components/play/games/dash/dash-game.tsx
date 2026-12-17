@@ -4,12 +4,16 @@ import * as React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
-  PlayIcon,
-  PauseIcon,
-  RefreshIcon,
+  ArrowRight01Icon,
   Award01Icon,
-  Tick01Icon,
+  LockIcon,
+  PlayIcon,
+  Settings02Icon,
+  StarIcon,
 } from "@hugeicons/core-free-icons";
+import { Badge } from "@workspace/ui/components/badge";
+import { Button } from "@workspace/ui/components/button";
+import { cn } from "@/lib/utils";
 import {
   type StudioTheme,
   resizeCanvasToDpr,
@@ -19,11 +23,24 @@ import { soundEngine } from "../../engine/sound-engine";
 import { DASH_STAGES, type DashStageId } from "./dash-levels";
 import { DashEngine, type DashHudSnapshot } from "./dash-engine";
 import { renderDashCanvas } from "./dash-renderer";
+import { isStageUnlocked, type DashSettingsData } from "./save/save-data";
+import { DashHud } from "./ui/hud";
+import { LevelSelectDialog } from "./ui/level-select-dialog";
+import { DashPauseMenu } from "./ui/pause-menu";
+import { DashSettingsPanel } from "./ui/settings-panel";
+import { DashVictoryCard } from "./ui/victory-card";
 
 interface DashGameProps {
   theme: StudioTheme;
   onOpenLeaderboard: (game: "relay" | "cadence") => void;
   onScoreSubmitted?: () => void;
+}
+
+function formatClock(sec?: number): string {
+  if (!sec || sec <= 0) return "∞";
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${String(s).padStart(2, "0")}`;
 }
 
 export function DashGame({
@@ -37,12 +54,29 @@ export function DashGame({
   themeRef.current = theme;
 
   const [hud, setHud] = React.useState<DashHudSnapshot | null>(null);
+  const [stageDialogOpen, setStageDialogOpen] = React.useState(false);
+  const [settingsOpen, setSettingsOpen] = React.useState(false);
+  const [debugOverlay, setDebugOverlay] = React.useState(false);
+
   const [nickname, setNickname] = React.useState("");
   const [submitting, setSubmitting] = React.useState(false);
   const [submitted, setSubmitted] = React.useState(false);
   const [submitError, setSubmitError] = React.useState<string | null>(null);
 
+  const stageDialogRef = React.useRef(stageDialogOpen);
+  stageDialogRef.current = stageDialogOpen;
+  const settingsOpenRef = React.useRef(settingsOpen);
+  settingsOpenRef.current = settingsOpen;
+
   const isDark = theme === "obsidian";
+
+  const allowDebug = React.useMemo(() => {
+    if (process.env.NODE_ENV !== "production") return true;
+    if (typeof window !== "undefined" && window.location.search.includes("debug=1")) {
+      return true;
+    }
+    return false;
+  }, []);
 
   React.useEffect(() => {
     const engine = new DashEngine((snapshot) => {
@@ -71,14 +105,22 @@ export function DashGame({
       rafId = window.requestAnimationFrame(loop);
     };
 
+    const handleVisibilityChange = () => {
+      if (document.hidden && engine.status === "playing") {
+        engine.togglePause();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
     rafId = window.requestAnimationFrame(loop);
     return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.cancelAnimationFrame(rafId);
       soundEngine.stopDashBeat();
     };
   }, []);
 
-  // Keyboard Controls: Space / Up Arrow / W to Jump (hold to auto-hop!), P/Esc to pause, R to restart
+  // Keyboard Controls: Space / Up Arrow / W to Jump, P/Esc to pause, R to restart, Z Checkpoint, H Debug
   React.useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (
@@ -87,11 +129,24 @@ export function DashGame({
       ) {
         return;
       }
+      // Let open modals (LevelSelectDialog / DashSettingsPanel) handle their own keyboard interactions
+      if (stageDialogRef.current || settingsOpenRef.current) {
+        return;
+      }
+
       const engine = engineRef.current;
       if (!engine) return;
 
       if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
         e.preventDefault();
+        if (engine.status === "ready") {
+          const reqStars = engine.stage.requiredStars ?? 0;
+          if (!isStageUnlocked(engine.saveData, reqStars)) {
+            engine.setPracticeMode(true, false);
+          }
+          engine.start();
+          return;
+        }
         if (!e.repeat) {
           engine.pressJump();
         }
@@ -103,6 +158,15 @@ export function DashGame({
         setSubmitted(false);
         setSubmitError(null);
         engine.resetRun(true);
+      } else if (e.key === "z" || e.key === "Z") {
+        if (!e.repeat && engine.practiceMode && engine.status === "playing") {
+          engine.placeCheckpoint(true);
+        }
+      } else if (e.key === "h" || e.key === "H") {
+        if (allowDebug) {
+          engine.debugOverlay = !engine.debugOverlay;
+          setDebugOverlay(engine.debugOverlay);
+        }
       }
     };
 
@@ -118,14 +182,44 @@ export function DashGame({
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
     };
-  }, []);
+  }, [allowDebug]);
 
-  const handleStageSelect = (stageId: DashStageId) => {
-    soundEngine.playHoverTick(560);
+  const handleStageSelect = React.useCallback((stageId: DashStageId) => {
     setSubmitted(false);
     setSubmitError(null);
     engineRef.current?.selectStage(stageId, false);
-  };
+  }, []);
+
+  const handleStartStage = React.useCallback(
+    (stageId: DashStageId, practiceMode: boolean) => {
+      const engine = engineRef.current;
+      if (!engine) return;
+      setSubmitted(false);
+      setSubmitError(null);
+      if (engine.stage.id !== stageId) {
+        engine.selectStage(stageId, false);
+      }
+      engine.setPracticeMode(practiceMode, false);
+      engine.start();
+    },
+    []
+  );
+
+  const handleOpenStageDialog = React.useCallback(() => {
+    const engine = engineRef.current;
+    if (engine && engine.status === "playing") {
+      engine.togglePause();
+    }
+    soundEngine.playHoverTick(560);
+    setStageDialogOpen(true);
+  }, []);
+
+  const handleUpdateSettings = React.useCallback(
+    (partial: Partial<DashSettingsData>) => {
+      engineRef.current?.applySettings(partial, true);
+    },
+    []
+  );
 
   const handleSubmitScore = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -143,12 +237,14 @@ export function DashGame({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          game: "relay", // reuses primary leaderboard slot seamlessly
+          game: "relay",
           mode: hud.stageId === "endless" ? "endless" : "daily",
           dateKey: getUtcDateKey(),
           playerName: cleanName,
           score: hud.score,
-          metricPrimary: `${hud.stageName} ${hud.stageId === "endless" ? `${hud.progressPct}m` : `${hud.progressPct}%`}`,
+          metricPrimary: `${hud.stageName} ${
+            hud.stageId === "endless" ? `${hud.progressPct}m` : `${hud.progressPct}%`
+          }`,
           metricSecondary: `Att ${hud.attempt}`,
           durationSec: Math.max(2, hud.elapsedSeconds),
         }),
@@ -168,21 +264,40 @@ export function DashGame({
     }
   };
 
-  const cardSurface = isDark
-    ? "bg-[#0F1523]/94 border-white/14 text-[#F4F7FA]"
-    : "bg-white/95 border-[#0F1523]/12 text-[#0F1523]";
-  const mutedText = isDark ? "text-white/60" : "text-[#0F1523]/60";
-
-  const isEndless = hud?.stageId === "endless";
+  const engine = engineRef.current;
+  const activeStage =
+    DASH_STAGES.find((s) => s.id === (hud?.stageId ?? "dawn")) ?? DASH_STAGES[0]!;
+  const isEndless = activeStage.id === "endless";
+  const saveData = engine?.saveData;
+  const activeUnlocked = saveData
+    ? isStageUnlocked(saveData, activeStage.requiredStars ?? 0)
+    : true;
 
   return (
-    <div className="relative h-full w-full overflow-hidden">
-      {/* Full-Viewport Retina Canvas */}
+    <div
+      className={cn(
+        isDark && "dark",
+        "relative h-full w-full overflow-hidden select-none"
+      )}
+    >
+      {/* Full-Viewport Retina Canvas (touch-action none + context-menu disabled) */}
       <canvas
         ref={canvasRef}
+        onContextMenu={(e) => e.preventDefault()}
         onPointerDown={(e) => {
+          if (stageDialogOpen || settingsOpen) return;
           e.preventDefault();
-          engineRef.current?.pressJump();
+          const eng = engineRef.current;
+          if (!eng) return;
+          if (eng.status === "ready") {
+            const reqStars = eng.stage.requiredStars ?? 0;
+            if (!isStageUnlocked(eng.saveData, reqStars)) {
+              eng.setPracticeMode(true, false);
+            }
+            eng.start();
+            return;
+          }
+          eng.pressJump();
         }}
         onPointerUp={() => engineRef.current?.releaseJump()}
         onPointerCancel={() => engineRef.current?.releaseJump()}
@@ -191,173 +306,191 @@ export function DashGame({
         aria-label="AURA DASH geometric rhythm runner"
       />
 
-      {/* ── Live Progress Bar & Sector Banner during gameplay ── */}
-      {hud && hud.status !== "ready" && (
-        <div className="pointer-events-none fixed left-1/2 top-[70px] sm:top-[74px] z-20 -translate-x-1/2 w-full max-w-[380px] px-4 flex flex-col items-center gap-1.5">
-          <div className="w-full">
-            <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] mb-1">
-              <span className={isDark ? "text-white/75" : "text-[#0F1523]/75"}>
-                {hud.stageName} · ATT {String(hud.attempt).padStart(2, "0")}
-              </span>
-              <span className="font-bold text-[#17ACBA]">
-                {isEndless ? `${hud.progressPct}m` : `${hud.progressPct}%`}
-              </span>
-            </div>
-            {!isEndless && (
-              <div
-                className={`h-1.5 w-full overflow-hidden rounded-full ${
-                  isDark ? "bg-white/12" : "bg-[#0F1523]/12"
-                }`}
-              >
-                <div
-                  className="h-full rounded-full bg-[#17ACBA] transition-[width] duration-100"
-                  style={{ width: `${hud.progressPct}%` }}
-                />
-              </div>
-            )}
-          </div>
-
-          <AnimatePresence>
-            {hud.banner && hud.status === "playing" && (
-              <motion.div
-                key={hud.banner}
-                initial={{ opacity: 0, y: -6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                className={`rounded-full border px-3 py-0.5 font-mono text-[10px] font-semibold tracking-[0.14em] uppercase backdrop-blur-md ${
-                  isDark
-                    ? "border-[#17ACBA]/40 bg-[#0F1523]/85 text-[#17ACBA]"
-                    : "border-[#17ACBA]/40 bg-white/90 text-[#0F1523]"
-                }`}
-              >
-                {hud.banner}
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+      {/* ── Live HUD & Bottom Telemetry Dock ── */}
+      {hud && (
+        <DashHud
+          hud={hud}
+          theme={theme}
+          onPlaceCheckpoint={() => engineRef.current?.placeCheckpoint(true)}
+          onOpenStageSelect={handleOpenStageDialog}
+          onTogglePause={() => engineRef.current?.togglePause()}
+          onRestart={() => {
+            setSubmitted(false);
+            setSubmitError(null);
+            engineRef.current?.resetRun(true);
+          }}
+          onOpenSettings={() => {
+            if (engineRef.current?.status === "playing") {
+              engineRef.current.togglePause();
+            }
+            soundEngine.playHoverTick(540);
+            setSettingsOpen(true);
+          }}
+        />
       )}
 
-      {/* ── Start & 6-Level Difficulty Selector Card (Ready State) ── */}
+      {/* ── Active Stage Ready Card (Carousel Dialog Launcher) ── */}
       <AnimatePresence>
         {hud?.status === "ready" && (
           <motion.div
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.97 }}
-            transition={{ duration: 0.22 }}
+            transition={{ duration: 0.2 }}
             className="fixed inset-0 z-20 flex items-center justify-center p-3 sm:p-4 pointer-events-none"
           >
             <div
-              className={`pointer-events-auto w-full max-w-[580px] max-h-[80dvh] overflow-y-auto rounded-2xl border p-5 sm:p-6 shadow-2xl backdrop-blur-xl ${cardSurface}`}
+              className={cn(
+                isDark && "dark",
+                "pointer-events-auto w-full max-w-[500px] max-h-[82dvh] overflow-y-auto rounded-2xl border border-border bg-popover/94 text-popover-foreground p-5 sm:p-6 shadow-2xl backdrop-blur-xl flex flex-col gap-4"
+              )}
             >
-              <div className="flex items-center justify-between gap-3 mb-2.5">
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#17ACBA]">
-                  Signature Runner · 01
-                </span>
-                <span className={`font-mono text-[11px] ${mutedText}`}>
-                  BEST {isEndless ? `${hud.bestPct}m` : `${hud.bestPct}%`}
-                </span>
+              {/* Brand & Total Stars Row */}
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-primary/50 bg-[#0F1523] p-1">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/aura-dash-icon.svg"
+                      alt="Aura Dash Cube"
+                      className="size-full object-contain scale-125"
+                    />
+                  </div>
+                  <div>
+                    <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-primary block">
+                      Signature Runner · {activeStage.code}
+                    </span>
+                    <h1 className="font-heading text-xl sm:text-2xl font-bold tracking-tight leading-tight">
+                      AURA DASH
+                    </h1>
+                  </div>
+                </div>
+
+                <Badge variant="secondary" className="font-mono text-[11px] gap-1">
+                  <HugeiconsIcon icon={StarIcon} className="text-amber-400" strokeWidth={2} />
+                  <span>{hud.totalStars}★</span>
+                </Badge>
               </div>
 
-              <div className="flex items-center gap-3 mb-1.5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#17ACBA]/55 bg-[#0F1523] p-1">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/aura-dash-icon.svg"
-                    alt="Aura Dash Cube"
-                    className="h-full w-full object-contain scale-125"
-                  />
-                </div>
-                <h1 className="font-heading text-2xl sm:text-[1.75rem] font-bold tracking-[-0.01em]">
-                  AURA DASH
-                </h1>
-              </div>
-              <p className={`text-xs sm:text-sm leading-relaxed mb-4 ${mutedText}`}>
-                Tap, click, or hold <strong className={isDark ? "text-white" : "text-[#0F1523]"}>Spacebar</strong> to leap past spikes &amp; sawblades, pilot Aero Rockets, and master mid-air gravity flips.
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                Tap, click, or hold <strong className="text-foreground">Spacebar</strong> to clear beat-synced obstacles, pilot Aero Rockets, and master mid-air gravity orbs.
               </p>
 
-              {/* 6-Level Difficulty Selector Grid (Easy -> Insane -> Non-Repeating Endless) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-5">
-                {DASH_STAGES.map((st) => {
-                  const active = hud.stageId === st.id;
-                  const diffBadgeColor =
-                    st.difficulty === "Insane"
-                      ? "text-rose-400"
-                      : st.difficulty === "Harder"
-                        ? "text-amber-400"
-                        : st.difficulty === "Hard"
-                          ? "text-sky-400"
-                          : "text-[#17ACBA]";
-                  return (
-                    <button
-                      key={st.id}
-                      type="button"
-                      onClick={() => handleStageSelect(st.id)}
-                      className={`w-full flex items-center justify-between gap-2.5 rounded-xl border px-3 py-2.5 text-left transition-all cursor-pointer ${
-                        active
-                          ? "border-[#17ACBA] bg-[#17ACBA]/12"
-                          : isDark
-                            ? "border-white/10 bg-white/[0.03] hover:border-white/25"
-                            : "border-[#0F1523]/10 bg-[#F7F8FA] hover:border-[#0F1523]/25"
-                      }`}
+              {/* Selected Stage Showcase Card (opens Embla Carousel Slider Dialog) */}
+              <button
+                type="button"
+                onClick={handleOpenStageDialog}
+                className="group w-full rounded-xl border border-border bg-muted/45 hover:border-primary/60 hover:bg-muted/75 p-4 text-left transition-all cursor-pointer flex flex-col gap-2.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span
+                      className="flex size-7 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-bold text-white"
+                      style={{ backgroundColor: activeStage.biome.accent }}
                     >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span
-                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg font-mono text-[11px] font-bold ${
-                            active
-                              ? "bg-[#17ACBA] text-white"
-                              : isDark
-                                ? "bg-white/10 text-white/75"
-                                : "bg-[#0F1523]/8 text-[#0F1523]/75"
-                          }`}
-                        >
-                          {st.code}
-                        </span>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="font-heading text-xs sm:text-sm font-bold tracking-wide">
-                              {st.name}
-                            </span>
-                            <span
-                              className={`font-mono text-[9px] font-semibold uppercase tracking-wider ${
-                                active ? diffBadgeColor : mutedText
-                              }`}
-                            >
-                              {st.difficulty}
-                            </span>
-                          </div>
-                          <div className={`text-[10px] truncate ${mutedText}`}>
-                            {st.subtitle}
-                          </div>
-                        </div>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
+                      {activeStage.code}
+                    </span>
+                    <span className="font-heading text-base font-bold tracking-wide truncate">
+                      {activeStage.name}
+                    </span>
+                    <Badge variant="outline" className="font-mono text-[9px] uppercase">
+                      {activeStage.difficulty}
+                    </Badge>
+                  </div>
 
-              <div className="flex items-center gap-2.5">
-                <button
+                  <span className="inline-flex items-center gap-1 font-mono text-[11px] text-primary font-semibold shrink-0 group-hover:translate-x-0.5 transition-transform">
+                    <span>Stages ({DASH_STAGES.length})</span>
+                    <HugeiconsIcon icon={ArrowRight01Icon} className="size-3.5" strokeWidth={2} />
+                  </span>
+                </div>
+
+                <p className="text-xs text-muted-foreground truncate">
+                  {activeStage.subtitle}
+                </p>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+                  <div className="flex items-center gap-3 text-muted-foreground">
+                    <span>{activeStage.bpm} BPM</span>
+                    <span>·</span>
+                    <span>{formatClock(activeStage.durationSec)}</span>
+                    {!isEndless && (
+                      <>
+                        <span>·</span>
+                        <span className="inline-flex items-center gap-0.5 text-amber-400">
+                          {hud.stars}★
+                        </span>
+                      </>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {hud.practiceBestPct > 0 && !isEndless && (
+                      <span className="text-[10px] text-teal-400">
+                        PRAC {hud.practiceBestPct}%
+                      </span>
+                    )}
+                    <span className="font-bold text-primary">
+                      BEST {isEndless ? `${hud.bestPct}m` : `${hud.bestPct}%`}
+                    </span>
+                  </div>
+                </div>
+              </button>
+
+              {/* Launch Actions */}
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
                   type="button"
-                  onClick={() => engineRef.current?.start()}
-                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#17ACBA] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#149DA9] cursor-pointer"
+                  disabled={!activeUnlocked}
+                  onClick={() => handleStartStage(activeStage.id, false)}
+                  className="flex-1 min-w-[140px] h-10 rounded-xl font-semibold gap-2"
                 >
-                  <HugeiconsIcon icon={PlayIcon} className="size-4" strokeWidth={2} />
-                  <span>Start Run (Space)</span>
-                </button>
-                <button
+                  <HugeiconsIcon
+                    icon={activeUnlocked ? PlayIcon : LockIcon}
+                    data-icon="inline-start"
+                    strokeWidth={2}
+                  />
+                  <span>
+                    {activeUnlocked
+                      ? "Play (Space)"
+                      : `Requires ${activeStage.requiredStars ?? 0}★`}
+                  </span>
+                </Button>
+
+                <Button
                   type="button"
+                  variant="outline"
+                  onClick={() => handleStartStage(activeStage.id, true)}
+                  className="h-10 rounded-xl font-mono text-xs border-teal-500/45 text-teal-600 dark:text-teal-400 hover:bg-teal-500/10"
+                  title="Practice Mode with auto-checkpoints (Z)"
+                >
+                  Practice
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
                   onClick={() => onOpenLeaderboard("relay")}
-                  className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-3 font-mono text-xs font-medium transition-colors cursor-pointer ${
-                    isDark
-                      ? "border-white/15 hover:bg-white/10"
-                      : "border-[#0F1523]/15 hover:bg-[#0F1523]/5"
-                  }`}
-                  title="View Global Leaderboard"
+                  aria-label="View Global Leaderboard"
+                  title="Global Leaderboard"
+                  className="h-10 w-10 rounded-xl text-foreground"
                 >
-                  <HugeiconsIcon icon={Award01Icon} className="size-4" strokeWidth={1.8} />
-                  <span className="hidden sm:inline">Ranks</span>
-                </button>
+                  <HugeiconsIcon icon={Award01Icon} strokeWidth={1.8} />
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  onClick={() => {
+                    soundEngine.playHoverTick(540);
+                    setSettingsOpen(true);
+                  }}
+                  aria-label="Dash Settings"
+                  title="Settings"
+                  className="h-10 w-10 rounded-xl text-foreground"
+                >
+                  <HugeiconsIcon icon={Settings02Icon} strokeWidth={1.8} />
+                </Button>
               </div>
             </div>
           </motion.div>
@@ -365,284 +498,97 @@ export function DashGame({
       </AnimatePresence>
 
       {/* ── Pause Overlay ── */}
-      <AnimatePresence>
-        {hud?.status === "paused" && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-20 flex items-center justify-center bg-black/25 backdrop-blur-xs p-4"
-          >
-            <div
-              className={`w-full max-w-xs rounded-2xl border p-6 text-center shadow-xl ${cardSurface}`}
-            >
-              <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#17ACBA] block mb-1.5">
-                {hud.stageName} Paused
-              </span>
-              <h2 className="font-heading text-xl font-bold mb-5">
-                {isEndless ? `${hud.progressPct}m Reached` : `${hud.progressPct}% Complete`}
-              </h2>
-              <div className="flex flex-col gap-2">
-                <button
-                  type="button"
-                  onClick={() => engineRef.current?.togglePause()}
-                  className="w-full rounded-xl bg-[#17ACBA] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#149DA9] cursor-pointer"
-                >
-                  Resume Run
-                </button>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => engineRef.current?.resetRun(true)}
-                    className={`flex-1 rounded-xl border px-3 py-2 text-xs font-mono font-medium cursor-pointer ${
-                      isDark
-                        ? "border-white/15 hover:bg-white/10"
-                        : "border-[#0F1523]/15 hover:bg-[#0F1523]/5"
-                    }`}
-                  >
-                    Restart
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => engineRef.current?.resetRun(false)}
-                    className={`flex-1 rounded-xl border px-3 py-2 text-xs font-mono font-medium cursor-pointer ${
-                      isDark
-                        ? "border-white/15 hover:bg-white/10"
-                        : "border-[#0F1523]/15 hover:bg-[#0F1523]/5"
-                    }`}
-                  >
-                    Stages
-                  </button>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* ── Victory Overlay (100% Stage Cleared!) ── */}
-      <AnimatePresence>
-        {hud?.status === "victory" && (
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-30 flex items-center justify-center bg-black/30 backdrop-blur-xs p-4"
-          >
-            <div
-              className={`w-full max-w-[420px] rounded-2xl border p-6 sm:p-7 shadow-2xl ${cardSurface}`}
-            >
-              <div className="flex items-start justify-between mb-4">
-                <div>
-                  <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#17ACBA] block mb-1">
-                    Stage Cleared · 100%
-                  </span>
-                  <h2 className="font-heading text-2xl font-bold">
-                    {hud.stageName} Complete
-                  </h2>
-                </div>
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#17ACBA]/40 bg-[#17ACBA]/15 text-[#17ACBA]">
-                  <HugeiconsIcon icon={Tick01Icon} className="size-5" strokeWidth={2.5} />
-                </div>
-              </div>
-
-              <div
-                className={`grid grid-cols-3 gap-2.5 rounded-xl border p-3.5 mb-5 font-mono ${
-                  isDark
-                    ? "border-white/10 bg-white/[0.03]"
-                    : "border-[#0F1523]/10 bg-[#F7F8FA]"
-                }`}
-              >
-                <div>
-                  <div className={`text-[10px] uppercase ${mutedText}`}>Score</div>
-                  <div className="text-lg font-bold text-[#17ACBA]">{hud.score}</div>
-                </div>
-                <div>
-                  <div className={`text-[10px] uppercase ${mutedText}`}>Progress</div>
-                  <div className="text-lg font-bold">100%</div>
-                </div>
-                <div>
-                  <div className={`text-[10px] uppercase ${mutedText}`}>Attempts</div>
-                  <div className="text-lg font-bold">{hud.attempt}</div>
-                </div>
-              </div>
-
-              {!submitted ? (
-                <form onSubmit={handleSubmitScore} className="mb-5">
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      maxLength={16}
-                      value={nickname}
-                      onChange={(e) => setNickname(e.target.value)}
-                      placeholder="Your name for Aura Leaderboard..."
-                      className={`flex-1 rounded-xl border px-3.5 py-2 text-xs font-mono outline-none ${
-                        isDark
-                          ? "border-white/15 bg-black/30 text-white placeholder:text-white/35 focus:border-[#17ACBA]"
-                          : "border-[#0F1523]/15 bg-white text-[#0F1523] placeholder:text-[#0F1523]/40 focus:border-[#17ACBA]"
-                      }`}
-                    />
-                    <button
-                      type="submit"
-                      disabled={submitting}
-                      className={`rounded-xl px-3.5 py-2 font-mono text-xs font-semibold cursor-pointer ${
-                        isDark ? "bg-white text-[#0F1523]" : "bg-[#0F1523] text-white"
-                      }`}
-                    >
-                      {submitting ? "..." : "Log"}
-                    </button>
-                  </div>
-                  {submitError && (
-                    <p className="mt-1.5 font-mono text-[11px] text-rose-500">
-                      {submitError}
-                    </p>
-                  )}
-                </form>
-              ) : (
-                <div className="mb-5 flex items-center justify-between rounded-xl border border-[#17ACBA]/35 bg-[#17ACBA]/10 px-3.5 py-2 font-mono text-xs text-[#17ACBA]">
-                  <span>Score logged on Aura Leaderboard!</span>
-                  <button
-                    type="button"
-                    onClick={() => onOpenLeaderboard("relay")}
-                    className="underline cursor-pointer"
-                  >
-                    View
-                  </button>
-                </div>
-              )}
-
-              <div className="flex gap-2.5">
-                {(() => {
-                  const idx = DASH_STAGES.findIndex((s) => s.id === hud.stageId);
-                  const nextStage =
-                    idx >= 0 && idx < DASH_STAGES.length - 1
-                      ? DASH_STAGES[idx + 1]!
-                      : DASH_STAGES[DASH_STAGES.length - 1]!;
-                  return (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSubmitted(false);
-                        engineRef.current?.selectStage(nextStage.id, true);
-                      }}
-                      className="flex-1 rounded-xl bg-[#17ACBA] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#149DA9] cursor-pointer"
-                    >
-                      Next: {nextStage.name} →
-                    </button>
-                  );
-                })()}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSubmitted(false);
-                    engineRef.current?.resetRun(false);
-                  }}
-                  className={`rounded-xl border px-4 py-2.5 font-mono text-xs font-medium cursor-pointer ${
-                    isDark
-                      ? "border-white/15 hover:bg-white/10"
-                      : "border-[#0F1523]/15 hover:bg-[#0F1523]/5"
-                  }`}
-                >
-                  Stages
-                </button>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* ── Whisper-Quiet Bottom Telemetry Dock ── */}
       {hud && (
-        <div className="pointer-events-none fixed bottom-4 left-1/2 z-20 -translate-x-1/2 px-3 w-full max-w-[600px]">
-          <div
-            className={`pointer-events-auto flex items-center justify-between gap-3 rounded-2xl border px-4 py-2.5 shadow-lg backdrop-blur-xl ${
-              isDark
-                ? "border-white/12 bg-[#111827]/90 text-[#F4F7FA]"
-                : "border-[#0F1523]/12 bg-white/92 text-[#0F1523]"
-            }`}
-          >
-            <div className="flex items-center gap-4 sm:gap-6 font-mono">
-              <div>
-                <div className={`text-[9px] uppercase tracking-widest ${mutedText}`}>
-                  Score
-                </div>
-                <div className="text-sm sm:text-base font-bold leading-tight">
-                  {hud.score}
-                </div>
-              </div>
-              <div>
-                <div className={`text-[9px] uppercase tracking-widest ${mutedText}`}>
-                  Attempt
-                </div>
-                <div className="text-sm sm:text-base font-bold leading-tight text-[#17ACBA]">
-                  {String(hud.attempt).padStart(2, "0")}
-                </div>
-              </div>
-              <div>
-                <div className={`text-[9px] uppercase tracking-widest ${mutedText}`}>
-                  Best
-                </div>
-                <div className="text-sm sm:text-base font-bold leading-tight">
-                  {isEndless ? `${hud.bestPct}m` : `${hud.bestPct}%`}
-                </div>
-              </div>
-              <div className="hidden sm:block">
-                <div className={`text-[9px] uppercase tracking-widest ${mutedText}`}>
-                  Speed
-                </div>
-                <div className="text-sm sm:text-base font-bold leading-tight">
-                  {hud.speedMultiplier}×
-                </div>
-              </div>
-            </div>
+        <DashPauseMenu
+          hud={hud}
+          theme={theme}
+          onResume={() => engineRef.current?.togglePause()}
+          onRestart={() => {
+            setSubmitted(false);
+            setSubmitError(null);
+            engineRef.current?.resetRun(true);
+          }}
+          onTogglePractice={() => engineRef.current?.togglePracticeMode()}
+          onOpenSettings={() => {
+            soundEngine.playHoverTick(540);
+            setSettingsOpen(true);
+          }}
+          onOpenStageSelect={handleOpenStageDialog}
+        />
+      )}
 
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => engineRef.current?.resetRun(false)}
-                className={`rounded-xl border px-2.5 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
-                  isDark
-                    ? "border-white/12 text-white/75 hover:bg-white/10"
-                    : "border-[#0F1523]/12 text-[#0F1523]/75 hover:bg-[#0F1523]/5"
-                }`}
-              >
-                Stages
-              </button>
+      {/* ── Victory Overlay (100% Stage Cleared) ── */}
+      {hud && saveData && (
+        <DashVictoryCard
+          hud={hud}
+          theme={theme}
+          saveData={saveData}
+          nickname={nickname}
+          onNicknameChange={setNickname}
+          submitting={submitting}
+          submitted={submitted}
+          submitError={submitError}
+          onSubmitScore={handleSubmitScore}
+          onPlayNormalFromPractice={() => {
+            const eng = engineRef.current;
+            if (!eng) return;
+            eng.setPracticeMode(false, false);
+            eng.resetRun(true);
+          }}
+          onReplay={() => {
+            setSubmitted(false);
+            setSubmitError(null);
+            engineRef.current?.resetRun(true);
+          }}
+          onSelectNextStage={(nextId) => {
+            setSubmitted(false);
+            setSubmitError(null);
+            engineRef.current?.selectStage(nextId, true);
+          }}
+          onOpenStageSelect={handleOpenStageDialog}
+          onOpenLeaderboard={() => onOpenLeaderboard("relay")}
+        />
+      )}
 
-              {hud.status === "playing" || hud.status === "paused" ? (
-                <button
-                  type="button"
-                  onClick={() => engineRef.current?.togglePause()}
-                  aria-label={hud.status === "paused" ? "Resume run" : "Pause run"}
-                  className={`flex h-8 w-8 items-center justify-center rounded-xl border transition-colors cursor-pointer ${
-                    isDark
-                      ? "border-white/12 hover:bg-white/10"
-                      : "border-[#0F1523]/12 hover:bg-[#0F1523]/5"
-                  }`}
-                >
-                  <HugeiconsIcon
-                    icon={hud.status === "paused" ? PlayIcon : PauseIcon}
-                    className="size-3.5"
-                    strokeWidth={2}
-                  />
-                </button>
-              ) : null}
+      {/* ── Embla Carousel Stage Select Dialog ── */}
+      {hud && saveData && (
+        <LevelSelectDialog
+          open={stageDialogOpen}
+          onOpenChange={setStageDialogOpen}
+          theme={theme}
+          stages={DASH_STAGES}
+          selectedStageId={hud.stageId}
+          saveData={saveData}
+          onSelectStage={handleStageSelect}
+          onStartStage={handleStartStage}
+          onOpenLeaderboard={() => {
+            setStageDialogOpen(false);
+            onOpenLeaderboard("relay");
+          }}
+          onOpenSettings={() => {
+            setStageDialogOpen(false);
+            setSettingsOpen(true);
+          }}
+        />
+      )}
 
-              <button
-                type="button"
-                onClick={() => engineRef.current?.resetRun(true)}
-                aria-label="Restart run"
-                className={`flex h-8 w-8 items-center justify-center rounded-xl border transition-colors cursor-pointer ${
-                  isDark
-                    ? "border-white/12 hover:bg-white/10"
-                    : "border-[#0F1523]/12 hover:bg-[#0F1523]/5"
-                }`}
-              >
-                <HugeiconsIcon icon={RefreshIcon} className="size-3.5" strokeWidth={2} />
-              </button>
-            </div>
-          </div>
-        </div>
+      {/* ── Audio, Visual & Accessibility Settings Dialog ── */}
+      {saveData && (
+        <DashSettingsPanel
+          open={settingsOpen}
+          onOpenChange={setSettingsOpen}
+          theme={theme}
+          settings={engine?.settings ?? saveData.settings}
+          onUpdateSettings={handleUpdateSettings}
+          allowDebug={allowDebug}
+          debugOverlay={debugOverlay}
+          onToggleDebugOverlay={(next) => {
+            if (engineRef.current) {
+              engineRef.current.debugOverlay = next;
+              setDebugOverlay(next);
+            }
+          }}
+        />
       )}
     </div>
   );

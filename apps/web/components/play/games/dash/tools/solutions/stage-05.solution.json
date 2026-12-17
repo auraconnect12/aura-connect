@@ -1,0 +1,877 @@
+{
+  "stageId": "neon_grid",
+  "code": "05",
+  "name": "NEON GRID",
+  "scripted": true,
+  "durationSec": 114.3,
+  "lengthCols": 1187,
+  "peakClicksPerSec": 3,
+  "slack": {
+    "minSlackMs": 100,
+    "avgSlackMs": 237,
+    "tightestCol": 276.09
+  },
+  "events": [
+    {
+      "frame": 124,
+      "col": 21.46,
+      "exactCol": 21.464399999999937,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 179,
+      "col": 30.98,
+      "exactCol": 30.984899999999797,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 242,
+      "col": 41.89,
+      "exactCol": 41.89019999999963,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 303,
+      "col": 52.45,
+      "exactCol": 52.44930000000018,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 354,
+      "col": 61.28,
+      "exactCol": 61.2774000000011,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 376,
+      "col": 65.09,
+      "exactCol": 65.08560000000149,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 491,
+      "col": 84.99,
+      "exactCol": 84.99210000000357,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 551,
+      "col": 95.38,
+      "exactCol": 95.37810000000412,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 613,
+      "col": 106.11,
+      "exactCol": 106.11030000000268,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 644,
+      "col": 111.48,
+      "exactCol": 111.47640000000196,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 931,
+      "col": 161.16,
+      "exactCol": 161.15609999999526,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 944,
+      "col": 163.41,
+      "exactCol": 163.40639999999496,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 1049,
+      "col": 181.58,
+      "exactCol": 181.58189999999252,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 1062,
+      "col": 183.83,
+      "exactCol": 183.8321999999922,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 1184,
+      "col": 204.95,
+      "exactCol": 204.95039999998937,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 1197,
+      "col": 207.2,
+      "exactCol": 207.20069999998907,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 1229,
+      "col": 212.74,
+      "exactCol": 212.73989999998832,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 1327,
+      "col": 229.7,
+      "exactCol": 229.70369999998604,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 1340,
+      "col": 231.95,
+      "exactCol": 231.95399999998574,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 1462,
+      "col": 253.07,
+      "exactCol": 253.0721999999829,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 1475,
+      "col": 255.32,
+      "exactCol": 255.3224999999826,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 1506,
+      "col": 260.69,
+      "exactCol": 260.6885999999819,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 1595,
+      "col": 276.09,
+      "exactCol": 276.0944999999798,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 1608,
+      "col": 278.34,
+      "exactCol": 278.3447999999795,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 1664,
+      "col": 288.04,
+      "exactCol": 288.0383999999782,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 1677,
+      "col": 290.29,
+      "exactCol": 290.2886999999779,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 1765,
+      "col": 305.52,
+      "exactCol": 305.52149999997584,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 1778,
+      "col": 307.77,
+      "exactCol": 307.77179999997554,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 1905,
+      "col": 329.76,
+      "exactCol": 329.7554999999726,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 1918,
+      "col": 332.01,
+      "exactCol": 332.0057999999723,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 2051,
+      "col": 355.03,
+      "exactCol": 355.0280999999692,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 2064,
+      "col": 357.28,
+      "exactCol": 357.2783999999689,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 2121,
+      "col": 367.15,
+      "exactCol": 367.14509999996756,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 2134,
+      "col": 369.4,
+      "exactCol": 369.39539999996725,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 2196,
+      "col": 380.13,
+      "exactCol": 380.1275999999658,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 2209,
+      "col": 382.38,
+      "exactCol": 382.3778999999655,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 2379,
+      "col": 411.8,
+      "exactCol": 411.80489999996155,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 2392,
+      "col": 414.06,
+      "exactCol": 414.05519999996125,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 2530,
+      "col": 437.94,
+      "exactCol": 437.94299999995803,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 2543,
+      "col": 440.19,
+      "exactCol": 440.19329999995773,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 2572,
+      "col": 445.21,
+      "exactCol": 445.21319999995706,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 2622,
+      "col": 453.87,
+      "exactCol": 453.8681999999559,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 2681,
+      "col": 464.08,
+      "exactCol": 464.0810999999545,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 2694,
+      "col": 466.33,
+      "exactCol": 466.3313999999542,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 2729,
+      "col": 472.39,
+      "exactCol": 472.3898999999534,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 2860,
+      "col": 495.07,
+      "exactCol": 495.06599999995035,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 2873,
+      "col": 497.32,
+      "exactCol": 497.31629999995005,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 2937,
+      "col": 508.39,
+      "exactCol": 508.39469999994856,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 2949,
+      "col": 510.47,
+      "exactCol": 510.4718999999483,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 2966,
+      "col": 513.41,
+      "exactCol": 513.4145999999479,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 2980,
+      "col": 515.84,
+      "exactCol": 515.8379999999476,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 3008,
+      "col": 520.68,
+      "exactCol": 520.6847999999469,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 3076,
+      "col": 532.46,
+      "exactCol": 532.4555999999453,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 3107,
+      "col": 537.82,
+      "exactCol": 537.8216999999446,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 3156,
+      "col": 546.3,
+      "exactCol": 546.3035999999435,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 3240,
+      "col": 560.84,
+      "exactCol": 560.8439999999415,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 3301,
+      "col": 571.4,
+      "exactCol": 571.4030999999401,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 3348,
+      "col": 579.54,
+      "exactCol": 579.538799999939,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 3378,
+      "col": 584.73,
+      "exactCol": 584.7317999999383,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 3397,
+      "col": 588.02,
+      "exactCol": 588.0206999999378,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 3419,
+      "col": 591.83,
+      "exactCol": 591.8288999999373,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 3509,
+      "col": 607.41,
+      "exactCol": 607.4078999999352,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 3540,
+      "col": 612.77,
+      "exactCol": 612.7739999999345,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 3589,
+      "col": 621.26,
+      "exactCol": 621.2558999999334,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 3660,
+      "col": 633.55,
+      "exactCol": 633.5459999999317,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 3690,
+      "col": 638.74,
+      "exactCol": 638.738999999931,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 3711,
+      "col": 642.37,
+      "exactCol": 642.3740999999305,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 3810,
+      "col": 659.51,
+      "exactCol": 659.5109999999282,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 3835,
+      "col": 663.84,
+      "exactCol": 663.8384999999276,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 3853,
+      "col": 666.95,
+      "exactCol": 666.9542999999272,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 4032,
+      "col": 697.94,
+      "exactCol": 697.9391999999231,
+      "vehicle": "ship",
+      "durationFrames": 41
+    },
+    {
+      "frame": 4157,
+      "col": 719.58,
+      "exactCol": 719.5766999999202,
+      "vehicle": "ship",
+      "durationFrames": 49
+    },
+    {
+      "frame": 4547,
+      "col": 787.09,
+      "exactCol": 787.0856999999112,
+      "vehicle": "ship",
+      "durationFrames": 53
+    },
+    {
+      "frame": 4775,
+      "col": 826.55,
+      "exactCol": 826.5524999999059,
+      "vehicle": "ship",
+      "durationFrames": 10
+    },
+    {
+      "frame": 4864,
+      "col": 841.96,
+      "exactCol": 841.9583999999038,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 4924,
+      "col": 852.34,
+      "exactCol": 852.3443999999024,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 4971,
+      "col": 860.48,
+      "exactCol": 860.4800999999013,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5001,
+      "col": 865.67,
+      "exactCol": 865.6730999999006,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5051,
+      "col": 874.33,
+      "exactCol": 874.3280999998995,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5123,
+      "col": 886.79,
+      "exactCol": 886.7912999998978,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5147,
+      "col": 890.95,
+      "exactCol": 890.9456999998972,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5177,
+      "col": 896.14,
+      "exactCol": 896.1386999998965,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5213,
+      "col": 902.37,
+      "exactCol": 902.3702999998957,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5297,
+      "col": 916.91,
+      "exactCol": 916.9106999998937,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5331,
+      "col": 922.8,
+      "exactCol": 922.7960999998929,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5350,
+      "col": 926.08,
+      "exactCol": 926.0849999998925,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5390,
+      "col": 933.01,
+      "exactCol": 933.0089999998916,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5482,
+      "col": 948.93,
+      "exactCol": 948.9341999998894,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5543,
+      "col": 959.49,
+      "exactCol": 959.493299999888,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5589,
+      "col": 967.46,
+      "exactCol": 967.4558999998869,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5620,
+      "col": 972.82,
+      "exactCol": 972.8219999998862,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5669,
+      "col": 981.3,
+      "exactCol": 981.3038999998851,
+      "vehicle": "cube",
+      "durationFrames": 6
+    },
+    {
+      "frame": 5783,
+      "col": 1001.04,
+      "exactCol": 1001.0372999998824,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 5796,
+      "col": 1003.29,
+      "exactCol": 1003.2875999998821,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 5827,
+      "col": 1008.65,
+      "exactCol": 1008.6536999998814,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 5908,
+      "col": 1022.67,
+      "exactCol": 1022.6747999998795,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 5925,
+      "col": 1025.62,
+      "exactCol": 1025.617499999879,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 6095,
+      "col": 1055.04,
+      "exactCol": 1055.0444999998751,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 6108,
+      "col": 1057.29,
+      "exactCol": 1057.2947999998748,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 6136,
+      "col": 1062.14,
+      "exactCol": 1062.1415999998742,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 6169,
+      "col": 1067.85,
+      "exactCol": 1067.8538999998734,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 6192,
+      "col": 1071.84,
+      "exactCol": 1071.8351999998729,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 6216,
+      "col": 1075.99,
+      "exactCol": 1075.9895999998723,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 6245,
+      "col": 1081.01,
+      "exactCol": 1081.0094999998717,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 6261,
+      "col": 1083.78,
+      "exactCol": 1083.7790999998713,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 6290,
+      "col": 1088.8,
+      "exactCol": 1088.7989999998706,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 6316,
+      "col": 1093.3,
+      "exactCol": 1093.29959999987,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 6337,
+      "col": 1096.93,
+      "exactCol": 1096.9346999998695,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 6365,
+      "col": 1101.78,
+      "exactCol": 1101.7814999998689,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 6386,
+      "col": 1105.42,
+      "exactCol": 1105.4165999998684,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 6412,
+      "col": 1109.92,
+      "exactCol": 1109.9171999998678,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 6439,
+      "col": 1114.59,
+      "exactCol": 1114.5908999998671,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 6457,
+      "col": 1117.71,
+      "exactCol": 1117.7066999998667,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 6481,
+      "col": 1121.86,
+      "exactCol": 1121.8610999998662,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 6507,
+      "col": 1126.36,
+      "exactCol": 1126.3616999998656,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 6535,
+      "col": 1131.21,
+      "exactCol": 1131.208499999865,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 6561,
+      "col": 1135.71,
+      "exactCol": 1135.7090999998643,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 6579,
+      "col": 1138.82,
+      "exactCol": 1138.8248999998639,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 6603,
+      "col": 1142.98,
+      "exactCol": 1142.9792999998633,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 6634,
+      "col": 1148.35,
+      "exactCol": 1148.3453999998626,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 6661,
+      "col": 1153.02,
+      "exactCol": 1153.019099999862,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 6686,
+      "col": 1157.35,
+      "exactCol": 1157.3465999998614,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    },
+    {
+      "frame": 6699,
+      "col": 1159.6,
+      "exactCol": 1159.596899999861,
+      "vehicle": "ufo",
+      "durationFrames": 4
+    }
+  ]
+}

@@ -1,75 +1,39 @@
 import { createSeededRng } from "../../engine/prng";
+import { BASE_SPEED_PX, CEILING_ROW } from "./engine/constants";
+import { LevelBuilder, compileStageScript } from "./levels/builder";
+import { PATTERN_MAP } from "./levels/patterns/index";
+import { DAWN_SCRIPT } from "./levels/stages/01-dawn";
+import { HORIZON_SCRIPT } from "./levels/stages/02-horizon";
+import { PRISM_SCRIPT } from "./levels/stages/03-prism";
+import { INVERSION_SCRIPT } from "./levels/stages/04-inversion";
+import { NEON_GRID_SCRIPT } from "./levels/stages/05-neon-grid";
+import { VELOCITY_SCRIPT } from "./levels/stages/06-velocity";
+import { DEEP_CURRENT_SCRIPT } from "./levels/stages/07-deep-current";
+import type {
+  DashDifficulty,
+  DashObject,
+  DashObjectType,
+  DashStageBiome,
+  DashStageConfig,
+  DashStageId,
+  SpeedRegion,
+  StageCue,
+  StageScript,
+} from "./levels/types";
 
-export type DashStageId =
-  | "dawn"
-  | "horizon"
-  | "inversion"
-  | "velocity"
-  | "apex"
-  | "endless";
-
-export type DashDifficulty =
-  | "Easy"
-  | "Normal"
-  | "Hard"
-  | "Harder"
-  | "Insane"
-  | "Endless";
-
-export type DashObjectType =
-  | "block"
-  | "spike"
-  | "sawblade"
-  | "pad"
-  | "pad_low"
-  | "orb"
-  | "orb_super"
-  | "orb_flip"
-  | "portal_fast"
-  | "portal_hyper"
-  | "portal_turbo"
-  | "portal_normal"
-  | "portal_gravity_flip"
-  | "portal_gravity_normal"
-  | "portal_ship"
-  | "portal_cube";
-
-export interface DashObject {
-  id: string;
-  type: DashObjectType;
-  col: number;
-  row: number;
-  w?: number;
-  h?: number;
-  flipped?: boolean;
-  triggered?: boolean;
-}
-
-export interface DashStageBiome {
-  skyTopDark: string;
-  skyMidDark: string;
-  skyTopLight: string;
-  skyMidLight: string;
-  accent: string;
-  mountainDark: string;
-  mountainLight: string;
-  label: string;
-}
-
-export interface DashStageConfig {
-  id: DashStageId;
-  code: string;
-  name: string;
-  subtitle: string;
-  difficulty: DashDifficulty;
-  baseSpeed: number;
-  bpm: number;
-  lengthCols: number;
-  biome: DashStageBiome;
-  objects: DashObject[];
-}
-
-export const CEILING_ROW = 8.5;
+export { CEILING_ROW };
+export type { DashVehicleMode } from "./engine/vehicles/types";
+export type {
+  DashDifficulty,
+  DashObject,
+  DashObjectType,
+  DashStageBiome,
+  DashStageConfig,
+  DashStageId,
+  SpeedRegion,
+  StageCue,
+  StageScript,
+};
 
 export const BIOME_PALETTES: Record<string, DashStageBiome> = {
   dawn: {
@@ -124,103 +88,7 @@ export const BIOME_PALETTES: Record<string, DashStageBiome> = {
   },
 };
 
-class LevelBuilder {
-  private items: DashObject[] = [];
-  private seq = 0;
-
-  private uid(prefix: string): string {
-    this.seq += 1;
-    return `${prefix}-${this.seq}`;
-  }
-
-  public block(col: number, row: number, w = 1, h = 1): this {
-    this.items.push({ id: this.uid("b"), type: "block", col, row, w, h });
-    return this;
-  }
-
-  public spike(col: number, row = 0, count = 1, flipped = false): this {
-    for (let i = 0; i < count; i++) {
-      this.items.push({
-        id: this.uid("s"),
-        type: "spike",
-        col: col + i,
-        row,
-        flipped,
-      });
-    }
-    return this;
-  }
-
-  public saw(col: number, row: number, size = 1.45): this {
-    this.items.push({
-      id: this.uid("sw"),
-      type: "sawblade",
-      col,
-      row,
-      w: size,
-      h: size,
-    });
-    return this;
-  }
-
-  public pad(col: number, row = 0, flipped = false): this {
-    this.items.push({ id: this.uid("p"), type: "pad", col, row, flipped });
-    return this;
-  }
-
-  public padLow(col: number, row = 0, flipped = false): this {
-    this.items.push({ id: this.uid("pl"), type: "pad_low", col, row, flipped });
-    return this;
-  }
-
-  public orb(col: number, row: number): this {
-    this.items.push({ id: this.uid("o"), type: "orb", col, row });
-    return this;
-  }
-
-  public orbSuper(col: number, row: number): this {
-    this.items.push({ id: this.uid("os"), type: "orb_super", col, row });
-    return this;
-  }
-
-  public orbFlip(col: number, row: number): this {
-    this.items.push({ id: this.uid("of"), type: "orb_flip", col, row });
-    return this;
-  }
-
-  public portal(
-    col: number,
-    type:
-      | "portal_fast"
-      | "portal_hyper"
-      | "portal_turbo"
-      | "portal_normal"
-      | "portal_gravity_flip"
-      | "portal_gravity_normal"
-      | "portal_ship"
-      | "portal_cube",
-    row = 0,
-    h = 4.6
-  ): this {
-    this.items.push({ id: this.uid("pt"), type, col, row, w: 1, h });
-    return this;
-  }
-
-  public build(): DashObject[] {
-    return this.items;
-  }
-}
-
-// ── Mathematically Verified Complex & Longer Segment Set-Pieces ──────
-
-function addGroundWarmup(b: LevelBuilder, c: number, spikeCount = 2): number {
-  b.spike(c, 0, 1);
-  b.spike(c + 9, 0, spikeCount);
-  b.spike(c + 19, 0, spikeCount);
-  b.block(c + 27, 0, 4, 1);
-  b.spike(c + 37, 0, spikeCount);
-  return c + 47;
-}
+// ── Mathematically Verified Legacy Segment Set-Pieces (Stages 03-05 & Endless) ─
 
 function addStairAscent(
   b: LevelBuilder,
@@ -405,19 +273,20 @@ function addGravityFlipRun(
   b.spike(start, CEILING_ROW - 1, hardMode ? 3 : 2, true);
 
   const blk1 = start + 8.5 * s;
-  b.block(blk1, CEILING_ROW - 1, 5, 1);
-  b.spike(blk1 + 5, CEILING_ROW - 1, 2, true);
+  const blk1W = Math.max(5, Math.round(5.2 * s));
+  b.block(blk1, CEILING_ROW - 1, blk1W, 1);
+  b.spike(blk1 + blk1W, CEILING_ROW - 1, 2, true);
 
-  let cursor = blk1 + 13 * s;
+  let cursor = blk1 + blk1W + 8 * s;
   if (hardMode) {
     // Inverted ceiling orb + lower spike threat + sawblade
-    b.block(cursor, CEILING_ROW - 1, 5, 1);
-    const pitStart = cursor + 5;
+    b.block(cursor, CEILING_ROW - 1, blk1W, 1);
+    const pitStart = cursor + blk1W;
     const pitLen = Math.round(7.5 * s);
     b.spike(pitStart, CEILING_ROW - 1, pitLen, true);
     b.orb(pitStart + 3.0 * s, CEILING_ROW - 2.8);
     b.saw(pitStart + 3.2 * s, 0.85, 1.35);
-    b.block(pitStart + pitLen, CEILING_ROW - 1, 5, 1);
+    b.block(pitStart + pitLen, CEILING_ROW - 1, blk1W, 1);
     cursor = pitStart + pitLen + 11 * s;
   } else {
     b.spike(cursor, CEILING_ROW - 1, 2, true);
@@ -473,169 +342,40 @@ function addGliderCorridor(
   return exitCol + 12;
 }
 
-// ── STAGE 01: DAWN (EASY — ~520 cols, ~50s serene intro) ──────────
-function buildDawnObjects(): DashObject[] {
-  const b = new LevelBuilder();
-  let c = 16;
-
-  c = addGroundWarmup(b, c, 1);
-  b.block(c, 0, 4, 1);
-  b.spike(c + 11, 0, 2);
-  b.block(c + 19, 0, 4, 1);
-  b.spike(c + 23, 0, 1);
-  c += 33;
-
-  c = addPadSkySplit(b, c, 1.0, false);
-  c = addLowHopSequence(b, c, 1.0);
-  c = addOrbCanyon(b, c, 1.0, 1);
-
-  b.spike(c, 0, 2);
-  b.spike(c + 10, 0, 2);
-  c = addStairAscent(b, c + 19, 1.0, false);
-
-  // Breezy Aero Rocket cruise
-  c = addGliderCorridor(b, c, 1.0, false);
-
-  c = addPadSkySplit(b, c, 1.0, false);
-  c = addSuperOrbVault(b, c, 1.0);
-  c = addOrbCanyon(b, c, 1.0, 2);
-
-  b.spike(c, 0, 2);
-  b.block(c + 10, 0, 4, 1);
-  b.spike(c + 20, 0, 2);
-  b.pad(c + 28, 0);
-  b.block(c + 32, 3.25, 6, 0.65);
-  b.spike(c + 34, 0, 2);
-
-  return b.build();
-}
-
-// ── STAGE 02: HORIZON (NORMAL — ~590 cols, ~55s rich flow + sawblades) ─
-function buildHorizonObjects(): DashObject[] {
-  const b = new LevelBuilder();
-  let c = 16;
-
-  c = addGroundWarmup(b, c, 2);
-  c = addStairAscent(b, c, 1.0, false);
-  c = addPadSkySplit(b, c, 1.0, false);
-  c = addPrecisionSlalom(b, c, 1.0, false);
-  c = addOrbCanyon(b, c, 1.0, 2);
-
-  // Aero Rocket Flight with double-pinch gates
-  c = addGliderCorridor(b, c, 1.0, false);
-
-  c = addSuperOrbVault(b, c, 1.0);
-  c = addLowHopSequence(b, c, 1.0);
-
-  // Speed 1.25x Finale!
-  b.portal(c, "portal_fast", 0, CEILING_ROW);
-  c += 10;
-  b.spike(c, 0, 2);
-  c = addPadSkySplit(b, c + 12, 1.25, true);
-  c = addOrbCanyon(b, c, 1.25, 2);
-  c = addSuperOrbVault(b, c, 1.25);
-  b.spike(c, 0, 2);
-  b.spike(c + 12, 0, 3);
-
-  return b.build();
-}
-
-// ── STAGE 03: INVERSION (HARD — ~670 cols, ~58s gravity flips & sawblades) ─
-function buildInversionObjects(): DashObject[] {
-  const b = new LevelBuilder();
-  let c = 16;
-
-  b.spike(c, 0, 2);
-  c = addStairAscent(b, c + 10, 1.05, true);
-  c = addOrbCanyon(b, c, 1.05, 2);
-
-  // Gravity Flip Zone 1 (Portal-based inverted rail + ceiling orbs + sawblade!)
-  c = addGravityFlipRun(b, c, 1.05, true);
-
-  // Speed 1.25x + Slalom + Skybridge
-  b.portal(c, "portal_fast", 0, CEILING_ROW);
-  c += 10;
-  c = addPrecisionSlalom(b, c, 1.25, true);
-  c = addPadSkySplit(b, c, 1.25, true);
-
-  // Tough Rocket Sawblade Corridor!
-  c = addGliderCorridor(b, c, 1.25, true);
-
-  // Mid-air Blue Gravity Orb Flip Zone 2!
-  c = addGravityOrbFlipSection(b, c, 1.25);
-
-  b.portal(c, "portal_normal", 0, CEILING_ROW);
-  c += 10;
-  c = addOrbCanyon(b, c, 1.0, 3);
-  c = addSuperOrbVault(b, c, 1.0);
-  b.spike(c, 0, 3);
-  b.spike(c + 11, 0, 3);
-
-  return b.build();
-}
-
-// ── STAGE 04: VELOCITY (HARDER — ~750 cols, ~57s turbo mastery) ────────
-function buildVelocityObjects(): DashObject[] {
-  const b = new LevelBuilder();
-  let c = 16;
-
-  c = addOrbCanyon(b, c, 1.0, 2);
-  b.portal(c, "portal_fast", 0, CEILING_ROW);
-  c += 10;
-
-  c = addPrecisionSlalom(b, c, 1.25, true);
-  c = addPadSkySplit(b, c, 1.25, true);
-  c = addOrbCanyon(b, c, 1.25, 3);
-  c = addGravityFlipRun(b, c, 1.25, true);
-  c = addGliderCorridor(b, c, 1.25, true);
-
-  // HYPER PORTAL (1.40x!)
-  b.portal(c, "portal_hyper", 0, CEILING_ROW);
-  c += 11;
-  c = addLowHopSequence(b, c, 1.4);
-  c = addSuperOrbVault(b, c, 1.4);
-  c = addGravityOrbFlipSection(b, c, 1.35);
-  b.spike(c, 0, 3);
-  b.spike(c + 13, 0, 3);
-  c = addOrbCanyon(b, c + 24, 1.4, 2);
-
-  return b.build();
-}
-
-// ── STAGE 05: APEX (INSANE — ~880+ cols, ~63s pro GD gauntlet!) ───────
+// ── LEGACY STAGE 09: APEX (INSANE — ~880+ cols, pro GD gauntlet!) ──────
 function buildApexObjects(): DashObject[] {
   const b = new LevelBuilder();
   let c = 16;
 
-  // Starts fast immediately!
+  // Starts fast immediately (1.24x)!
   b.portal(c, "portal_fast", 0, CEILING_ROW);
   c += 10;
-  c = addStairAscent(b, c, 1.25, true);
-  c = addPrecisionSlalom(b, c, 1.25, true);
-  c = addOrbCanyon(b, c, 1.25, 3);
-  c = addGravityFlipRun(b, c, 1.25, true);
-  c = addGliderCorridor(b, c, 1.25, true);
+  c = addStairAscent(b, c, 1.24, true);
+  c = addPrecisionSlalom(b, c, 1.24, true);
+  c = addOrbCanyon(b, c, 1.24, 3);
+  c = addGravityFlipRun(b, c, 1.24, true);
+  c = addGliderCorridor(b, c, 1.24, true);
 
-  // HYPER PORTAL (1.40x!) -> Gravity Orb -> Pad Split -> Sawblade Gauntlet
+  // VERY FAST PORTAL (1.50x!) -> Gravity Orb -> Pad Split -> Sawblade Gauntlet
   b.portal(c, "portal_hyper", 0, CEILING_ROW);
   c += 11;
-  c = addGravityOrbFlipSection(b, c, 1.4);
-  c = addPadSkySplit(b, c, 1.4, true);
-  c = addSuperOrbVault(b, c, 1.4);
-  c = addPrecisionSlalom(b, c, 1.4, true);
+  c = addGravityOrbFlipSection(b, c, 1.5);
+  c = addPadSkySplit(b, c, 1.5, true);
+  c = addSuperOrbVault(b, c, 1.5);
+  c = addPrecisionSlalom(b, c, 1.5, true);
 
-  // TURBO FINALE (1.52x!) + Rocket Sawblade Slalom + Triple Orb Climax!
+  // EXTREME FINALE (1.85x!) + Rocket Sawblade Slalom + Triple Orb Climax!
   b.portal(c, "portal_turbo", 0, CEILING_ROW);
-  c += 12;
-  c = addGliderCorridor(b, c, 1.52, true);
-  c = addOrbCanyon(b, c, 1.52, 3);
-  c = addGravityFlipRun(b, c, 1.52, true);
+  c += 13;
+  c = addGliderCorridor(b, c, 1.85, true);
+  c = addOrbCanyon(b, c, 1.85, 3);
+  c = addGravityFlipRun(b, c, 1.85, true);
 
   b.portal(c, "portal_normal", 0, CEILING_ROW);
   c += 11;
-  b.spike(c, 0, 3);
-  b.spike(c + 10, 0, 3);
-  b.spike(c + 20, 0, 3);
+  b.spike(c, 0, 2);
+  b.spike(c + 10, 0, 2);
+  b.spike(c + 20, 0, 2);
 
   return b.build();
 }
@@ -763,66 +503,54 @@ export class EndlessStreamDeck {
   }
 }
 
-const STAGE_DEFS = [
-  {
-    id: "dawn" as const,
-    code: "01",
-    name: "DAWN",
-    subtitle: "Extended warmup · skybridges, low-hop pads & glider",
-    difficulty: "Easy" as const,
-    baseSpeed: 438,
-    bpm: 124,
-    biome: BIOME_PALETTES.dawn!,
-    objects: buildDawnObjects(),
-  },
-  {
-    id: "horizon" as const,
-    code: "02",
-    name: "HORIZON",
-    subtitle: "Sawblades, slalom steps, super orbs & 1.25× rush",
-    difficulty: "Normal" as const,
-    baseSpeed: 462,
-    bpm: 132,
-    biome: BIOME_PALETTES.horizon!,
-    objects: buildHorizonObjects(),
-  },
-  {
-    id: "inversion" as const,
-    code: "03",
-    name: "INVERSION",
-    subtitle: "Gravity flip rails, flip orbs, sawblades & tight rocket",
-    difficulty: "Hard" as const,
-    baseSpeed: 482,
-    bpm: 138,
-    biome: BIOME_PALETTES.inversion!,
-    objects: buildInversionObjects(),
-  },
-  {
-    id: "velocity" as const,
-    code: "04",
-    name: "VELOCITY",
-    subtitle: "1.40× Hyper speed, triple-orb canyons & saw slaloms",
-    difficulty: "Harder" as const,
-    baseSpeed: 492,
-    bpm: 144,
-    biome: BIOME_PALETTES.velocity!,
-    objects: buildVelocityObjects(),
-  },
+const DAWN_STAGE = compileStageScript(DAWN_SCRIPT, PATTERN_MAP);
+const HORIZON_STAGE = compileStageScript(HORIZON_SCRIPT, PATTERN_MAP);
+const PRISM_STAGE = compileStageScript(PRISM_SCRIPT, PATTERN_MAP);
+const INVERSION_STAGE = compileStageScript(INVERSION_SCRIPT, PATTERN_MAP);
+const NEON_GRID_STAGE = compileStageScript(NEON_GRID_SCRIPT, PATTERN_MAP);
+const VELOCITY_STAGE = compileStageScript(VELOCITY_SCRIPT, PATTERN_MAP);
+const DEEP_CURRENT_STAGE = compileStageScript(DEEP_CURRENT_SCRIPT, PATTERN_MAP);
+
+export const SCRIPTED_STAGE_ENTRIES: {
+  script: StageScript;
+  stage: DashStageConfig;
+}[] = [
+  { script: DAWN_SCRIPT, stage: DAWN_STAGE },
+  { script: HORIZON_SCRIPT, stage: HORIZON_STAGE },
+  { script: PRISM_SCRIPT, stage: PRISM_STAGE },
+  { script: INVERSION_SCRIPT, stage: INVERSION_STAGE },
+  { script: NEON_GRID_SCRIPT, stage: NEON_GRID_STAGE },
+  { script: VELOCITY_SCRIPT, stage: VELOCITY_STAGE },
+  { script: DEEP_CURRENT_SCRIPT, stage: DEEP_CURRENT_STAGE },
+];
+
+const LEGACY_STAGE_DEFS = [
   {
     id: "apex" as const,
-    code: "05",
+    code: "09",
     name: "APEX",
-    subtitle: "1.52× Turbo finale, inverted flights & master gauntlet",
+    subtitle: "1.85× Extreme finale, inverted flights & master gauntlet",
     difficulty: "Insane" as const,
-    baseSpeed: 500,
+    baseSpeed: BASE_SPEED_PX,
     bpm: 152,
+    world: 3 as const,
+    requiredStars: 5,
+    durationSec: 89,
+    featuredVehicles: ["cube" as const, "ship" as const],
     biome: BIOME_PALETTES.apex!,
     objects: buildApexObjects(),
   },
 ];
 
 export const DASH_STAGES: DashStageConfig[] = [
-  ...STAGE_DEFS.map((st) => ({
+  DAWN_STAGE,
+  HORIZON_STAGE,
+  PRISM_STAGE,
+  INVERSION_STAGE,
+  NEON_GRID_STAGE,
+  VELOCITY_STAGE,
+  DEEP_CURRENT_STAGE,
+  ...LEGACY_STAGE_DEFS.map((st) => ({
     ...st,
     lengthCols: Math.ceil(
       st.objects.reduce((m, o) => Math.max(m, o.col + (o.w ?? 1)), 0) + 14
@@ -834,9 +562,12 @@ export const DASH_STAGES: DashStageConfig[] = [
     name: "ENDLESS ODYSSEY",
     subtitle: "Non-repeating procedural sectors, sawblades, flips & rockets",
     difficulty: "Endless",
-    baseSpeed: 462,
+    baseSpeed: BASE_SPEED_PX,
     bpm: 138,
     lengthCols: 0,
+    world: "arcade",
+    requiredStars: 0,
+    featuredVehicles: ["cube", "ship"],
     biome: BIOME_PALETTES.horizon!,
     objects: [],
   },

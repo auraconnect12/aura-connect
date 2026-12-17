@@ -84,7 +84,7 @@ export function PlayStudioShell() {
 
   return (
     <div
-      className={`relative h-[100dvh] w-screen overflow-hidden transition-colors duration-300 ${
+      className={`relative h-[100dvh] w-screen overflow-hidden transition-[background-color] duration-200 ${
         isDark ? "bg-[#0B101B] text-[#F4F7FA]" : "bg-[#F7F8FA] text-[#0F1523]"
       }`}
     >

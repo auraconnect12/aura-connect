@@ -9,7 +9,10 @@
     "start": "next start",
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "stats:dash": "tsx components/play/games/dash/tools/stats.ts",
+    "test:dash": "tsx --test components/play/games/dash/**/__tests__/*.test.ts",
+    "verify:levels": "tsx components/play/games/dash/tools/verify-levels.ts"
   },
   "dependencies": {
     "@hugeicons/core-free-icons": "^4.3.5",
@@ -34,6 +37,7 @@
     "@workspace/typescript-config": "workspace:*",
     "eslint": "^10",
     "sharp": "^0.35.5",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }
