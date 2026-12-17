@@ -3,17 +3,10 @@
 import * as React from "react";
 import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
-import {
-  Delete02Icon,
-  Edit02Icon,
-  PlusSignIcon,
-  Search01Icon,
-} from "@hugeicons/core-free-icons";
+import { Delete02Icon, Edit02Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
 import type { BlogPostItemRecord } from "@workspace/db";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
-import { Card, CardContent } from "@workspace/ui/components/card";
-import { Input } from "@workspace/ui/components/input";
 import {
   Table,
   TableBody,
@@ -23,36 +16,56 @@ import {
   TableRow,
 } from "@workspace/ui/components/table";
 import { toast } from "@workspace/ui/components/toast";
+import {
+  CmsDeleteConfirmDialog,
+  CmsFilterToolbar,
+  CmsTableCard,
+  CmsTableEmptyRow,
+} from "@/components/cms-table-ui";
 import { deleteBlogPostAction } from "@/lib/actions";
 
 export function BlogManager({ initialItems }: { initialItems: BlogPostItemRecord[] }) {
   const [items, setItems] = React.useState(initialItems);
   const [query, setQuery] = React.useState("");
+  const [statusFilter, setStatusFilter] = React.useState("all");
+  const [pendingDelete, setPendingDelete] = React.useState<BlogPostItemRecord | null>(null);
+  const [deleting, setDeleting] = React.useState(false);
 
   const visible = React.useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return items;
-    return items.filter(
-      (p) =>
+    return items.filter((p) => {
+      if (statusFilter !== "all" && p.status !== statusFilter) return false;
+      if (!q) return true;
+      return (
         p.title.toLowerCase().includes(q) ||
         p.category.toLowerCase().includes(q) ||
         p.authorName.toLowerCase().includes(q)
-    );
-  }, [items, query]);
-
-  async function handleDelete(id: string) {
-    const res = await deleteBlogPostAction(id);
-    toast.add({
-      type: res.ok ? "success" : "error",
-      title: res.ok ? "Article Deleted" : "Delete Notice",
-      description: res.message,
+      );
     });
-    if (res.ok) setItems((prev) => prev.filter((x) => x.id !== id));
+  }, [items, query, statusFilter]);
+
+  async function confirmDelete() {
+    if (!pendingDelete) return;
+    setDeleting(true);
+    try {
+      const res = await deleteBlogPostAction(pendingDelete.id);
+      toast.add({
+        type: res.ok ? "success" : "error",
+        title: res.ok ? "Article Deleted" : "Delete Notice",
+        description: res.message,
+      });
+      if (res.ok) {
+        setItems((prev) => prev.filter((x) => x.id !== pendingDelete.id));
+        setPendingDelete(null);
+      }
+    } finally {
+      setDeleting(false);
+    }
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <span className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-primary block mb-1">
             Editorial Playbooks
@@ -61,44 +74,46 @@ export function BlogManager({ initialItems }: { initialItems: BlogPostItemRecord
             Blog &amp; Insights ({String(items.length).padStart(2, "0")})
           </h1>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative w-64">
-            <HugeiconsIcon
-              icon={Search01Icon}
-              className="size-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2"
-            />
-            <Input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search articles..."
-              className="pl-9 h-9 text-xs bg-background"
-            />
-          </div>
-          <Link href="/blog/new">
-            <Button className="bg-primary text-primary-foreground hover:bg-primary-hover gap-1.5 text-xs sm:text-sm">
-              <HugeiconsIcon icon={PlusSignIcon} className="size-4" />
-              <span>Write Article</span>
-            </Button>
-          </Link>
-        </div>
+        <Link href="/blog/new">
+          <Button className="bg-primary text-primary-foreground hover:bg-primary-hover gap-1.5 text-xs sm:text-sm">
+            <HugeiconsIcon icon={PlusSignIcon} className="size-4" />
+            <span>Write Article</span>
+          </Button>
+        </Link>
       </div>
 
-      <Card>
-        <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Article Title</TableHead>
-                <TableHead className="hidden md:table-cell">Category</TableHead>
-                <TableHead className="hidden sm:table-cell">Author</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {visible.map((post) => (
+      <CmsTableCard>
+        <CmsFilterToolbar
+          query={query}
+          onQueryChange={setQuery}
+          searchPlaceholder="Search articles, authors, categories..."
+          activeFilter={statusFilter}
+          onFilterChange={setStatusFilter}
+          filters={[
+            { value: "all", label: "All", count: items.length },
+            { value: "published", label: "Published", count: items.filter((i) => i.status === "published").length },
+            { value: "draft", label: "Draft", count: items.filter((i) => i.status === "draft").length },
+          ]}
+          totalCount={items.length}
+          filteredCount={visible.length}
+        />
+        <Table>
+          <TableHeader>
+            <TableRow className="bg-muted/30 hover:bg-muted/30">
+              <TableHead className="pl-4">Article Title</TableHead>
+              <TableHead className="hidden md:table-cell">Category</TableHead>
+              <TableHead className="hidden sm:table-cell">Author</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead className="text-right pr-4">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {visible.length === 0 ? (
+              <CmsTableEmptyRow colSpan={5} />
+            ) : (
+              visible.map((post) => (
                 <TableRow key={post.id}>
-                  <TableCell>
+                  <TableCell className="pl-4">
                     <Link
                       href={`/blog/${post.slug}`}
                       className="font-semibold text-sm hover:text-primary transition-colors"
@@ -120,7 +135,7 @@ export function BlogManager({ initialItems }: { initialItems: BlogPostItemRecord
                       {post.status}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-right space-x-1">
+                  <TableCell className="text-right pr-4 space-x-1">
                     <Link href={`/blog/${post.slug}`}>
                       <Button variant="ghost" size="sm" className="h-8 px-2.5 text-xs gap-1">
                         <HugeiconsIcon icon={Edit02Icon} className="size-3.5" />
@@ -131,18 +146,27 @@ export function BlogManager({ initialItems }: { initialItems: BlogPostItemRecord
                       type="button"
                       variant="ghost"
                       size="sm"
-                      onClick={() => handleDelete(post.id)}
+                      onClick={() => setPendingDelete(post)}
                       className="h-8 px-2.5 text-xs text-destructive"
                     >
                       <HugeiconsIcon icon={Delete02Icon} className="size-3.5" />
                     </Button>
                   </TableCell>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </CmsTableCard>
+
+      <CmsDeleteConfirmDialog
+        open={Boolean(pendingDelete)}
+        onOpenChange={(o) => !o && setPendingDelete(null)}
+        title="Delete Blog Article"
+        description={`Delete "${pendingDelete?.title || ""}"? This action cannot be undone.`}
+        loading={deleting}
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }

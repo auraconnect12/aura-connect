@@ -8,11 +8,21 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/componen
 import { CtaSection } from "@/components/marketing/home/cta-section";
 import type { IndustryBlueprint } from "@/lib/cms/types";
 
-interface IndustriesHubViewProps {
-	industries: IndustryBlueprint[];
+interface ArchiveHeaderCopy {
+	eyebrow?: string;
+	headline?: string;
+	subtext?: string;
 }
 
-export function IndustriesHubView({ industries }: IndustriesHubViewProps) {
+interface IndustriesHubViewProps {
+	industries: IndustryBlueprint[];
+	header?: ArchiveHeaderCopy;
+}
+
+export function IndustriesHubView({
+	industries,
+	header,
+}: IndustriesHubViewProps) {
 	const [activeTab, setActiveTab] = React.useState(industries[0]?.slug ?? "fintech");
 
 	return (
@@ -23,14 +33,15 @@ export function IndustriesHubView({ industries }: IndustriesHubViewProps) {
 					<div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-end pb-14 border-b border-border/60">
 						<div className="lg:col-span-7">
 							<span className="font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-forest-surface mb-4 block">
-								Specialized Sectors
+								{header?.eyebrow || "Specialized Sectors"}
 							</span>
 							<h1 className="text-3xl sm:text-4xl lg:text-[2.7rem] xl:text-[2.95rem] font-bold font-heading tracking-[-0.005em] text-foreground leading-[1.18] mb-6 max-w-2xl">
-								Domain-calibrated teams for regulated and high-growth verticals.
+								{header?.headline ||
+									"Domain-calibrated teams for regulated and high-growth verticals."}
 							</h1>
 							<p className="text-base sm:text-lg lg:text-xl text-muted-foreground leading-relaxed max-w-2xl font-normal">
-								Six specialized BPO practices built around strict compliance postures, clean-desk
-								facilities, and sector-trained specialists.
+								{header?.subtext ||
+									"Six specialized BPO practices built around strict compliance postures, clean-desk facilities, and sector-trained specialists."}
 							</p>
 						</div>
 

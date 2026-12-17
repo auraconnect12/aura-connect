@@ -9,12 +9,27 @@ import { CtaSection } from "@/components/marketing/home/cta-section";
 import { BLOG_CATEGORIES } from "@/lib/cms/blog-data";
 import type { BlogPostRecord } from "@/lib/cms/types";
 
-interface BlogArchiveViewProps {
-	posts: BlogPostRecord[];
+interface ArchiveHeaderCopy {
+	eyebrow?: string;
+	headline?: string;
+	subtext?: string;
 }
 
-export function BlogArchiveView({ posts }: BlogArchiveViewProps) {
+interface BlogArchiveViewProps {
+	posts: BlogPostRecord[];
+	header?: ArchiveHeaderCopy;
+}
+
+export function BlogArchiveView({ posts, header }: BlogArchiveViewProps) {
 	const [category, setCategory] = React.useState<string>("All");
+
+	const categories = React.useMemo(
+		() =>
+			Array.from(
+				new Set([...BLOG_CATEGORIES, ...posts.map((p) => p.category).filter(Boolean)])
+			),
+		[posts]
+	);
 
 	const featuredPost = posts.find((p) => p.featured) ?? posts[0];
 	const remainingPosts = React.useMemo(() => {
@@ -33,14 +48,15 @@ export function BlogArchiveView({ posts }: BlogArchiveViewProps) {
 				<div className="mx-auto max-w-7xl xl:max-w-[1480px] px-4 sm:px-6 lg:px-8">
 					<div className="max-w-3xl mb-12">
 						<span className="font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-forest-surface mb-4 block">
-							Operational Insights
+							{header?.eyebrow || "Operational Insights"}
 						</span>
 						<h1 className="text-3xl sm:text-4xl lg:text-[2.7rem] font-bold font-heading tracking-[-0.005em] text-foreground leading-[1.18] mb-5">
-							Field notes on customer operations, QA governance, and global scale.
+							{header?.headline ||
+								"Field notes on customer operations, QA governance, and global scale."}
 						</h1>
 						<p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl">
-							Practical playbooks authored by the operations directors running Aura&apos;s
-							dedicated delivery teams across Americas, UK/EMEA, and APAC timezones.
+							{header?.subtext ||
+								"Practical playbooks authored by the operations directors running Aura's dedicated delivery teams across Americas, UK/EMEA, and APAC timezones."}
 						</p>
 					</div>
 
@@ -111,7 +127,7 @@ export function BlogArchiveView({ posts }: BlogArchiveViewProps) {
 							aria-label="Filter articles by category"
 							className="w-full justify-start gap-x-6 flex-wrap h-auto rounded-none p-0 pb-0"
 						>
-							{BLOG_CATEGORIES.map((cat) => (
+							{categories.map((cat) => (
 								<TabsTrigger
 									key={cat}
 									value={cat}

@@ -44,15 +44,38 @@ export default async function CareerRoleEditorPage({
     process.env.NEXT_PUBLIC_WEB_URL?.trim() ||
     "http://localhost:3000";
 
+  const all = await getAllJobs({ includeAllStatuses: true });
+  const existingDepartments = Array.from(new Set(all.map((j) => j.department)));
+  const existingHubs = Array.from(new Set(all.map((j) => j.hub)));
+  const existingWorkModels = Array.from(new Set(all.map((j) => j.workModel)));
+  const existingShifts = Array.from(new Set(all.map((j) => j.shift)));
+
   if (slug === "new") {
-    const all = await getAllJobs({ includeAllStatuses: true });
     return (
-      <JobEditor initialJob={makeBlankJob(all.length + 1)} isNew webAppUrl={webAppUrl} />
+      <JobEditor
+        initialJob={makeBlankJob(all.length + 1)}
+        isNew
+        webAppUrl={webAppUrl}
+        existingDepartments={existingDepartments}
+        existingHubs={existingHubs}
+        existingWorkModels={existingWorkModels}
+        existingShifts={existingShifts}
+      />
     );
   }
 
   const job = await getJobRecordBySlug(slug, { includeAllStatuses: true });
   if (!job) notFound();
 
-  return <JobEditor initialJob={job} isNew={false} webAppUrl={webAppUrl} />;
+  return (
+    <JobEditor
+      initialJob={job}
+      isNew={false}
+      webAppUrl={webAppUrl}
+      existingDepartments={existingDepartments}
+      existingHubs={existingHubs}
+      existingWorkModels={existingWorkModels}
+      existingShifts={existingShifts}
+    />
+  );
 }

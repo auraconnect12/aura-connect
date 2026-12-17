@@ -4,15 +4,22 @@ export type JobDepartment =
   | "Quality Assurance"
   | "Sales & SDR"
   | "Back-Office Ops"
-  | "Operations Leadership";
+  | "Operations Leadership"
+  | (string & {});
 
-export type JobHub = "Remote" | "UK & EMEA" | "Americas" | "APAC & Gulf";
-export type WorkModel = "On-Site" | "Hybrid" | "Remote";
+export type JobHub =
+  | "Remote"
+  | "UK & EMEA"
+  | "Americas"
+  | "APAC & Gulf"
+  | (string & {});
+export type WorkModel = "On-Site" | "Hybrid" | "Remote" | (string & {});
 export type ShiftSchedule =
   | "Day Shift"
   | "Rotational Shift"
-  | "24/7 Follow-the-Sun";
-export type JobStatus = "published" | "paused" | "closed";
+  | "24/7 Follow-the-Sun"
+  | (string & {});
+export type JobStatus = "published" | "paused" | "closed" | (string & {});
 
 export interface JobPostingRecord {
   id: string;
@@ -24,7 +31,7 @@ export interface JobPostingRecord {
   workModel: WorkModel;
   shift: ShiftSchedule;
   experienceBand: string;
-  employmentType: "Full-Time" | "Contract";
+  employmentType: "Full-Time" | "Contract" | (string & {});
   compensationRange: string;
   status: JobStatus;
   summary: string;

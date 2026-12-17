@@ -141,7 +141,19 @@ export async function saveSiteSectionAction(input: {
 
   const webSync = await triggerWebRevalidation({
     tags: ["cms:all", "cms:sections", `cms:section:${input.key}`],
-    paths: ["/", "/about", "/services", "/contact", "/security"],
+    paths: [
+      "/",
+      "/about",
+      "/services",
+      "/industries",
+      "/case-studies",
+      "/blog",
+      "/careers",
+      "/contact",
+      "/security",
+      "/capacity-planner",
+      "/status",
+    ],
   });
   revalidatePath("/sections");
   revalidatePath("/forms");

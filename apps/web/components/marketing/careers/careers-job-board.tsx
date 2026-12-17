@@ -38,6 +38,19 @@ export function CareersJobBoard({
 	const [modelFilter, setModelFilter] = React.useState<string>("all");
 	const [showTalentForm, setShowTalentForm] = React.useState(false);
 
+	const dynamicDepartments = React.useMemo(
+		() => Array.from(new Set([...departments, ...jobs.map((j) => j.department).filter(Boolean)])),
+		[departments, jobs]
+	);
+	const dynamicHubs = React.useMemo(
+		() => Array.from(new Set([...hubs, ...jobs.map((j) => j.hub).filter(Boolean)])),
+		[hubs, jobs]
+	);
+	const dynamicModels = React.useMemo(
+		() => Array.from(new Set([...WORK_MODELS, ...jobs.map((j) => j.workModel).filter(Boolean)])),
+		[jobs]
+	);
+
 	const filteredJobs = React.useMemo(() => {
 		const q = query.trim().toLowerCase();
 		return jobs.filter((job) => {
@@ -133,7 +146,7 @@ export function CareersJobBoard({
 								</SelectTrigger>
 								<SelectContent alignItemWithTrigger={false}>
 									<SelectItem value="all">All Departments</SelectItem>
-									{departments.map((dept) => (
+									{dynamicDepartments.map((dept) => (
 										<SelectItem key={dept} value={dept}>
 											{dept}
 										</SelectItem>
@@ -159,7 +172,7 @@ export function CareersJobBoard({
 								</SelectTrigger>
 								<SelectContent alignItemWithTrigger={false}>
 									<SelectItem value="all">All Regions</SelectItem>
-									{hubs.map((hub) => (
+									{dynamicHubs.map((hub) => (
 										<SelectItem key={hub} value={hub}>
 											{hub}
 										</SelectItem>
@@ -185,7 +198,7 @@ export function CareersJobBoard({
 								</SelectTrigger>
 								<SelectContent alignItemWithTrigger={false}>
 									<SelectItem value="all">All Models</SelectItem>
-									{WORK_MODELS.map((model) => (
+									{dynamicModels.map((model) => (
 										<SelectItem key={model} value={model}>
 											{model}
 										</SelectItem>
@@ -344,8 +357,8 @@ export function CareersJobBoard({
 								jobSlug="general-talent-network"
 								jobTitle="General Talent Network"
 								showDepartmentHubSelect
-								departments={departments}
-								hubs={hubs}
+								departments={dynamicDepartments}
+								hubs={dynamicHubs}
 								heading="Join Aura's Priority Talent Network"
 								subheading="Attach your CV and preferred location — hiring leads review network profiles before every new team kickoff."
 							/>

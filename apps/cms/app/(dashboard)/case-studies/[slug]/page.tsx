@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import {
   getAllCaseStudies,
+  getAllIndustries,
+  getAllServices,
   getCaseStudyRecordBySlug,
   type CaseStudyItemRecord,
 } from "@workspace/db";
@@ -47,13 +49,27 @@ export default async function CaseStudyDetailEditorPage({
     process.env.NEXT_PUBLIC_WEB_URL?.trim() ||
     "http://localhost:3000";
 
+  const [allStudies, allIndustries, allServices] = await Promise.all([
+    getAllCaseStudies({ includeUnpublished: true }),
+    getAllIndustries({ includeUnpublished: true }),
+    getAllServices({ includeUnpublished: true }),
+  ]);
+
+  const industryOptions = Array.from(
+    new Set([...allIndustries.map((i) => i.title), ...allStudies.map((s) => s.industry)])
+  );
+  const practiceOptions = Array.from(
+    new Set([...allServices.map((s) => s.title), ...allStudies.map((s) => s.practice)])
+  );
+
   if (slug === "new") {
-    const all = await getAllCaseStudies({ includeUnpublished: true });
     return (
       <CaseStudyEditor
-        initialStudy={makeBlankCaseStudy(all.length + 1)}
+        initialStudy={makeBlankCaseStudy(allStudies.length + 1)}
         isNew
         webAppUrl={webAppUrl}
+        industryOptions={industryOptions}
+        practiceOptions={practiceOptions}
       />
     );
   }
@@ -62,6 +78,12 @@ export default async function CaseStudyDetailEditorPage({
   if (!study) notFound();
 
   return (
-    <CaseStudyEditor initialStudy={study} isNew={false} webAppUrl={webAppUrl} />
+    <CaseStudyEditor
+      initialStudy={study}
+      isNew={false}
+      webAppUrl={webAppUrl}
+      industryOptions={industryOptions}
+      practiceOptions={practiceOptions}
+    />
   );
 }

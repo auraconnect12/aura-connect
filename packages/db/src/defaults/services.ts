@@ -8,7 +8,8 @@ import type {
 export type ServiceCategory =
   | "front-office"
   | "technical-data"
-  | "corporate-creative";
+  | "corporate-creative"
+  | (string & {});
 
 export interface BpoServiceRecord {
   id: string;

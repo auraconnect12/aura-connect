@@ -14,6 +14,7 @@ import {
   contactLeads,
   mediaAssets,
   playScores,
+  cmsIssueLogs,
 } from "./schema";
 import {
   DEFAULT_SITE_SECTIONS,
@@ -637,4 +638,18 @@ export async function insertPlayScore(input: {
   if (!db) return false;
   await db.insert(playScores).values(input);
   return true;
+}
+
+export async function listCmsIssueLogs() {
+  const db = getDb();
+  if (!db) return [];
+  try {
+    return await db
+      .select()
+      .from(cmsIssueLogs)
+      .orderBy(desc(cmsIssueLogs.createdAt))
+      .limit(40);
+  } catch {
+    return [];
+  }
 }

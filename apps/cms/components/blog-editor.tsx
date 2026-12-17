@@ -33,6 +33,7 @@ import { Switch } from "@workspace/ui/components/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { Textarea } from "@workspace/ui/components/textarea";
 import { toast } from "@workspace/ui/components/toast";
+import { DynamicSelectInput } from "@/components/dynamic-select-input";
 import { MediaPicker } from "@/components/media-picker";
 import { deleteBlogPostAction, upsertBlogPostAction } from "@/lib/actions";
 
@@ -40,10 +41,12 @@ export function BlogPostEditor({
   initialPost,
   isNew,
   webAppUrl,
+  existingCategories = [],
 }: {
   initialPost: BlogPostItemRecord;
   isNew: boolean;
   webAppUrl: string;
+  existingCategories?: string[];
 }) {
   const router = useRouter();
   const [form, setForm] = React.useState<BlogPostItemRecord>(initialPost);
@@ -319,22 +322,21 @@ export function BlogPostEditor({
                 </div>
                 <div className="space-y-1.5">
                   <Label>Category</Label>
-                  <Select
+                  <DynamicSelectInput
                     value={form.category}
-                    onValueChange={(v) =>
-                      v && setForm({ ...form, category: v as BlogCategory })
+                    onChange={(v) =>
+                      setForm({ ...form, category: v as BlogCategory })
                     }
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="CX Strategy">CX Strategy</SelectItem>
-                      <SelectItem value="Workforce & QA">Workforce &amp; QA</SelectItem>
-                      <SelectItem value="Compliance">Compliance</SelectItem>
-                      <SelectItem value="BPO Economics">BPO Economics</SelectItem>
-                    </SelectContent>
-                  </Select>
+                    options={[
+                      "CX Strategy",
+                      "Workforce & QA",
+                      "Compliance",
+                      "BPO Economics",
+                      "UK Accountancy",
+                      ...existingCategories,
+                    ]}
+                    placeholder="e.g. UK Accountancy or AI QA"
+                  />
                 </div>
                 <div className="space-y-1.5">
                   <Label>Visibility Status</Label>

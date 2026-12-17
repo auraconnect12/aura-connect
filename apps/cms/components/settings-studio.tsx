@@ -30,6 +30,7 @@ import { Switch } from "@workspace/ui/components/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { Textarea } from "@workspace/ui/components/textarea";
 import { toast } from "@workspace/ui/components/toast";
+import { DynamicSelectInput } from "@/components/dynamic-select-input";
 import { MediaPicker, resolveMediaPreviewUrl } from "@/components/media-picker";
 import { saveSiteSectionAction } from "@/lib/actions";
 
@@ -198,29 +199,28 @@ export function SettingsStudio({
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <Label>Header Logo Height</Label>
-                    <Select
+                    <Label>Header Logo Height (px)</Label>
+                    <DynamicSelectInput
                       value={String(settings.branding.headerLogoHeightPx)}
-                      onValueChange={(v) =>
+                      onChange={(v) =>
                         setSettings({
                           ...settings,
                           branding: {
                             ...settings.branding,
-                            headerLogoHeightPx: Number(v) || 32,
+                            headerLogoHeightPx: Math.max(16, Number(v.replace(/[^\d]/g, "")) || 32),
                           },
                         })
                       }
-                    >
-                      <SelectTrigger className="w-full">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="24">Compact (24px)</SelectItem>
-                        <SelectItem value="32">Standard (32px)</SelectItem>
-                        <SelectItem value="40">Medium (40px)</SelectItem>
-                        <SelectItem value="48">Large (48px)</SelectItem>
-                      </SelectContent>
-                    </Select>
+                      options={[
+                        { value: "24", label: "Compact (24px)" },
+                        { value: "32", label: "Standard (32px)" },
+                        { value: "40", label: "Medium (40px)" },
+                        { value: "48", label: "Large (48px)" },
+                        { value: "56", label: "Extra Large (56px)" },
+                      ]}
+                      placeholder="e.g. 44"
+                      normalizeValue={(raw) => raw.replace(/[^\d]/g, "")}
+                    />
                   </div>
                   <div className="space-y-1.5">
                     <Label>Header Alignment</Label>
@@ -276,29 +276,28 @@ export function SettingsStudio({
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <Label>Footer Logo Height</Label>
-                    <Select
+                    <Label>Footer Logo Height (px)</Label>
+                    <DynamicSelectInput
                       value={String(settings.branding.footerLogoHeightPx)}
-                      onValueChange={(v) =>
+                      onChange={(v) =>
                         setSettings({
                           ...settings,
                           branding: {
                             ...settings.branding,
-                            footerLogoHeightPx: Number(v) || 34,
+                            footerLogoHeightPx: Math.max(16, Number(v.replace(/[^\d]/g, "")) || 34),
                           },
                         })
                       }
-                    >
-                      <SelectTrigger className="w-full">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="26">Compact (26px)</SelectItem>
-                        <SelectItem value="34">Standard (34px)</SelectItem>
-                        <SelectItem value="44">Medium (44px)</SelectItem>
-                        <SelectItem value="54">Large (54px)</SelectItem>
-                      </SelectContent>
-                    </Select>
+                      options={[
+                        { value: "26", label: "Compact (26px)" },
+                        { value: "34", label: "Standard (34px)" },
+                        { value: "44", label: "Medium (44px)" },
+                        { value: "54", label: "Large (54px)" },
+                        { value: "64", label: "Extra Large (64px)" },
+                      ]}
+                      placeholder="e.g. 48"
+                      normalizeValue={(raw) => raw.replace(/[^\d]/g, "")}
+                    />
                   </div>
                   <div className="space-y-1.5">
                     <Label>Logo Alt Text</Label>

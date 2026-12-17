@@ -4,18 +4,20 @@ export type JobDepartment =
 	| "Quality Assurance"
 	| "Sales & SDR"
 	| "Back-Office Ops"
-	| "Operations Leadership";
+	| "Operations Leadership"
+	| (string & {});
 
-export type JobHub = "Remote" | "UK & EMEA" | "Americas" | "APAC & Gulf";
+export type JobHub = "Remote" | "UK & EMEA" | "Americas" | "APAC & Gulf" | (string & {});
 
-export type WorkModel = "On-Site" | "Hybrid" | "Remote";
+export type WorkModel = "On-Site" | "Hybrid" | "Remote" | (string & {});
 
 export type ShiftSchedule =
 	| "Day Shift"
 	| "Rotational Shift"
-	| "24/7 Follow-the-Sun";
+	| "24/7 Follow-the-Sun"
+	| (string & {});
 
-export type JobStatus = "published" | "paused" | "closed";
+export type JobStatus = "published" | "paused" | "closed" | (string & {});
 
 export interface JobPosting {
 	id: string;
@@ -27,7 +29,7 @@ export interface JobPosting {
 	workModel: WorkModel;
 	shift: ShiftSchedule;
 	experienceBand: string;
-	employmentType: "Full-Time" | "Contract";
+	employmentType: "Full-Time" | "Contract" | (string & {});
 	compensationRange: string;
 	status: JobStatus;
 	summary: string;
@@ -115,9 +117,10 @@ export type BlogCategory =
 	| "CX Strategy"
 	| "Workforce & QA"
 	| "Compliance"
-	| "BPO Economics";
+	| "BPO Economics"
+	| (string & {});
 
-export type PostStatus = "published" | "draft";
+export type PostStatus = "published" | "draft" | (string & {});
 
 export interface BlogPostRecord {
 	id: string;

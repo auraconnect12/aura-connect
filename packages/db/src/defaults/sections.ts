@@ -1,7 +1,16 @@
 export interface SiteSectionDefault {
   key: string;
   label: string;
-  category: "home" | "about" | "services" | "contact" | "security" | "global";
+  category:
+    | "home"
+    | "about"
+    | "services"
+    | "contact"
+    | "security"
+    | "careers"
+    | "tools"
+    | "archives"
+    | "global";
   payload: Record<string, unknown>;
 }
 
@@ -58,6 +67,13 @@ export interface HomeFaqsPayload {
 }
 
 export interface HomeExtrasPayload {
+  servicesEyebrow?: string;
+  servicesHeadline?: string;
+  servicesSubtext?: string;
+  industriesEyebrow?: string;
+  industriesHeadline?: string;
+  industriesSubtext?: string;
+  industriesCommandLabel?: string;
   engagementEyebrow: string;
   engagementHeadline: string;
   engagementSubtext: string;
@@ -67,6 +83,129 @@ export interface HomeExtrasPayload {
   testimonialsEyebrow: string;
   testimonialsHeadline: string;
   testimonialsSubtext: string;
+}
+
+export interface HomeClientLogoItem {
+  id: string;
+  name: string;
+  imageUrl: string;
+  presetKey: string;
+  showOnAbout: boolean;
+  active: boolean;
+}
+
+export interface HomeLogoCloudPayload {
+  cardHeadline: string;
+  cardDescription: string;
+  cardCtaLabel: string;
+  cardCtaHref: string;
+  aboutStripHeading: string;
+  logos: HomeClientLogoItem[];
+}
+
+export interface EngagementModelCardPayload {
+  id: string;
+  number: string;
+  badge: string;
+  title: string;
+  hook: string;
+  description: string;
+  specs: { label: string; value: string }[];
+  highlights: string[];
+  ctaText: string;
+  ctaHref: string;
+  isPrimary?: boolean;
+}
+
+export interface HomeEngagementPayload {
+  models: EngagementModelCardPayload[];
+}
+
+export interface CareersPagePayload {
+  eyebrow: string;
+  headline: string;
+  subtext: string;
+  primaryCta: string;
+  secondaryCta: string;
+  heroImage: string;
+  academyEyebrow: string;
+  academyHeadline: string;
+  academySubtext: string;
+  academyLevels: {
+    step: string;
+    title: string;
+    timeframe: string;
+    summary: string;
+  }[];
+  standardsEyebrow: string;
+  standardsHeadline: string;
+  safetyDomain: string;
+}
+
+export interface CapacityPlannerChannelPreset {
+  id: "voice" | "live-chat" | "email-tickets";
+  label: string;
+  serviceId: string;
+  handleSeconds: number;
+  acwSeconds: number;
+  concurrency: number;
+  targetSlaPct: number;
+  targetAnswerSeconds: number;
+  dailyVolume: number;
+  intervalVolume: number;
+}
+
+export interface CapacityPlannerPagePayload {
+  eyebrow: string;
+  headline: string;
+  subtext: string;
+  defaultShrinkagePct: number;
+  defaultMaxOccupancyPct: number;
+  channelPresets: CapacityPlannerChannelPreset[];
+}
+
+export interface StatusPagePayload {
+  headline: string;
+  subtext: string;
+  pillars: {
+    code: string;
+    name: string;
+    status: string;
+    redundancy: string;
+    detail: string;
+  }[];
+  continuityWindows: {
+    window: string;
+    coverage: string;
+    sla: string;
+  }[];
+  escalationTiers: {
+    severity: string;
+    scope: string;
+    ackSla: string;
+    remediation: string;
+  }[];
+}
+
+export interface RoiEstimatorPagePayload {
+  eyebrow: string;
+  headline: string;
+  subtext: string;
+  practiceRatesUsd: Record<string, number>;
+  ukAccountancyRateGbp: number;
+  ukAccountancyHourlyChargeOutGbp: number;
+}
+
+export interface ArchivesPagesPayload {
+  industriesEyebrow: string;
+  industriesHeadline: string;
+  industriesSubtext: string;
+  caseStudiesEyebrow: string;
+  caseStudiesHeadline: string;
+  caseStudiesSubtext: string;
+  blogEyebrow: string;
+  blogHeadline: string;
+  blogSubtext: string;
 }
 
 export interface AboutHeroPayload {
@@ -160,6 +299,7 @@ export interface SecurityPagePayload {
     detail: string;
   }[];
   controls: { number: string; title: string; detail: string }[];
+  procurementFaqs?: { q: string; a: string }[];
 }
 
 export interface SiteGlobalPayload {
@@ -292,6 +432,31 @@ export const DEFAULT_SITE_SECTIONS: SiteSectionDefault[] = [
     } satisfies HomeHeroPayload,
   },
   {
+    key: "home.logoCloud",
+    label: "Home Logo Cloud & Client Strip",
+    category: "home",
+    payload: {
+      cardHeadline: "Trusted by leading teams & enterprise brands worldwide",
+      cardDescription:
+        "Delivering 24/7 mission-critical customer operations, technical helpdesk, and verified enterprise compliance.",
+      cardCtaLabel: "View client outcomes",
+      cardCtaHref: "/case-studies",
+      aboutStripHeading:
+        "Trusted by operations leaders at high-growth and enterprise brands",
+      logos: [
+        { id: "logo-1", name: "Apex", imageUrl: "", presetKey: "logo01", showOnAbout: true, active: true },
+        { id: "logo-2", name: "Vertex", imageUrl: "", presetKey: "logo02", showOnAbout: true, active: true },
+        { id: "logo-3", name: "Pulse", imageUrl: "", presetKey: "logo03", showOnAbout: true, active: true },
+        { id: "logo-4", name: "Lumina", imageUrl: "", presetKey: "logo04", showOnAbout: true, active: true },
+        { id: "logo-5", name: "Strata", imageUrl: "", presetKey: "logo05", showOnAbout: true, active: true },
+        { id: "logo-6", name: "Kinetix", imageUrl: "", presetKey: "logo06", showOnAbout: false, active: true },
+        { id: "logo-7", name: "Solis", imageUrl: "", presetKey: "logo07", showOnAbout: false, active: true },
+        { id: "logo-8", name: "Meridian", imageUrl: "", presetKey: "logo08", showOnAbout: false, active: true },
+        { id: "logo-9", name: "Onyx", imageUrl: "", presetKey: "logo09", showOnAbout: false, active: true },
+      ],
+    } satisfies HomeLogoCloudPayload,
+  },
+  {
     key: "home.about",
     label: "Home Who We Are Section",
     category: "home",
@@ -360,9 +525,18 @@ export const DEFAULT_SITE_SECTIONS: SiteSectionDefault[] = [
   },
   {
     key: "home.extras",
-    label: "Home Section Headings (Engagement, Team & Reviews)",
+    label: "Home Section Headings (Services, Industries, Engagement, Team & Reviews)",
     category: "home",
     payload: {
+      servicesEyebrow: "Our Services",
+      servicesHeadline: "Services.",
+      servicesSubtext:
+        "Specialized customer experience, technical support, UK accountancy, and back-office delivery practices.",
+      industriesEyebrow: "Specialized Sectors",
+      industriesHeadline: "Precision operations built for high-stakes industries",
+      industriesSubtext:
+        "With Aura, specialized domain workflows, enterprise compliance, and dedicated team governance are unified under one accountable operations standard.",
+      industriesCommandLabel: "Aura Operations Command",
       engagementEyebrow: "Engagement Models",
       engagementHeadline: "Flexible staffing models built around your volume.",
       engagementSubtext:
@@ -376,6 +550,87 @@ export const DEFAULT_SITE_SECTIONS: SiteSectionDefault[] = [
       testimonialsSubtext:
         "See how fast-growing fintech, SaaS, healthcare, and e-commerce brands clear backlogs, hold strict SLAs, and raise customer satisfaction with Aura.",
     } satisfies HomeExtrasPayload,
+  },
+  {
+    key: "home.engagement",
+    label: "Home Engagement Model Cards",
+    category: "home",
+    payload: {
+      models: [
+        {
+          id: "dedicated",
+          number: "01",
+          badge: "Exclusive Capacity",
+          title: "Dedicated Teams",
+          hook: "100% full-time specialists tailored exclusively to your brand.",
+          description:
+            "Built for growing businesses and established enterprises that need full brand immersion, direct helpdesk workflows, and hands-on team leadership.",
+          specs: [
+            { label: "Commitment", value: "100% Dedicated FTEs" },
+            { label: "Management", value: "Dedicated Team Lead & QA Coach" },
+            { label: "Integration", value: "Native CRM & Helpdesk" },
+            { label: "Structure", value: "Predictable monthly retainer" },
+            { label: "Ramp-Up Time", value: "14 days to go-live" },
+          ],
+          highlights: [
+            "Zero client-sharing — agents work exclusively for your brand",
+            "Weekly QA reviews & clear executive performance scorecards",
+            "Flexible growth: add +5 to +50 specialists as volume grows",
+          ],
+          ctaText: "Scope a dedicated team",
+          ctaHref: "/contact?model=dedicated",
+          isPrimary: true,
+        },
+        {
+          id: "shared",
+          number: "02",
+          badge: "Flexible Multi-Client",
+          title: "Shared Operations",
+          hook: "Trained specialists covering peak surges, weekends, and after-hours queues.",
+          description:
+            "Ideal for seasonal demand spikes, overnight inquiries, and 24/7 customer coverage without paying for idle full-time seats during quiet hours.",
+          specs: [
+            { label: "Commitment", value: "Shared / Fractional Capacity" },
+            { label: "Availability", value: "24/7/365 Omnichannel" },
+            { label: "Supervision", value: "Assigned QA & shift leads" },
+            { label: "Structure", value: "Flexible monthly allocation" },
+            { label: "Ramp-Up Time", value: "Rapid 5–7 day onboarding" },
+          ],
+          highlights: [
+            "Contractual sub-60s live response SLAs across channels",
+            "Pay only for active support hours and resolved queues",
+            "Clean daily shift handovers back to your daytime staff",
+          ],
+          ctaText: "Explore shared plans",
+          ctaHref: "/contact?model=shared",
+          isPrimary: false,
+        },
+        {
+          id: "project",
+          number: "03",
+          badge: "Fixed Outcome Sprint",
+          title: "Project-Based",
+          hook: "Focused short-term operations sprints with clear deliverables.",
+          description:
+            "Time-bound initiatives led by experienced operators — from clearing ticket backlogs and catalog audits to data cleanup and CRM migrations.",
+          specs: [
+            { label: "Commitment", value: "Dedicated project team" },
+            { label: "Scope", value: "Clear SOW & accuracy targets" },
+            { label: "Deliverables", value: "Verified data & process docs" },
+            { label: "Structure", value: "Fixed-scope milestone billing" },
+            { label: "Duration", value: "2 to 12 week engagements" },
+          ],
+          highlights: [
+            "Zero multi-quarter commitment or ongoing overhead",
+            "Supervised by seasoned Quality Assurance & project leads",
+            "Transition smoothly into an ongoing team after completion",
+          ],
+          ctaText: "Discuss project sprint",
+          ctaHref: "/contact?model=project",
+          isPrimary: false,
+        },
+      ],
+    } satisfies HomeEngagementPayload,
   },
   {
     key: "home.faqs",
@@ -746,7 +1001,251 @@ export const DEFAULT_SITE_SECTIONS: SiteSectionDefault[] = [
             "Dual-carrier fiber internet, automatic backup power, and cross-regional shift continuity across Americas, UK/EMEA, and APAC hours.",
         },
       ],
+      procurementFaqs: [
+        {
+          q: "Can Aura operate strictly inside our existing VPN, SSO, and virtual desktop environment?",
+          a: "Yes. Every dedicated team can work natively inside your enterprise identity provider, Citrix/VDI workspace, or IP-restricted admin portal so raw customer data never resides on local Aura endpoints.",
+        },
+        {
+          q: "Do you provide redacted SOC-2 Type II reports and penetration summaries before contract signing?",
+          a: "Yes. Under mutual NDA, enterprise security and procurement committees receive our latest SOC-2 Type II bridge letter, ISO 27001 certificate, and annual network penetration executive summary within 24 hours.",
+        },
+        {
+          q: "How are remote roles secured compared to on-site clean-desk teams?",
+          a: "High-compliance financial (PCI-DSS) and clinical (HIPAA) queues run exclusively inside Aura's physical badge-restricted delivery wings. Eligible remote roles operate on locked company-managed hardware with hardware MFA and full endpoint telemetry.",
+        },
+        {
+          q: "What happens if an operational hub experiences regional weather or ISP disruption?",
+          a: "Because every core account has pre-mapped escalation SOPs across secondary hubs, traffic reroutes immediately to unaffected regional shifts under dual-ISP redundancy with zero interruption to contractual response SLAs.",
+        },
+      ],
     } satisfies SecurityPagePayload,
+  },
+  {
+    key: "careers.page",
+    label: "Careers Hero, Academy & Standards",
+    category: "careers",
+    payload: {
+      eyebrow: "Global Careers",
+      headline: "Build your career inside teams engineered to last.",
+      subtext:
+        "Join dedicated customer care specialists, Tier-2 engineers, QA coaches, and operations leads working across UK & EMEA, Americas, APAC & Gulf, and remote cohorts.",
+      primaryCta: "Explore Open Positions",
+      secondaryCta: "How We Hire",
+      heroImage:
+        "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1000&q=80",
+      academyEyebrow: "Aura Academy",
+      academyHeadline: "A clear trajectory from first queue to leadership.",
+      academySubtext:
+        "Ninety-four percent of our Team Leads and QA Coaches began on a frontline team. Promotion criteria are documented, metric-backed, and reviewed quarterly.",
+      academyLevels: [
+        {
+          step: "01 // FOUNDATION",
+          title: "Certified Specialist",
+          timeframe: "Month 0 – 6",
+          summary:
+            "Three weeks of paid Aura Academy training covering client brand voice, product knowledge, and sandbox QA certification before touching a live customer queue.",
+        },
+        {
+          step: "02 // MASTERY",
+          title: "Senior / Subject Matter Expert",
+          timeframe: "Month 6 – 12",
+          summary:
+            "Escalation tier ownership, macro authoring, and peer shadowing for incoming Academy cohorts with elevated KPI bonus eligibility.",
+        },
+        {
+          step: "03 // GOVERNANCE",
+          title: "QA & Training Coach",
+          timeframe: "Year 1 – 2",
+          summary:
+            "Run weekly double-blind scorecard calibrations with partner operations directors and lead Academy onboarding classes across shifts.",
+        },
+        {
+          step: "04 // LEADERSHIP",
+          title: "Operations Team Lead",
+          timeframe: "Year 2+",
+          summary:
+            "Direct 15–50 FTE client delivery teams across timezones, present weekly executive SLA reviews, and mentor future team leads.",
+        },
+      ],
+      standardsEyebrow: "Standards & Verification",
+      standardsHeadline: "Fair pay, clear growth, and candidate safety.",
+      safetyDomain: "@auraconnectbpo.com",
+    } satisfies CareersPagePayload,
+  },
+  {
+    key: "tools.capacityPlanner",
+    label: "Erlang-C Capacity Planner Config",
+    category: "tools",
+    payload: {
+      eyebrow: "Workforce Engineering · Erlang-C",
+      headline: "Erlang-C Capacity & Shift Planner.",
+      subtext:
+        "Model exact seated agents, shrinkage-adjusted FTEs, average speed of answer, and hourly staffing curves using genuine telecommunications Erlang-C queuing math.",
+      defaultShrinkagePct: 25,
+      defaultMaxOccupancyPct: 85,
+      channelPresets: [
+        {
+          id: "voice",
+          label: "Inbound Voice",
+          serviceId: "customer-experience",
+          handleSeconds: 240,
+          acwSeconds: 60,
+          concurrency: 1,
+          targetSlaPct: 80,
+          targetAnswerSeconds: 20,
+          dailyVolume: 900,
+          intervalVolume: 120,
+        },
+        {
+          id: "live-chat",
+          label: "Live Chat",
+          serviceId: "customer-experience",
+          handleSeconds: 360,
+          acwSeconds: 45,
+          concurrency: 2,
+          targetSlaPct: 85,
+          targetAnswerSeconds: 30,
+          dailyVolume: 1400,
+          intervalVolume: 160,
+        },
+        {
+          id: "email-tickets",
+          label: "Tier-2 Tech / Tickets",
+          serviceId: "technical-support",
+          handleSeconds: 540,
+          acwSeconds: 90,
+          concurrency: 1,
+          targetSlaPct: 90,
+          targetAnswerSeconds: 180,
+          dailyVolume: 450,
+          intervalVolume: 65,
+        },
+      ],
+    } satisfies CapacityPlannerPagePayload,
+  },
+  {
+    key: "tools.status",
+    label: "Operations Continuity & SLA Status",
+    category: "tools",
+    payload: {
+      headline: "Operations continuity, SLA governance & redundancy standards.",
+      subtext:
+        "How Aura maintains continuous 24/7 customer operations, dual-carrier connectivity, and contractual SLA response guarantees—without black-box reporting.",
+      pillars: [
+        {
+          code: "01 // VOICE & TELEPHONY",
+          name: "Omnichannel Voice & SIP Trunking",
+          status: "Operational",
+          redundancy: "Dual-Carrier Failover · Sub-25s Answer Target",
+          detail:
+            "Direct cloud CCaaS integration (Genesys, Talkdesk, Amazon Connect, Aircall) with automatic carrier rerouting and zero-recording PCI pause-and-resume controls.",
+        },
+        {
+          code: "02 // WORKSPACE & ACCESS",
+          name: "Zero-Trust VDI & Identity Gateways",
+          status: "Operational",
+          redundancy: "SSO / FIDO2 MFA · IP-Allowlisted Tunnels",
+          detail:
+            "Hardware-locked thin clients and managed endpoints operating inside client Citrix/AWS WorkSpaces or SAML SSO sessions with disabled USB and clipboard export.",
+        },
+        {
+          code: "03 // FINANCE & ACCOUNTANCY",
+          name: "UK Accountancy & Back-Office Ledgers",
+          status: "Operational",
+          redundancy: "UK GDPR · Dual-Review Working Paper Control",
+          detail:
+            "Dedicated MTD VAT, FRS 102/105, CT600, SA100, and PAYE/RTI delivery operating natively inside client cloud ledgers with zero local document caching.",
+        },
+        {
+          code: "04 // QA & TELEMETRY",
+          name: "Weekly Calibration & SLA Reporting",
+          status: "Operational",
+          redundancy: "99.4% Audited Adherence · Weekly WBR Cadence",
+          detail:
+            "Double-blind QA scorecards, interval adherence tracking, and structured shift handover logs keeping SLA visibility transparent across every shift.",
+        },
+      ],
+      continuityWindows: [
+        {
+          window: "00:00 – 08:00 UTC",
+          coverage: "APAC & Gulf Primary Coverage",
+          sla: "Live Tier-1/2 + Overnight US Overflow",
+        },
+        {
+          window: "08:00 – 16:00 UTC",
+          coverage: "UK & EMEA Business Window",
+          sla: "UK Accountancy, Fintech & Multilingual CX",
+        },
+        {
+          window: "16:00 – 24:00 UTC",
+          coverage: "Americas Business Window",
+          sla: "North American Voice, SDR & SaaS Escalations",
+        },
+      ],
+      escalationTiers: [
+        {
+          severity: "P1 // CRITICAL",
+          scope: "Queue outage, carrier disruption, or suspected security anomaly",
+          ackSla: "< 15 minutes",
+          remediation: "Immediate shift failover activation & executive client notice",
+        },
+        {
+          severity: "P2 // HIGH",
+          scope: "Unexpected >35% volume spike or localized ISP degradation",
+          ackSla: "< 30 minutes",
+          remediation: "Backup ISP switch + cross-trained reserve pod reallocation",
+        },
+        {
+          severity: "P3 // STANDARD",
+          scope: "Macro variance, workflow SOP clarification, or tooling permission request",
+          ackSla: "< 4 hours",
+          remediation: "QA Lead calibration update & shift-wide brief within 24 hours",
+        },
+      ],
+    } satisfies StatusPagePayload,
+  },
+  {
+    key: "tools.roiEstimator",
+    label: "ROI Cost Calculator & Practice Benchmarks",
+    category: "tools",
+    payload: {
+      eyebrow: "Unit Economics & ROI Modeler",
+      headline: "Compare local fully-loaded hiring against dedicated Aura teams.",
+      subtext:
+        "Model statutory employer taxes, benefits, overhead, night-shift differentials, and concurrent coverage across USD, GBP, EUR, CAD, AUD, and AED.",
+      practiceRatesUsd: {
+        "customer-experience": 1850,
+        "lead-generation": 2100,
+        "technical-support": 2450,
+        "back-office-operations": 1750,
+        "finance-operations": 2250,
+        "hr-business-support": 1950,
+        "digital-creative": 2350,
+        "uk-accountancy": 2200,
+      },
+      ukAccountancyRateGbp: 1750,
+      ukAccountancyHourlyChargeOutGbp: 75,
+    } satisfies RoiEstimatorPagePayload,
+  },
+  {
+    key: "archives.pages",
+    label: "Industries, Case Studies & Blog Headers",
+    category: "archives",
+    payload: {
+      industriesEyebrow: "Specialized Sectors",
+      industriesHeadline: "Dedicated workflows calibrated to regulated industries.",
+      industriesSubtext:
+        "Compliance-trained delivery pods tailored to the tooling, SLAs, and customer expectations of your sector.",
+      caseStudiesEyebrow: "Verified Client Outcomes",
+      caseStudiesHeadline: "Measured SLA performance across live BPO programs.",
+      caseStudiesSubtext:
+        "Explore audited resolution lifts, backlog turnarounds, and operating cost savings achieved with Aura teams.",
+      blogEyebrow: "Operational Insights",
+      blogHeadline: "Field notes on customer operations, QA governance, and global scale.",
+      blogSubtext:
+        "Practical playbooks authored by the operations directors running Aura's dedicated delivery teams across Americas, UK/EMEA, and APAC timezones.",
+    } satisfies ArchivesPagesPayload,
   },
   {
     key: "site.global",

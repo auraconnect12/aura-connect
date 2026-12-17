@@ -211,9 +211,24 @@ export function ServicesCatalogSection({
 		? remainingServices.slice(0, -1)
 		: remainingServices;
 
+	const dynamicCategories = React.useMemo(() => {
+		const map = new Map<string, string>();
+		for (const base of FILTER_CATEGORIES) {
+			if (catalog.some((s) => s.category === base.value)) {
+				map.set(base.value, base.label);
+			}
+		}
+		for (const s of catalog) {
+			if (s.category && !map.has(s.category)) {
+				map.set(s.category, s.categoryLabel || s.category);
+			}
+		}
+		return Array.from(map.entries()).map(([value, label]) => ({ value, label }));
+	}, [catalog]);
+
 	const filterTabs: { value: FilterValue; label: string }[] = [
 		{ value: "all", label: `All Practices (${String(catalog.length).padStart(2, "0")})` },
-		...FILTER_CATEGORIES,
+		...dynamicCategories,
 	];
 
 	return (

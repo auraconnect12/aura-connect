@@ -1,11 +1,16 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowDown01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import type { CareersPagePayload } from "@workspace/db";
 
 interface CareersHeroSectionProps {
 	openRolesCount: number;
+	content?: CareersPagePayload;
 }
 
-export function CareersHeroSection({ openRolesCount }: CareersHeroSectionProps) {
+export function CareersHeroSection({
+	openRolesCount,
+	content,
+}: CareersHeroSectionProps) {
 	const formattedCount = String(openRolesCount).padStart(2, "0");
 
 	const benchmarks = [
@@ -23,17 +28,16 @@ export function CareersHeroSection({ openRolesCount }: CareersHeroSectionProps) 
 					{/* Left Column: Typography & Actions */}
 					<div className="lg:col-span-7 flex flex-col items-start">
 						<span className="font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-forest-surface mb-4 block">
-							Global Careers
+							{content?.eyebrow || "Global Careers"}
 						</span>
 
 						<h1 className="text-3xl sm:text-4xl lg:text-[2.7rem] xl:text-[2.95rem] font-bold font-heading tracking-[-0.005em] text-foreground leading-[1.18] mb-6 max-w-2xl">
-							Build your career inside teams engineered to last.
+							{content?.headline || "Build your career inside teams engineered to last."}
 						</h1>
 
 						<p className="text-base sm:text-lg lg:text-xl text-muted-foreground leading-relaxed max-w-xl mb-8 sm:mb-10 font-normal">
-							Join dedicated customer care specialists, Tier-2 engineers, QA coaches, and
-							operations leads working across UK &amp; EMEA, Americas, APAC &amp; Gulf, and
-							remote cohorts.
+							{content?.subtext ||
+								"Join dedicated customer care specialists, Tier-2 engineers, QA coaches, and operations leads working across UK & EMEA, Americas, APAC & Gulf, and remote cohorts."}
 						</p>
 
 						<div className="flex flex-wrap items-center gap-3.5 w-full sm:w-auto">
@@ -41,7 +45,7 @@ export function CareersHeroSection({ openRolesCount }: CareersHeroSectionProps) 
 								href="#open-positions"
 								className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3.5 text-sm sm:text-base font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary-hover active:translate-y-px"
 							>
-								<span>Explore Open Positions</span>
+								<span>{content?.primaryCta || "Explore Open Positions"}</span>
 								<HugeiconsIcon
 									icon={ArrowDown01Icon}
 									strokeWidth={2}
@@ -52,7 +56,7 @@ export function CareersHeroSection({ openRolesCount }: CareersHeroSectionProps) 
 								href="#hiring-process"
 								className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-border bg-background px-6 py-3.5 text-sm sm:text-base font-medium text-foreground transition-colors hover:bg-muted active:translate-y-px"
 							>
-								<span>How We Hire</span>
+								<span>{content?.secondaryCta || "How We Hire"}</span>
 								<HugeiconsIcon
 									icon={ArrowRight01Icon}
 									strokeWidth={2}
@@ -68,7 +72,10 @@ export function CareersHeroSection({ openRolesCount }: CareersHeroSectionProps) 
 							<div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
 								{/* eslint-disable-next-line @next/next/no-img-element */}
 								<img
-									src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=1200&q=80"
+									src={
+										content?.heroImage ||
+										"https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=1200&q=80"
+									}
 									alt="Aura operations specialists collaborating across teams"
 									className="h-full w-full object-cover object-center"
 								/>

@@ -28,7 +28,13 @@ const UK_ROLE_PRESETS = [
 	{ id: "bookkeeper", label: "£29,000/yr — UK Bookkeeper & PAYE/RTI Specialist", salary: 29000 },
 ] as const;
 
-export function UkAccountancyModeler() {
+export function UkAccountancyModeler({
+	defaultAuraMonthlyGbp = 1750,
+	defaultChargeOutRateGbp = 75,
+}: {
+	defaultAuraMonthlyGbp?: number;
+	defaultChargeOutRateGbp?: number;
+}) {
 	const [bookkeepingClients, setBookkeepingClients] = React.useState(25);
 	const [hrsPerBookkeepingMonth, setHrsPerBookkeepingMonth] = React.useState(3.0);
 	const [vatClients, setVatClients] = React.useState(50);
@@ -43,8 +49,12 @@ export function UkAccountancyModeler() {
 	const [salaryPreset, setSalaryPreset] = React.useState<string>("semi-senior");
 	const [ukOnshoreSalaryGbp, setUkOnshoreSalaryGbp] = React.useState(35000);
 	const [ukPracticeOverheadMonthlyGbp, setUkPracticeOverheadMonthlyGbp] = React.useState(250);
-	const [auraAccountancyMonthlyGbp, setAuraAccountancyMonthlyGbp] = React.useState(1725);
-	const [chargeOutRateGbp, setChargeOutRateGbp] = React.useState(85);
+	const [auraAccountancyMonthlyGbp, setAuraAccountancyMonthlyGbp] = React.useState(
+		defaultAuraMonthlyGbp
+	);
+	const [chargeOutRateGbp, setChargeOutRateGbp] = React.useState(
+		defaultChargeOutRateGbp
+	);
 	const [showAdvancedHours, setShowAdvancedHours] = React.useState(false);
 	const [copied, setCopied] = React.useState(false);
 

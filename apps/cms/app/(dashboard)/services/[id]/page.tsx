@@ -70,13 +70,19 @@ export default async function ServiceDetailEditorPage({
     process.env.NEXT_PUBLIC_WEB_URL?.trim() ||
     "http://localhost:3000";
 
+  const all = await getAllServices({ includeUnpublished: true });
+  const existingCategories = all.map((s) => ({
+    value: s.category,
+    label: s.categoryLabel,
+  }));
+
   if (id === "new") {
-    const all = await getAllServices({ includeUnpublished: true });
     return (
       <ServiceEditor
         initialService={makeBlankService(all.length + 1)}
         isNew
         webAppUrl={webAppUrl}
+        existingCategories={existingCategories}
       />
     );
   }
@@ -85,6 +91,11 @@ export default async function ServiceDetailEditorPage({
   if (!service) notFound();
 
   return (
-    <ServiceEditor initialService={service} isNew={false} webAppUrl={webAppUrl} />
+    <ServiceEditor
+      initialService={service}
+      isNew={false}
+      webAppUrl={webAppUrl}
+      existingCategories={existingCategories}
+    />
   );
 }

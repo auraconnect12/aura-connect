@@ -4,9 +4,10 @@ export type BlogCategory =
   | "CX Strategy"
   | "Workforce & QA"
   | "Compliance"
-  | "BPO Economics";
+  | "BPO Economics"
+  | (string & {});
 
-export type PostStatus = "published" | "draft";
+export type PostStatus = "published" | "draft" | (string & {});
 
 export interface BlogPostItemRecord {
   id: string;

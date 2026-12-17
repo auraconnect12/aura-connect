@@ -17,7 +17,11 @@ import {
 	type AboutHeroPayload,
 	type HomeCtaPayload,
 } from "@/lib/cms/server";
-import type { AboutStoryPayload, SiteSettingsPayload } from "@workspace/db";
+import type {
+	AboutStoryPayload,
+	HomeLogoCloudPayload,
+	SiteSettingsPayload,
+} from "@workspace/db";
 
 export const metadata = {
 	title: "About Us | Aura BPO",
@@ -26,10 +30,11 @@ export const metadata = {
 };
 
 export default async function AboutPage() {
-	const [aboutHero, aboutStory, cta, teamMembers, testimonials, settings] =
+	const [aboutHero, aboutStory, logoCloud, cta, teamMembers, testimonials, settings] =
 		await Promise.all([
 			getCachedSection<AboutHeroPayload>("about.hero"),
 			getCachedSection<AboutStoryPayload>("about.story"),
+			getCachedSection<HomeLogoCloudPayload>("home.logoCloud"),
 			getCachedSection<HomeCtaPayload>("home.cta"),
 			getCachedTeamMembers(),
 			getCachedTestimonials(),
@@ -57,7 +62,7 @@ export default async function AboutPage() {
 			)}
 
 			{/* Section 2: Client proof strip */}
-			{vis?.clients !== false && <AboutClientsSection />}
+			{vis?.clients !== false && <AboutClientsSection content={logoCloud} />}
 
 			{/* Section 3: Our story & operating model */}
 			{vis?.mission !== false && <AboutMissionSection content={aboutStory} />}

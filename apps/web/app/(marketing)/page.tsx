@@ -10,14 +10,22 @@ import { TeamSection } from "@/components/marketing/home/team-section";
 import { TestimonialsSection } from "@/components/marketing/home/testimonials-section";
 import { FaqSection } from "@/components/marketing/home/faq-section";
 import { CtaSection } from "@/components/marketing/home/cta-section";
-import type { HomeExtrasPayload, HomeFaqsPayload, SiteSettingsPayload } from "@workspace/db";
+import type {
+	HomeEngagementPayload,
+	HomeExtrasPayload,
+	HomeFaqsPayload,
+	HomeLogoCloudPayload,
+	SiteSettingsPayload,
+} from "@workspace/db";
 import { getCachedSection, getHomePageCmsData } from "@/lib/cms/server";
 // import { ServicesSection } from "@/components/marketing/home/services-section";
 
 export default async function HomePage() {
-	const [homeData, extras, faqs, settings] = await Promise.all([
+	const [homeData, logoCloud, extras, engagement, faqs, settings] = await Promise.all([
 		getHomePageCmsData(),
+		getCachedSection<HomeLogoCloudPayload>("home.logoCloud"),
 		getCachedSection<HomeExtrasPayload>("home.extras"),
+		getCachedSection<HomeEngagementPayload>("home.engagement"),
 		getCachedSection<HomeFaqsPayload>("home.faqs"),
 		getCachedSection<SiteSettingsPayload>("site.settings"),
 	]);
@@ -45,25 +53,38 @@ export default async function HomePage() {
 				))}
 
 			{/* Section 2: Logo Cloud (Trusted by teams & companies) */}
-			{vis?.logoCloud !== false && <LogoCloudSection />}
+			{vis?.logoCloud !== false && <LogoCloudSection content={logoCloud} />}
 
 			{/* Section 3: About Us (Company Narrative, Value Pillars & Global Talent) */}
 			{vis?.about !== false && <AboutSection content={about} />}
 
 			{/* Section 4: Services Carousel Slider (Active) */}
 			{vis?.services !== false && (
-				<ServicesCarouselSection services={carouselServices} />
+				<ServicesCarouselSection
+					services={carouselServices}
+					eyebrow={extras.servicesEyebrow}
+					headline={extras.servicesHeadline}
+					subtext={extras.servicesSubtext}
+				/>
 			)}
 
 			{/* Section 5: How It Works (Dark On-Scroll Expanding Section) */}
 			{vis?.howItWorks !== false && <HowItWorksSection content={howItWorks} />}
 
 			{/* Section 6: Industries Node Tree Architecture */}
-			{vis?.industries !== false && <IndustriesSection />}
+			{vis?.industries !== false && (
+				<IndustriesSection
+					eyebrow={extras.industriesEyebrow}
+					headline={extras.industriesHeadline}
+					subtext={extras.industriesSubtext}
+					commandLabel={extras.industriesCommandLabel}
+				/>
+			)}
 
 			{/* Section 7: Engagement Models (Edge-to-Edge Dark Hairline Grid) */}
 			{vis?.engagementModels !== false && (
 				<EngagementModelsSection
+					models={engagement?.models}
 					content={{
 						eyebrow: extras.engagementEyebrow,
 						headline: extras.engagementHeadline,

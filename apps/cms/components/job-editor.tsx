@@ -38,6 +38,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { Textarea } from "@workspace/ui/components/textarea";
 import { toast } from "@workspace/ui/components/toast";
+import { DynamicSelectInput } from "@/components/dynamic-select-input";
 import { deleteJobAction, upsertJobAction } from "@/lib/actions";
 
 function ArrayListEditor({
@@ -100,10 +101,18 @@ export function JobEditor({
   initialJob,
   isNew,
   webAppUrl,
+  existingDepartments = [],
+  existingHubs = [],
+  existingWorkModels = [],
+  existingShifts = [],
 }: {
   initialJob: JobPostingRecord;
   isNew: boolean;
   webAppUrl: string;
+  existingDepartments?: string[];
+  existingHubs?: string[];
+  existingWorkModels?: string[];
+  existingShifts?: string[];
 }) {
   const router = useRouter();
   const [form, setForm] = React.useState<JobPostingRecord>(initialJob);
@@ -243,59 +252,50 @@ export function JobEditor({
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="space-y-1.5">
                   <Label>Department</Label>
-                  <Select
+                  <DynamicSelectInput
                     value={form.department}
-                    onValueChange={(v) =>
-                      v && setForm({ ...form, department: v as JobDepartment })
+                    onChange={(v) =>
+                      setForm({ ...form, department: v as JobDepartment })
                     }
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Customer Experience">Customer Experience</SelectItem>
-                      <SelectItem value="Technical Support">Technical Support</SelectItem>
-                      <SelectItem value="Quality Assurance">Quality Assurance</SelectItem>
-                      <SelectItem value="Sales & SDR">Sales &amp; SDR</SelectItem>
-                      <SelectItem value="Back-Office Ops">Back-Office Ops</SelectItem>
-                      <SelectItem value="Operations Leadership">Operations Leadership</SelectItem>
-                    </SelectContent>
-                  </Select>
+                    options={[
+                      "Customer Experience",
+                      "Technical Support",
+                      "Quality Assurance",
+                      "Sales & SDR",
+                      "Back-Office Ops",
+                      "UK Accountancy",
+                      "Operations Leadership",
+                      ...existingDepartments,
+                    ]}
+                    placeholder="e.g. UK Accountancy"
+                  />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Region / Shift Track</Label>
-                  <Select
+                  <Label>Region / Location</Label>
+                  <DynamicSelectInput
                     value={form.hub}
-                    onValueChange={(v) => v && setForm({ ...form, hub: v as JobHub })}
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Remote">Remote</SelectItem>
-                      <SelectItem value="UK & EMEA">UK &amp; EMEA</SelectItem>
-                      <SelectItem value="Americas">Americas</SelectItem>
-                      <SelectItem value="APAC & Gulf">APAC &amp; Gulf</SelectItem>
-                    </SelectContent>
-                  </Select>
+                    onChange={(v) => setForm({ ...form, hub: v as JobHub })}
+                    options={[
+                      "Remote",
+                      "UK & EMEA",
+                      "Americas",
+                      "APAC & Gulf",
+                      "DHA Lahore",
+                      ...existingHubs,
+                    ]}
+                    placeholder="e.g. DHA Lahore or London"
+                  />
                 </div>
                 <div className="space-y-1.5">
                   <Label>Work Model</Label>
-                  <Select
+                  <DynamicSelectInput
                     value={form.workModel}
-                    onValueChange={(v) =>
-                      v && setForm({ ...form, workModel: v as WorkModel })
+                    onChange={(v) =>
+                      setForm({ ...form, workModel: v as WorkModel })
                     }
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="On-Site">On-Site</SelectItem>
-                      <SelectItem value="Hybrid">Hybrid</SelectItem>
-                      <SelectItem value="Remote">Remote</SelectItem>
-                    </SelectContent>
-                  </Select>
+                    options={["On-Site", "Hybrid", "Remote", ...existingWorkModels]}
+                    placeholder="e.g. Flexible Hybrid"
+                  />
                 </div>
                 <div className="space-y-1.5">
                   <Label>Status</Label>
@@ -318,29 +318,35 @@ export function JobEditor({
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
                 <div className="space-y-1.5">
                   <Label>Shift Schedule</Label>
-                  <Select
+                  <DynamicSelectInput
                     value={form.shift}
-                    onValueChange={(v) =>
-                      v && setForm({ ...form, shift: v as ShiftSchedule })
+                    onChange={(v) =>
+                      setForm({ ...form, shift: v as ShiftSchedule })
                     }
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Day Shift">Day Shift</SelectItem>
-                      <SelectItem value="Rotational Shift">Rotational Shift</SelectItem>
-                      <SelectItem value="24/7 Follow-the-Sun">24/7 Follow-the-Sun</SelectItem>
-                    </SelectContent>
-                  </Select>
+                    options={[
+                      "Day Shift",
+                      "Night Shift",
+                      "Evening / UK Shift",
+                      "Rotational Shift",
+                      "24/7 Follow-the-Sun",
+                      ...existingShifts,
+                    ]}
+                    placeholder="e.g. UK Morning (1 PM - 10 PM)"
+                  />
                 </div>
                 <div className="space-y-1.5">
                   <Label>Experience Band</Label>
-                  <Input
+                  <DynamicSelectInput
                     value={form.experienceBand}
-                    onChange={(e) =>
-                      setForm({ ...form, experienceBand: e.target.value })
-                    }
+                    onChange={(v) => setForm({ ...form, experienceBand: v })}
+                    options={[
+                      "Entry Level (0–1 Yr)",
+                      "1–2 Years",
+                      "2–4 Years",
+                      "3–5 Years",
+                      "5+ Years",
+                    ]}
+                    placeholder="e.g. 2+ Years"
                   />
                 </div>
                 <div className="space-y-1.5">

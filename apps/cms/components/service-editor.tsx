@@ -22,21 +22,15 @@ import {
 } from "@workspace/ui/components/card";
 import { Input } from "@workspace/ui/components/input";
 import { Label } from "@workspace/ui/components/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@workspace/ui/components/select";
 import { Switch } from "@workspace/ui/components/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { Textarea } from "@workspace/ui/components/textarea";
 import { toast } from "@workspace/ui/components/toast";
+import { DynamicSelectInput } from "@/components/dynamic-select-input";
 import { MediaPicker } from "@/components/media-picker";
 import { deleteServiceAction, upsertServiceAction } from "@/lib/actions";
 
-const CATEGORY_MAP: Record<ServiceCategory, string> = {
+const CATEGORY_MAP: Record<string, string> = {
   "front-office": "Front-Office & Growth",
   "technical-data": "Technical & Data",
   "corporate-creative": "Corporate & Creative",
@@ -46,24 +40,43 @@ export function ServiceEditor({
   initialService,
   isNew,
   webAppUrl,
+  existingCategories = [],
 }: {
   initialService: BpoServiceRecord;
   isNew: boolean;
   webAppUrl: string;
+  existingCategories?: { value: string; label: string }[];
 }) {
   const router = useRouter();
   const [form, setForm] = React.useState<BpoServiceRecord>(initialService);
   const [saving, setSaving] = React.useState(false);
+
+  const categoryOptions = React.useMemo(() => {
+    const base = [
+      { value: "front-office", label: "Front-Office & Growth" },
+      { value: "technical-data", label: "Technical & Data" },
+      { value: "corporate-creative", label: "Corporate & Creative" },
+      ...existingCategories,
+    ];
+    return base;
+  }, [existingCategories]);
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
     try {
       const slug = form.id.trim();
+      const catKey =
+        form.category.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-") ||
+        "front-office";
       const payload: BpoServiceRecord = {
         ...form,
         id: slug,
-        categoryLabel: CATEGORY_MAP[form.category],
+        category: catKey as ServiceCategory,
+        categoryLabel:
+          form.categoryLabel.trim() ||
+          CATEGORY_MAP[catKey] ||
+          form.category,
         link: form.link.trim() || `/services/${slug}`,
         contactHref: form.contactHref.trim() || `/contact?service=${slug}`,
         deliverables: form.deliverables.map((s) => s.trim()).filter(Boolean),
@@ -188,28 +201,31 @@ export function ServiceEditor({
                     onChange={(e) => setForm({ ...form, number: e.target.value })}
                   />
                 </div>
-                <div className="space-y-1.5 sm:col-span-2">
-                  <Label>Category Group</Label>
-                  <Select
+                <div className="space-y-1.5">
+                  <Label>Category Key</Label>
+                  <DynamicSelectInput
                     value={form.category}
-                    onValueChange={(v) =>
-                      v &&
+                    onChange={(v) => {
+                      const matched = categoryOptions.find((o) => o.value === v);
                       setForm({
                         ...form,
                         category: v as ServiceCategory,
-                        categoryLabel: CATEGORY_MAP[v as ServiceCategory],
-                      })
+                        categoryLabel: matched?.label || CATEGORY_MAP[v] || form.categoryLabel || v,
+                      });
+                    }}
+                    options={categoryOptions}
+                    placeholder="e.g. compliance-audit"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Category Display Label</Label>
+                  <Input
+                    value={form.categoryLabel}
+                    onChange={(e) =>
+                      setForm({ ...form, categoryLabel: e.target.value })
                     }
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="front-office">Front-Office &amp; Growth</SelectItem>
-                      <SelectItem value="technical-data">Technical &amp; Data</SelectItem>
-                      <SelectItem value="corporate-creative">Corporate &amp; Creative</SelectItem>
-                    </SelectContent>
-                  </Select>
+                    placeholder="e.g. Compliance & Audit"
+                  />
                 </div>
               </div>
 

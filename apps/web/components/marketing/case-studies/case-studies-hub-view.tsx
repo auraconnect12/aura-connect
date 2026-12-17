@@ -22,11 +22,21 @@ import {
 import { CtaSection } from "@/components/marketing/home/cta-section";
 import type { CaseStudyRecord } from "@/lib/cms/types";
 
-interface CaseStudiesHubViewProps {
-	studies: CaseStudyRecord[];
+interface ArchiveHeaderCopy {
+	eyebrow?: string;
+	headline?: string;
+	subtext?: string;
 }
 
-export function CaseStudiesHubView({ studies }: CaseStudiesHubViewProps) {
+interface CaseStudiesHubViewProps {
+	studies: CaseStudyRecord[];
+	header?: ArchiveHeaderCopy;
+}
+
+export function CaseStudiesHubView({
+	studies,
+	header,
+}: CaseStudiesHubViewProps) {
 	const [industryFilter, setIndustryFilter] = React.useState("all");
 
 	const industries = React.useMemo(
@@ -47,14 +57,15 @@ export function CaseStudiesHubView({ studies }: CaseStudiesHubViewProps) {
 					<div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-12 border-b border-border/60">
 						<div className="max-w-3xl">
 							<span className="font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-forest-surface mb-4 block">
-								Verified Outcomes
+								{header?.eyebrow || "Verified Outcomes"}
 							</span>
 							<h1 className="text-3xl sm:text-4xl lg:text-[2.7rem] xl:text-[2.95rem] font-bold font-heading tracking-[-0.005em] text-foreground leading-[1.18] mb-5">
-								Measured by SLA precision, resolution speed, and cost delta.
+								{header?.headline ||
+									"Measured by SLA precision, resolution speed, and cost delta."}
 							</h1>
 							<p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl">
-								Audited client deployments demonstrating how dedicated regional teams eliminate
-								backlogs and improve customer retention within the first 90 days.
+								{header?.subtext ||
+									"Audited client deployments demonstrating how dedicated regional teams eliminate backlogs and improve customer retention within the first 90 days."}
 							</p>
 						</div>
 

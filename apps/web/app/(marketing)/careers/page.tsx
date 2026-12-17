@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import type { SiteSettingsPayload } from "@workspace/db";
+import type { CareersPagePayload, SiteSettingsPayload } from "@workspace/db";
 import {
 	CareersHeroSection,
 	CareersJobBoard,
@@ -16,8 +16,9 @@ export const metadata = {
 };
 
 export default async function CareersPage() {
-	const [jobs, settings] = await Promise.all([
+	const [jobs, careersPage, settings] = await Promise.all([
 		getCachedJobs(),
+		getCachedSection<CareersPagePayload>("careers.page"),
 		getCachedSection<SiteSettingsPayload>("site.settings"),
 	]);
 
@@ -26,26 +27,34 @@ export default async function CareersPage() {
 	}
 
 	const vis = settings?.visibility?.careersSections;
+	const dynamicDepartments = Array.from(
+		new Set([...CAREER_DEPARTMENTS, ...jobs.map((j) => j.department).filter(Boolean)])
+	);
+	const dynamicHubs = Array.from(
+		new Set([...CAREER_HUBS, ...jobs.map((j) => j.hub).filter(Boolean)])
+	);
 
 	return (
 		<div className="flex flex-col w-full overflow-hidden">
 			{/* Section 1: Editorial Careers Hero + Benchmarks */}
-			{vis?.hero !== false && <CareersHeroSection openRolesCount={jobs.length} />}
+			{vis?.hero !== false && (
+				<CareersHeroSection openRolesCount={jobs.length} content={careersPage} />
+			)}
 
 			{/* Section 2: Searchable & Filterable Live Job Board */}
 			{vis?.jobBoard !== false && (
 				<CareersJobBoard
 					jobs={jobs}
-					departments={CAREER_DEPARTMENTS}
-					hubs={CAREER_HUBS}
+					departments={dynamicDepartments}
+					hubs={dynamicHubs}
 				/>
 			)}
 
 			{/* Section 3: Aura Academy & 4-Stage Career Progression Ladder */}
-			{vis?.academy !== false && <CareersAcademySection />}
+			{vis?.academy !== false && <CareersAcademySection content={careersPage} />}
 
 			{/* Section 4: Benefits, 4-Step Hiring Process & Recruitment Safety Notice */}
-			{vis?.standards !== false && <CareersStandardsSection />}
+			{vis?.standards !== false && <CareersStandardsSection content={careersPage} />}
 		</div>
 	);
 }

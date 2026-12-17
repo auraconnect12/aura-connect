@@ -3,20 +3,10 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowRight01Icon, Tick01Icon } from "@hugeicons/core-free-icons";
 import { cn } from "@workspace/ui/lib/utils";
 
+import type { EngagementModelCardPayload } from "@workspace/db";
+
 // ── Engagement Model Interface ─────────────────────────────────────
-interface EngagementModel {
-	id: string;
-	number: string;
-	badge: string;
-	title: string;
-	hook: string;
-	description: string;
-	specs: { label: string; value: string }[];
-	highlights: string[];
-	ctaText: string;
-	ctaHref: string;
-	isPrimary?: boolean;
-}
+type EngagementModel = EngagementModelCardPayload;
 
 // ── 3 Core BPO Engagement Models ───────────────────────────────────
 const ENGAGEMENT_MODELS: EngagementModel[] = [
@@ -102,9 +92,12 @@ export interface EngagementModelsContent {
 
 export function EngagementModelsSection({
 	content,
+	models,
 }: {
 	content?: EngagementModelsContent;
+	models?: EngagementModel[];
 }) {
+	const list = models && models.length > 0 ? models : ENGAGEMENT_MODELS;
 	return (
 		<section
 			id="engagement-models"
@@ -137,7 +130,7 @@ export function EngagementModelsSection({
 
 				{/* ── 3 Columns Separated by Crisp Hairlines ── */}
 				<div className="grid grid-cols-1 lg:grid-cols-3 border-y border-white/10 divide-y lg:divide-y-0 lg:divide-x divide-white/10">
-					{ENGAGEMENT_MODELS.map((model) => (
+					{list.map((model) => (
 						<div
 							key={model.id}
 							className="flex flex-col justify-between p-8 sm:p-10 lg:p-10 xl:p-12 hover:bg-white/[0.015] transition-colors duration-300"

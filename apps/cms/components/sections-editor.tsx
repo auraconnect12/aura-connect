@@ -13,15 +13,22 @@ import {
 import type {
   AboutHeroPayload,
   AboutStoryPayload,
+  ArchivesPagesPayload,
+  CapacityPlannerPagePayload,
+  CareersPagePayload,
   HomeAboutPayload,
   HomeCtaPayload,
+  HomeEngagementPayload,
   HomeExtrasPayload,
   HomeFaqsPayload,
   HomeHeroPayload,
   HomeHowItWorksPayload,
+  HomeLogoCloudPayload,
+  RoiEstimatorPagePayload,
   SecurityPagePayload,
   ServicesPagePayload,
   SiteGlobalPayload,
+  StatusPagePayload,
 } from "@workspace/db";
 import { Button } from "@workspace/ui/components/button";
 import {
@@ -37,6 +44,15 @@ import { Textarea } from "@workspace/ui/components/textarea";
 import { toast } from "@workspace/ui/components/toast";
 import { cn } from "@workspace/ui/lib/utils";
 import { MediaPicker } from "@/components/media-picker";
+import {
+  ArchivesPagesPanel,
+  CapacityPlannerPanel,
+  CareersPagePanel,
+  EngagementModelsPanel,
+  LogoCloudPanel,
+  RoiEstimatorPanel,
+  StatusPagePanel,
+} from "@/components/sections-extra-panels";
 import { saveSiteSectionAction } from "@/lib/actions";
 
 interface SectionRow {
@@ -48,19 +64,32 @@ interface SectionRow {
 
 const SECTION_NAV = [
   { key: "home.hero", group: "Home Page", label: "Hero Banner", previewPath: "/" },
+  { key: "home.logoCloud", group: "Home Page", label: "Client Logo Cloud", previewPath: "/#clients" },
   { key: "home.about", group: "Home Page", label: "Who We Are", previewPath: "/#about" },
   { key: "home.howItWorks", group: "Home Page", label: "How It Works", previewPath: "/#how-it-works" },
-  { key: "home.extras", group: "Home Page", label: "Section Headings", previewPath: "/#team" },
+  { key: "home.engagement", group: "Home Page", label: "Engagement Models", previewPath: "/#engagement-models" },
+  { key: "home.extras", group: "Home Page", label: "Section Headings", previewPath: "/#services" },
   { key: "home.faqs", group: "Home Page", label: "Home FAQs", previewPath: "/#faqs" },
   { key: "home.cta", group: "Home Page", label: "Global Bottom CTA", previewPath: "/" },
   { key: "about.hero", group: "About Page", label: "About Hero & Card", previewPath: "/about" },
   { key: "about.story", group: "About Page", label: "Story, Ledger & Values", previewPath: "/about" },
-  { key: "services.page", group: "Services & Trust", label: "Services Page Copy", previewPath: "/services" },
-  { key: "security.page", group: "Services & Trust", label: "Security & Compliance", previewPath: "/security" },
+  { key: "services.page", group: "Services & Careers", label: "Services Page Copy", previewPath: "/services" },
+  { key: "careers.page", group: "Services & Careers", label: "Careers Hero & Academy", previewPath: "/careers" },
+  { key: "archives.pages", group: "Services & Careers", label: "Archive Hub Headers", previewPath: "/industries" },
+  { key: "tools.roiEstimator", group: "Calculators & Trust", label: "ROI Calculator Rates", previewPath: "/services#roi-estimator" },
+  { key: "tools.capacityPlanner", group: "Calculators & Trust", label: "Erlang-C Planner", previewPath: "/capacity-planner" },
+  { key: "tools.status", group: "Calculators & Trust", label: "SLA Status & Pillars", previewPath: "/status" },
+  { key: "security.page", group: "Calculators & Trust", label: "Security & Compliance", previewPath: "/security" },
   { key: "site.global", group: "Global Brand", label: "Footer & System Status", previewPath: "/" },
 ] as const;
 
-export function SectionsEditor({ sections }: { sections: SectionRow[] }) {
+export function SectionsEditor({
+  sections,
+  webAppUrl = "http://localhost:3000",
+}: {
+  sections: SectionRow[];
+  webAppUrl?: string;
+}) {
   const map = React.useMemo(() => {
     const out: Record<string, Record<string, unknown>> = {};
     for (const s of sections) out[s.key] = s.payload;
@@ -71,11 +100,17 @@ export function SectionsEditor({ sections }: { sections: SectionRow[] }) {
   const [hero, setHero] = React.useState<HomeHeroPayload>(
     () => map["home.hero"] as unknown as HomeHeroPayload
   );
+  const [logoCloud, setLogoCloud] = React.useState<HomeLogoCloudPayload>(
+    () => map["home.logoCloud"] as unknown as HomeLogoCloudPayload
+  );
   const [about, setAbout] = React.useState<HomeAboutPayload>(
     () => map["home.about"] as unknown as HomeAboutPayload
   );
   const [hiw, setHiw] = React.useState<HomeHowItWorksPayload>(
     () => map["home.howItWorks"] as unknown as HomeHowItWorksPayload
+  );
+  const [engagement, setEngagement] = React.useState<HomeEngagementPayload>(
+    () => map["home.engagement"] as unknown as HomeEngagementPayload
   );
   const [extras, setExtras] = React.useState<HomeExtrasPayload>(
     () => map["home.extras"] as unknown as HomeExtrasPayload
@@ -94,6 +129,22 @@ export function SectionsEditor({ sections }: { sections: SectionRow[] }) {
   );
   const [servicesPage, setServicesPage] = React.useState<ServicesPagePayload>(
     () => map["services.page"] as unknown as ServicesPagePayload
+  );
+  const [careersPage, setCareersPage] = React.useState<CareersPagePayload>(
+    () => map["careers.page"] as unknown as CareersPagePayload
+  );
+  const [archivesPages, setArchivesPages] = React.useState<ArchivesPagesPayload>(
+    () => map["archives.pages"] as unknown as ArchivesPagesPayload
+  );
+  const [roiEstimator, setRoiEstimator] = React.useState<RoiEstimatorPagePayload>(
+    () => map["tools.roiEstimator"] as unknown as RoiEstimatorPagePayload
+  );
+  const [capacityPlanner, setCapacityPlanner] =
+    React.useState<CapacityPlannerPagePayload>(
+      () => map["tools.capacityPlanner"] as unknown as CapacityPlannerPagePayload
+    );
+  const [statusPage, setStatusPage] = React.useState<StatusPagePayload>(
+    () => map["tools.status"] as unknown as StatusPagePayload
   );
   const [securityPage, setSecurityPage] = React.useState<SecurityPagePayload>(
     () => map["security.page"] as unknown as SecurityPagePayload
@@ -149,7 +200,7 @@ export function SectionsEditor({ sections }: { sections: SectionRow[] }) {
           </p>
         </div>
         <a
-          href={`http://localhost:3000${activeNav.previewPath}`}
+          href={`${webAppUrl.replace(/\/$/, "")}${activeNav.previewPath}`}
           target="_blank"
           rel="noreferrer"
           className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3.5 py-2 text-xs font-semibold hover:bg-muted self-start sm:self-auto"
@@ -256,6 +307,24 @@ export function SectionsEditor({ sections }: { sections: SectionRow[] }) {
                 </Button>
               </CardContent>
             </Card>
+          )}
+
+          {activeKey === "home.logoCloud" && (
+            <LogoCloudPanel
+              data={logoCloud}
+              onChange={setLogoCloud}
+              onSave={saveSection}
+              saving={savingKey === "home.logoCloud"}
+            />
+          )}
+
+          {activeKey === "home.engagement" && (
+            <EngagementModelsPanel
+              data={engagement}
+              onChange={setEngagement}
+              onSave={saveSection}
+              saving={savingKey === "home.engagement"}
+            />
           )}
 
           {activeKey === "home.about" && (
@@ -427,10 +496,79 @@ export function SectionsEditor({ sections }: { sections: SectionRow[] }) {
             <Card>
               <CardHeader>
                 <CardTitle className="font-heading text-lg">
-                  Home Section Headings (Engagement, Team &amp; Reviews)
+                  Home Section Headings (Services, Industries, Engagement, Team &amp; Reviews)
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-5">
+                <div className="rounded-xl border p-4 space-y-3">
+                  <Label className="font-mono text-xs uppercase text-primary">
+                    Services Carousel Header
+                  </Label>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <Input
+                      value={extras.servicesEyebrow || ""}
+                      onChange={(e) =>
+                        setExtras({ ...extras, servicesEyebrow: e.target.value })
+                      }
+                      placeholder="Eyebrow"
+                    />
+                    <Input
+                      value={extras.servicesHeadline || ""}
+                      onChange={(e) =>
+                        setExtras({ ...extras, servicesHeadline: e.target.value })
+                      }
+                      placeholder="Headline"
+                    />
+                  </div>
+                  <Textarea
+                    rows={2}
+                    value={extras.servicesSubtext || ""}
+                    onChange={(e) =>
+                      setExtras({ ...extras, servicesSubtext: e.target.value })
+                    }
+                    placeholder="Optional subtext"
+                  />
+                </div>
+
+                <div className="rounded-xl border p-4 space-y-3">
+                  <Label className="font-mono text-xs uppercase text-primary">
+                    Industries Tree Header
+                  </Label>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <Input
+                      value={extras.industriesEyebrow || ""}
+                      onChange={(e) =>
+                        setExtras({ ...extras, industriesEyebrow: e.target.value })
+                      }
+                      placeholder="Eyebrow"
+                    />
+                    <Input
+                      value={extras.industriesHeadline || ""}
+                      onChange={(e) =>
+                        setExtras({ ...extras, industriesHeadline: e.target.value })
+                      }
+                      placeholder="Headline"
+                    />
+                    <Input
+                      value={extras.industriesCommandLabel || ""}
+                      onChange={(e) =>
+                        setExtras({
+                          ...extras,
+                          industriesCommandLabel: e.target.value,
+                        })
+                      }
+                      placeholder="Root Node Pill"
+                    />
+                  </div>
+                  <Textarea
+                    rows={2}
+                    value={extras.industriesSubtext || ""}
+                    onChange={(e) =>
+                      setExtras({ ...extras, industriesSubtext: e.target.value })
+                    }
+                  />
+                </div>
+
                 <div className="rounded-xl border p-4 space-y-3">
                   <Label className="font-mono text-xs uppercase text-primary">
                     Engagement Models Header
@@ -1188,6 +1326,110 @@ export function SectionsEditor({ sections }: { sections: SectionRow[] }) {
                     ))}
                   </div>
                 </div>
+                <div className="pt-3 border-t space-y-3">
+                  <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    Security Control Layers ({securityPage.controls.length})
+                  </Label>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    {securityPage.controls.map((ctrl, idx) => (
+                      <div key={idx} className="rounded-lg border p-3.5 space-y-2 bg-muted/20">
+                        <Input
+                          value={ctrl.number}
+                          onChange={(e) => {
+                            const next = [...securityPage.controls];
+                            next[idx] = { ...ctrl, number: e.target.value };
+                            setSecurityPage({ ...securityPage, controls: next });
+                          }}
+                        />
+                        <Input
+                          value={ctrl.title}
+                          onChange={(e) => {
+                            const next = [...securityPage.controls];
+                            next[idx] = { ...ctrl, title: e.target.value };
+                            setSecurityPage({ ...securityPage, controls: next });
+                          }}
+                        />
+                        <Textarea
+                          rows={2}
+                          value={ctrl.detail}
+                          onChange={(e) => {
+                            const next = [...securityPage.controls];
+                            next[idx] = { ...ctrl, detail: e.target.value };
+                            setSecurityPage({ ...securityPage, controls: next });
+                          }}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="pt-3 border-t space-y-3">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                      Procurement Security FAQs ({(securityPage.procurementFaqs || []).length})
+                    </Label>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        setSecurityPage({
+                          ...securityPage,
+                          procurementFaqs: [
+                            ...(securityPage.procurementFaqs || []),
+                            { q: "", a: "" },
+                          ],
+                        })
+                      }
+                      className="h-8 gap-1.5 text-xs"
+                    >
+                      <HugeiconsIcon icon={PlusSignIcon} className="size-3.5" />
+                      <span>Add Security FAQ</span>
+                    </Button>
+                  </div>
+                  <div className="space-y-3">
+                    {(securityPage.procurementFaqs || []).map((faq, idx) => (
+                      <div key={idx} className="rounded-lg border p-3.5 space-y-2 bg-muted/15">
+                        <div className="flex items-center justify-between gap-2">
+                          <Input
+                            value={faq.q}
+                            placeholder="Security FAQ question..."
+                            onChange={(e) => {
+                              const next = [...(securityPage.procurementFaqs || [])];
+                              next[idx] = { ...faq, q: e.target.value };
+                              setSecurityPage({ ...securityPage, procurementFaqs: next });
+                            }}
+                          />
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() =>
+                              setSecurityPage({
+                                ...securityPage,
+                                procurementFaqs: (securityPage.procurementFaqs || []).filter(
+                                  (_, i) => i !== idx
+                                ),
+                              })
+                            }
+                            className="text-destructive shrink-0"
+                          >
+                            <HugeiconsIcon icon={Delete02Icon} className="size-4" />
+                          </Button>
+                        </div>
+                        <Textarea
+                          rows={2}
+                          value={faq.a}
+                          placeholder="Verified answer..."
+                          onChange={(e) => {
+                            const next = [...(securityPage.procurementFaqs || [])];
+                            next[idx] = { ...faq, a: e.target.value };
+                            setSecurityPage({ ...securityPage, procurementFaqs: next });
+                          }}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
                 <Button
                   type="button"
                   disabled={savingKey === "security.page"}
@@ -1205,6 +1447,51 @@ export function SectionsEditor({ sections }: { sections: SectionRow[] }) {
                 </Button>
               </CardContent>
             </Card>
+          )}
+
+          {activeKey === "careers.page" && (
+            <CareersPagePanel
+              data={careersPage}
+              onChange={setCareersPage}
+              onSave={saveSection}
+              saving={savingKey === "careers.page"}
+            />
+          )}
+
+          {activeKey === "archives.pages" && (
+            <ArchivesPagesPanel
+              data={archivesPages}
+              onChange={setArchivesPages}
+              onSave={saveSection}
+              saving={savingKey === "archives.pages"}
+            />
+          )}
+
+          {activeKey === "tools.roiEstimator" && (
+            <RoiEstimatorPanel
+              data={roiEstimator}
+              onChange={setRoiEstimator}
+              onSave={saveSection}
+              saving={savingKey === "tools.roiEstimator"}
+            />
+          )}
+
+          {activeKey === "tools.capacityPlanner" && (
+            <CapacityPlannerPanel
+              data={capacityPlanner}
+              onChange={setCapacityPlanner}
+              onSave={saveSection}
+              saving={savingKey === "tools.capacityPlanner"}
+            />
+          )}
+
+          {activeKey === "tools.status" && (
+            <StatusPagePanel
+              data={statusPage}
+              onChange={setStatusPage}
+              onSave={saveSection}
+              saving={savingKey === "tools.status"}
+            />
           )}
 
           {activeKey === "site.global" && (

@@ -21,6 +21,7 @@ import { Slider } from "@workspace/ui/components/slider";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { BPO_SERVICES_CATALOG } from "@/components/marketing/services/services-data";
 import { cn } from "@workspace/ui/lib/utils";
+import type { RoiEstimatorPagePayload } from "@workspace/db";
 import { NumericAddonInput } from "./numeric-addon-input";
 import { UkAccountancyModeler } from "./uk-accountancy-modeler";
 import {
@@ -63,10 +64,24 @@ function resolveSeatTier(seats: number): string {
 export function PodRoiEstimator({
 	defaultMode = "bpo",
 	defaultPracticeId = "customer-experience",
+	content,
 }: {
 	defaultMode?: ModelerMode;
 	defaultPracticeId?: string;
+	content?: RoiEstimatorPagePayload;
 }) {
+	const getPracticeMonthlyUsd = React.useCallback(
+		(id: string) => {
+			const override = content?.practiceRatesUsd?.[id];
+			if (typeof override === "number" && override > 0) return override;
+			return (
+				PRACTICE_USD_MONTHLY_BENCHMARKS[id]?.monthlyUsdPerFte ??
+				PRACTICE_USD_MONTHLY_BENCHMARKS["customer-experience"]!.monthlyUsdPerFte
+			);
+		},
+		[content?.practiceRatesUsd]
+	);
+
 	const [mode, setMode] = React.useState<ModelerMode>(defaultMode);
 	const [currency, setCurrency] = React.useState<CurrencyCode>("USD");
 	const [practiceId, setPracticeId] = React.useState<string>(defaultPracticeId);
@@ -74,9 +89,15 @@ export function PodRoiEstimator({
 	const [coverage, setCoverage] = React.useState<CoverageScheduleId>("8/5");
 
 	const market = CURRENCY_MARKETS[currency];
-	const practiceUsd =
-		PRACTICE_USD_MONTHLY_BENCHMARKS[practiceId] ??
-		PRACTICE_USD_MONTHLY_BENCHMARKS["customer-experience"]!;
+	const practiceUsd = React.useMemo(() => {
+		const base =
+			PRACTICE_USD_MONTHLY_BENCHMARKS[practiceId] ??
+			PRACTICE_USD_MONTHLY_BENCHMARKS["customer-experience"]!;
+		return {
+			...base,
+			monthlyUsdPerFte: getPracticeMonthlyUsd(practiceId),
+		};
+	}, [practiceId, getPracticeMonthlyUsd]);
 
 	// Explicit benchmark selection prevents "Custom" from snapping back to a preset
 	const [benchmarkSelection, setBenchmarkSelection] = React.useState<string>(
@@ -120,17 +141,14 @@ export function PodRoiEstimator({
 		const practiceParam = params.get("practice");
 		if (practiceParam && BPO_SERVICES_CATALOG.some((s) => s.id === practiceParam)) {
 			setPracticeId(practiceParam);
-			const nextUsd = PRACTICE_USD_MONTHLY_BENCHMARKS[practiceParam];
-			if (nextUsd) {
-				setAuraMonthlyRatePerFte(nextUsd.monthlyUsdPerFte);
-				setAuraRateCustomized(false);
-			}
+			setAuraMonthlyRatePerFte(getPracticeMonthlyUsd(practiceParam));
+			setAuraRateCustomized(false);
 		}
 		const modeParam = params.get("mode");
 		if (modeParam === "uk-accountancy" || modeParam === "bpo") {
 			setMode(modeParam);
 		}
-	}, []);
+	}, [getPracticeMonthlyUsd]);
 
 	const activePractice =
 		BPO_SERVICES_CATALOG.find((s) => s.id === practiceId) ?? BPO_SERVICES_CATALOG[0]!;
@@ -160,11 +178,9 @@ export function PodRoiEstimator({
 
 	const handlePracticeChange = (nextPracticeId: string) => {
 		setPracticeId(nextPracticeId);
-		const nextUsd =
-			PRACTICE_USD_MONTHLY_BENCHMARKS[nextPracticeId] ??
-			PRACTICE_USD_MONTHLY_BENCHMARKS["customer-experience"]!;
+		const nextMonthlyUsd = getPracticeMonthlyUsd(nextPracticeId);
 		if (!auraRateCustomized) {
-			setAuraMonthlyRatePerFte(Math.round((nextUsd.monthlyUsdPerFte * fxPerUsd) / 10) * 10);
+			setAuraMonthlyRatePerFte(Math.round((nextMonthlyUsd * fxPerUsd) / 10) * 10);
 		}
 	};
 
@@ -287,14 +303,15 @@ export function PodRoiEstimator({
 				<div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
 					<div className="max-w-2xl">
 						<span className="font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-forest-surface mb-3 block">
-							Zero-Guesswork Cost &amp; Margin Modeler
+							{content?.eyebrow || "Zero-Guesswork Cost & Margin Modeler"}
 						</span>
 						<h2 className="text-2xl sm:text-3xl lg:text-[2.15rem] font-bold font-heading tracking-[-0.005em] text-foreground leading-[1.22] mb-3">
-							Verify your exact in-house cost vs. a dedicated Aura team.
+							{content?.headline ||
+								"Verify your exact in-house cost vs. a dedicated Aura team."}
 						</h2>
 						<p className="text-base text-muted-foreground leading-relaxed">
-							Built on verified 2026 statutory employer payroll formulas across six currencies. Inspect
-							every tax bracket, paid-leave hour adjustment, and retainer line item before speaking with sales.
+							{content?.subtext ||
+								"Built on verified 2026 statutory employer payroll formulas across six currencies. Inspect every tax bracket, paid-leave hour adjustment, and retainer line item before speaking with sales."}
 						</p>
 					</div>
 				</div>
@@ -892,7 +909,10 @@ export function PodRoiEstimator({
 
 					{/* ── Mode 2: Dedicated UK Accountancy Practice Modeler (£ GBP) ── */}
 					<TabsContent value="uk-accountancy">
-						<UkAccountancyModeler />
+						<UkAccountancyModeler
+							defaultAuraMonthlyGbp={content?.ukAccountancyRateGbp ?? 1750}
+							defaultChargeOutRateGbp={content?.ukAccountancyHourlyChargeOutGbp ?? 75}
+						/>
 					</TabsContent>
 				</Tabs>
 			</div>

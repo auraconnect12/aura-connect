@@ -388,7 +388,17 @@ function FlatNodeCard({
 }
 
 // ── Industries & Operational Node Tree Architecture ─────────────────
-export function IndustriesSection() {
+export function IndustriesSection({
+	eyebrow = "Specialized Sectors",
+	headline = "Precision operations built for high-stakes industries",
+	subtext = "With Aura, specialized domain workflows, enterprise compliance, and dedicated team governance are unified under one accountable operations standard.",
+	commandLabel = "Aura Operations Command",
+}: {
+	eyebrow?: string;
+	headline?: string;
+	subtext?: string;
+	commandLabel?: string;
+}) {
 	return (
 		<section
 			id="industries"
@@ -398,13 +408,13 @@ export function IndustriesSection() {
 				{/* ── Section Header ── */}
 				<div className="text-center mb-12 sm:mb-16">
 					<span className="text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-forest-surface dark:text-primary font-mono mb-3 block">
-						Specialized Sectors
+						{eyebrow}
 					</span>
 					<h2 className="text-2xl sm:text-3xl lg:text-[2.25rem] font-bold tracking-[-0.005em] text-foreground font-heading max-w-3xl mx-auto leading-[1.24] mb-4">
-						Precision operations built for high-stakes industries
+						{headline}
 					</h2>
 					<p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-						With Aura, specialized domain workflows, enterprise compliance, and dedicated team governance are unified under one accountable operations standard.
+						{subtext}
 					</p>
 				</div>
 
@@ -412,7 +422,7 @@ export function IndustriesSection() {
 				<div className="flex flex-col items-center">
 					<div className="group relative inline-flex items-center gap-3 rounded-xl bg-forest-surface text-white px-7 py-3 text-sm sm:text-base font-semibold shadow-sm select-none z-10 cursor-default border border-forest/40 hover:bg-forest transition-colors">
 						<span className="size-2 rounded-full bg-primary" />
-						<span className="font-heading">Aura Operations Command</span>
+						<span className="font-heading">{commandLabel}</span>
 					</div>
 
 					{/* ── Desktop SVG Tree: Root to Row 1 (Center 2 branches only) ── */}

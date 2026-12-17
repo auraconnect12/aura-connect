@@ -39,8 +39,14 @@ type CarouselApi = UseEmblaCarouselType[1];
 
 export function ServicesCarouselSection({
 	services = BPO_CAROUSEL_SERVICES,
+	eyebrow = "Our Services",
+	headline = "Services.",
+	subtext,
 }: {
 	services?: CarouselService[];
+	eyebrow?: string;
+	headline?: string;
+	subtext?: string;
 }) {
 	const headerContainerRef = React.useRef<HTMLDivElement>(null);
 	const [containerOffset, setContainerOffset] = React.useState<number>(0);
@@ -114,13 +120,14 @@ export function ServicesCarouselSection({
 					<div className="max-w-2xl">
 						{/* Category Kicker in Surface Green */}
 						<span className="text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-forest-surface dark:text-primary font-mono mb-3 block">
-							Our Services
+							{eyebrow}
 						</span>
 						<h2 className="text-2xl sm:text-3xl lg:text-[2.35rem] font-bold tracking-[-0.005em] text-foreground font-heading leading-[1.2]">
-							Services.
+							{headline}
 						</h2>
 						<p className="mt-3 text-base sm:text-lg text-muted-foreground leading-relaxed">
-							Comprehensive customer care, dedicated technical helpdesks, and high-precision back-office execution engineered for enterprise reliability.
+							{subtext ||
+								"Comprehensive customer care, dedicated technical helpdesks, and high-precision back-office execution engineered for enterprise reliability."}
 						</p>
 					</div>
 

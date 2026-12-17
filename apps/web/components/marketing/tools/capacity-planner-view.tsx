@@ -13,6 +13,7 @@ import { Label } from "@workspace/ui/components/label";
 import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { NumericAddonInput } from "@/components/marketing/estimator/numeric-addon-input";
 import { CtaSection } from "@/components/marketing/home/cta-section";
+import type { CapacityPlannerPagePayload } from "@workspace/db";
 import { cn } from "@workspace/ui/lib/utils";
 import {
 	calculate24HourCapacityPlan,
@@ -74,36 +75,69 @@ const CHANNEL_PRESETS: {
 
 type PlannerMode = "24h-roster" | "interval-stress";
 
-export function CapacityPlannerView() {
+export function CapacityPlannerView({
+	content,
+}: {
+	content?: CapacityPlannerPagePayload;
+}) {
+	const channelPresets = React.useMemo(
+		() =>
+			content?.channelPresets?.length
+				? content.channelPresets
+				: CHANNEL_PRESETS,
+		[content?.channelPresets]
+	);
+	const firstPreset = channelPresets[0] ?? CHANNEL_PRESETS[0]!;
+
 	const [mode, setMode] = React.useState<PlannerMode>("24h-roster");
-	const [channelId, setChannelId] = React.useState<ChannelPresetId>("voice");
+	const [channelId, setChannelId] = React.useState<ChannelPresetId>(
+		firstPreset.id
+	);
 	const [operatingWindow, setOperatingWindow] =
 		React.useState<OperatingHoursPresetId>("8h");
 	const [arrivalPattern, setArrivalPattern] =
 		React.useState<ArrivalPatternId>("business-peak");
 
-	const [dailyVolume, setDailyVolume] = React.useState<number>(900);
-	const [intervalVolume, setIntervalVolume] = React.useState<number>(120);
+	const [dailyVolume, setDailyVolume] = React.useState<number>(
+		firstPreset.dailyVolume
+	);
+	const [intervalVolume, setIntervalVolume] = React.useState<number>(
+		firstPreset.intervalVolume
+	);
 	const [operatingDaysPerWeek, setOperatingDaysPerWeek] = React.useState<number>(5);
 	const [fteWeeklyHours, setFteWeeklyHours] = React.useState<number>(40);
 
-	const [handleSeconds, setHandleSeconds] = React.useState<number>(240);
-	const [acwSeconds, setAcwSeconds] = React.useState<number>(60);
-	const [concurrency, setConcurrency] = React.useState<number>(1);
-	const [targetSlaPct, setTargetSlaPct] = React.useState<number>(80);
-	const [targetAnswerSeconds, setTargetAnswerSeconds] = React.useState<number>(20);
-	const [maxOccupancyPct, setMaxOccupancyPct] = React.useState<number>(85);
-	const [shrinkagePct, setShrinkagePct] = React.useState<number>(25);
+	const [handleSeconds, setHandleSeconds] = React.useState<number>(
+		firstPreset.handleSeconds
+	);
+	const [acwSeconds, setAcwSeconds] = React.useState<number>(
+		firstPreset.acwSeconds
+	);
+	const [concurrency, setConcurrency] = React.useState<number>(
+		firstPreset.concurrency
+	);
+	const [targetSlaPct, setTargetSlaPct] = React.useState<number>(
+		firstPreset.targetSlaPct
+	);
+	const [targetAnswerSeconds, setTargetAnswerSeconds] = React.useState<number>(
+		firstPreset.targetAnswerSeconds
+	);
+	const [maxOccupancyPct, setMaxOccupancyPct] = React.useState<number>(
+		content?.defaultMaxOccupancyPct ?? 85
+	);
+	const [shrinkagePct, setShrinkagePct] = React.useState<number>(
+		content?.defaultShrinkagePct ?? 25
+	);
 
 	const [hoveredHour, setHoveredHour] = React.useState<number | null>(null);
 	const [showEquations, setShowEquations] = React.useState<boolean>(false);
 	const [copied, setCopied] = React.useState<boolean>(false);
 
 	const activeChannel =
-		CHANNEL_PRESETS.find((c) => c.id === channelId) ?? CHANNEL_PRESETS[0]!;
+		channelPresets.find((c) => c.id === channelId) ?? firstPreset;
 
 	const applyChannelPreset = (id: ChannelPresetId) => {
-		const p = CHANNEL_PRESETS.find((c) => c.id === id);
+		const p = channelPresets.find((c) => c.id === id);
 		if (!p) return;
 		setChannelId(id);
 		setHandleSeconds(p.handleSeconds);
@@ -295,15 +329,15 @@ export function CapacityPlannerView() {
 					<div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
 						<div className="max-w-3xl">
 							<span className="font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-forest-surface mb-4 block">
-								Workforce Engineering · Erlang-C
+								{content?.eyebrow || "Workforce Engineering · Erlang-C"}
 							</span>
 							<h1 className="text-3xl sm:text-4xl lg:text-[2.7rem] font-bold font-heading tracking-[-0.005em] text-foreground leading-[1.18] mb-5">
-								Calculate exact headcount from queuing math—zero seat padding.
+								{content?.headline ||
+									"Calculate exact headcount from queuing math—zero seat padding."}
 							</h1>
 							<p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl">
-								Most outsourcing vendors inflate staffing quotes behind opaque spreadsheets. Model
-								your exact traffic load in Erlangs, handle time, shrinkage, and occupancy caps across
-								a 24-hour arrival curve.
+								{content?.subtext ||
+									"Most outsourcing vendors inflate staffing quotes behind opaque spreadsheets. Model your exact traffic load in Erlangs, handle time, shrinkage, and occupancy caps across a 24-hour arrival curve."}
 							</p>
 						</div>
 
@@ -357,7 +391,7 @@ export function CapacityPlannerView() {
 							aria-label="Channel preset"
 							className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-border/75 bg-card p-1"
 						>
-							{CHANNEL_PRESETS.map((preset) => (
+							{channelPresets.map((preset) => (
 								<button
 									key={preset.id}
 									type="button"

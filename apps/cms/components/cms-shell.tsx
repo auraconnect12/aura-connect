@@ -15,7 +15,6 @@ import {
   InboxIcon,
   Mail01Icon,
   Image01Icon,
-  RefreshIcon,
   ArrowUpRight01Icon,
   Logout01Icon,
   QuoteUpIcon,
@@ -40,8 +39,7 @@ import {
   SidebarSeparator,
 } from "@workspace/ui/components/sidebar";
 import { Button } from "@workspace/ui/components/button";
-import { toast } from "@workspace/ui/components/toast";
-import { forceRevalidateWebAction } from "@/lib/actions";
+import { IssueLogReporter } from "@/components/issue-log-reporter";
 
 export interface CmsShellProps {
   children: React.ReactNode;
@@ -64,7 +62,6 @@ export function CmsShell({
 }: CmsShellProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const [syncing, setSyncing] = React.useState(false);
 
   const navGroups = [
     {
@@ -80,8 +77,8 @@ export function CmsShell({
     {
       label: "BPO Catalog",
       items: [
-        { title: "Services (08)", href: "/services", icon: Layers01Icon },
-        { title: "Industries (06)", href: "/industries", icon: Building03Icon },
+        { title: "Services", href: "/services", icon: Layers01Icon },
+        { title: "Industries", href: "/industries", icon: Building03Icon },
         { title: "Case Studies", href: "/case-studies", icon: File01Icon },
         { title: "Blog & Insights", href: "/blog", icon: BookOpen02Icon },
       ],
@@ -112,26 +109,6 @@ export function CmsShell({
       ],
     },
   ];
-
-  async function handleRevalidateAll() {
-    setSyncing(true);
-    try {
-      const res = await forceRevalidateWebAction();
-      toast.add({
-        type: res.ok ? "success" : "info",
-        title: res.ok ? "Site Cache Revalidated" : "Sync Notice",
-        description: res.message,
-      });
-    } catch {
-      toast.add({
-        type: "error",
-        title: "Sync Error",
-        description: "Could not reach revalidation handler.",
-      });
-    } finally {
-      setSyncing(false);
-    }
-  }
 
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -212,7 +189,8 @@ export function CmsShell({
 
         <SidebarSeparator className="bg-white/10" />
 
-        <SidebarFooter className="p-3">
+        <SidebarFooter className="p-3 space-y-2">
+          <IssueLogReporter dbConnected={dbConnected} />
           <div className="rounded-xl bg-forest-surface/80 p-3 text-xs group-data-[collapsible=icon]:hidden">
             <div className="flex items-center justify-between gap-2 mb-1">
               <span className="font-semibold text-white truncate">{adminName}</span>
@@ -265,21 +243,6 @@ export function CmsShell({
           </div>
 
           <div className="flex items-center gap-2.5">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleRevalidateAll}
-              disabled={syncing}
-              className="gap-1.5 text-xs h-8.5"
-            >
-              <HugeiconsIcon
-                icon={RefreshIcon}
-                className={`size-3.5 ${syncing ? "animate-spin" : ""}`}
-              />
-              <span>{syncing ? "Syncing..." : "Revalidate Site"}</span>
-            </Button>
-
             <a
               href={webAppUrl}
               target="_blank"

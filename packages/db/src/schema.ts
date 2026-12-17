@@ -319,3 +319,33 @@ export const playScores = pgTable("play_scores", {
     .defaultNow()
     .notNull(),
 });
+
+export interface CmsIssueDiagnosticJson {
+  pathname: string;
+  userAgent: string;
+  viewport: string;
+  dbConnected: boolean;
+  capturedAt: string;
+  extraPayload?: string;
+}
+
+export const cmsIssueLogs = pgTable("cms_issue_logs", {
+  id: text("id").primaryKey(),
+  referenceCode: text("reference_code").notNull(),
+  module: text("module").notNull(),
+  route: text("route").notNull(),
+  severity: text("severity").default("Medium").notNull(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  stepsToReproduce: text("steps_to_reproduce").default("").notNull(),
+  reporterEmail: text("reporter_email").notNull(),
+  reporterName: text("reporter_name").notNull(),
+  errorTrace: text("error_trace").default("").notNull(),
+  clientEnv: jsonb("client_env").$type<CmsIssueDiagnosticJson>().notNull(),
+  attachmentUrl: text("attachment_url").default("").notNull(),
+  emailDispatched: boolean("email_dispatched").default(false).notNull(),
+  status: text("status").default("Open").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});

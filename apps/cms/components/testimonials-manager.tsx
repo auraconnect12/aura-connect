@@ -6,7 +6,6 @@ import { PlusSignIcon, Edit02Icon, Delete02Icon } from "@hugeicons/core-free-ico
 import type { TestimonialRecord } from "@workspace/db";
 import { Button } from "@workspace/ui/components/button";
 import { Badge } from "@workspace/ui/components/badge";
-import { Card, CardContent } from "@workspace/ui/components/card";
 import { Input } from "@workspace/ui/components/input";
 import { Label } from "@workspace/ui/components/label";
 import { Textarea } from "@workspace/ui/components/textarea";
@@ -18,8 +17,22 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select";
 import { Switch } from "@workspace/ui/components/switch";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@workspace/ui/components/table";
 import { toast } from "@workspace/ui/components/toast";
 import { CmsSheet } from "@/components/cms-sheet";
+import {
+  CmsDeleteConfirmDialog,
+  CmsFilterToolbar,
+  CmsTableCard,
+  CmsTableEmptyRow,
+} from "@/components/cms-table-ui";
 import { MediaPicker } from "@/components/media-picker";
 import { upsertTestimonialAction, deleteTestimonialAction } from "@/lib/actions";
 
@@ -30,7 +43,25 @@ export function TestimonialsManager({
 }) {
   const [items, setItems] = React.useState(initialItems);
   const [editing, setEditing] = React.useState<TestimonialRecord | null>(null);
+  const [pendingDelete, setPendingDelete] = React.useState<TestimonialRecord | null>(null);
+  const [deleting, setDeleting] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
+  const [query, setQuery] = React.useState("");
+  const [rowFilter, setRowFilter] = React.useState("all");
+
+  const visible = React.useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return items.filter((item) => {
+      if (rowFilter === "row1" && item.rowGroup !== 1) return false;
+      if (rowFilter === "row2" && item.rowGroup !== 2) return false;
+      if (!q) return true;
+      return (
+        item.author.toLowerCase().includes(q) ||
+        item.company.toLowerCase().includes(q) ||
+        item.quote.toLowerCase().includes(q)
+      );
+    });
+  }, [items, query, rowFilter]);
 
   function openCreate() {
     setEditing({
@@ -71,14 +102,23 @@ export function TestimonialsManager({
     }
   }
 
-  async function handleDelete(id: string) {
-    const res = await deleteTestimonialAction(id);
-    toast.add({
-      type: res.ok ? "success" : "error",
-      title: res.ok ? "Testimonial Deleted" : "Delete Notice",
-      description: res.message,
-    });
-    if (res.ok) setItems((prev) => prev.filter((x) => x.id !== id));
+  async function confirmDelete() {
+    if (!pendingDelete) return;
+    setDeleting(true);
+    try {
+      const res = await deleteTestimonialAction(pendingDelete.id);
+      toast.add({
+        type: res.ok ? "success" : "error",
+        title: res.ok ? "Testimonial Deleted" : "Delete Notice",
+        description: res.message,
+      });
+      if (res.ok) {
+        setItems((prev) => prev.filter((x) => x.id !== pendingDelete.id));
+        setPendingDelete(null);
+      }
+    } finally {
+      setDeleting(false);
+    }
   }
 
   return (
@@ -102,68 +142,116 @@ export function TestimonialsManager({
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {items.map((item) => (
-          <Card key={item.id} className="flex flex-col justify-between">
-            <CardContent className="p-5 space-y-4">
-              <div className="flex items-center justify-between">
-                <Badge variant="outline" className="font-mono text-[10px]">
-                  Row {item.rowGroup}
-                </Badge>
-                <div className="space-x-1">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    aria-label="Edit testimonial"
-                    onClick={() => setEditing({ ...item })}
-                    className="h-7 px-2 text-xs"
-                  >
-                    <HugeiconsIcon icon={Edit02Icon} className="size-3.5" />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => handleDelete(item.id)}
-                    className="h-7 px-2 text-xs text-destructive"
-                  >
-                    <HugeiconsIcon icon={Delete02Icon} className="size-3.5" />
-                  </Button>
-                </div>
-              </div>
-              <p className="text-xs text-foreground/90 leading-relaxed line-clamp-4">
-                &ldquo;{item.quote}&rdquo;
-              </p>
-              <div className="flex items-center gap-3 pt-2 border-t border-border/50">
-                {item.avatar.trim() ? (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img
-                    src={item.avatar}
-                    alt={item.author}
-                    className="size-9 rounded-full object-cover shrink-0"
-                  />
-                ) : (
-                  <div className="size-9 rounded-full bg-forest text-white flex items-center justify-center font-heading text-xs font-bold shrink-0">
-                    {item.author
-                      .split(" ")
-                      .map((p) => p[0])
-                      .join("")
-                      .slice(0, 2)
-                      .toUpperCase() || "AU"}
-                  </div>
-                )}
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold truncate">{item.author}</p>
-                  <p className="text-[11px] text-muted-foreground truncate">
-                    {item.role} &middot; {item.company}
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      <CmsTableCard>
+        <CmsFilterToolbar
+          query={query}
+          onQueryChange={setQuery}
+          searchPlaceholder="Search author, company, quote..."
+          activeFilter={rowFilter}
+          onFilterChange={setRowFilter}
+          filters={[
+            { value: "all", label: "All Rows", count: items.length },
+            { value: "row1", label: "Marquee Row 1", count: items.filter((i) => i.rowGroup === 1).length },
+            { value: "row2", label: "Marquee Row 2", count: items.filter((i) => i.rowGroup === 2).length },
+          ]}
+          totalCount={items.length}
+          filteredCount={visible.length}
+        />
+        <Table>
+          <TableHeader>
+            <TableRow className="bg-muted/30 hover:bg-muted/30">
+              <TableHead className="pl-4">Author &amp; Company</TableHead>
+              <TableHead className="hidden md:table-cell">Quote Excerpt</TableHead>
+              <TableHead className="hidden sm:table-cell">Row</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead className="text-right pr-4">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {visible.length === 0 ? (
+              <CmsTableEmptyRow colSpan={5} />
+            ) : (
+              visible.map((item) => (
+                <TableRow key={item.id}>
+                  <TableCell className="pl-4">
+                    <div className="flex items-center gap-3">
+                      {item.avatar.trim() ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={item.avatar}
+                          alt={item.author}
+                          className="size-9 rounded-full object-cover shrink-0 border border-border/60"
+                        />
+                      ) : (
+                        <div className="size-9 rounded-full bg-forest text-white flex items-center justify-center font-heading text-xs font-bold shrink-0">
+                          {item.author
+                            .split(" ")
+                            .map((p) => p[0])
+                            .join("")
+                            .slice(0, 2)
+                            .toUpperCase() || "AU"}
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <p className="font-semibold text-sm truncate">{item.author}</p>
+                        <p className="text-xs text-muted-foreground truncate">
+                          {item.role} &middot; {item.company}
+                        </p>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell className="hidden md:table-cell max-w-md whitespace-normal">
+                    <p className="text-xs text-foreground/85 line-clamp-2">
+                      &ldquo;{item.quote}&rdquo;
+                    </p>
+                  </TableCell>
+                  <TableCell className="hidden sm:table-cell">
+                    <Badge variant="outline" className="font-mono text-[10px]">
+                      Row {item.rowGroup}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={item.published ? "default" : "outline"}>
+                      {item.published ? "Published" : "Hidden"}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-right pr-4 space-x-1">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      aria-label="Edit testimonial"
+                      onClick={() => setEditing({ ...item })}
+                      className="h-8 px-2.5 text-xs gap-1"
+                    >
+                      <HugeiconsIcon icon={Edit02Icon} className="size-3.5" />
+                      <span>Edit</span>
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setPendingDelete(item)}
+                      className="h-8 px-2 text-xs text-destructive"
+                    >
+                      <HugeiconsIcon icon={Delete02Icon} className="size-3.5" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </CmsTableCard>
+
+      <CmsDeleteConfirmDialog
+        open={Boolean(pendingDelete)}
+        onOpenChange={(o) => !o && setPendingDelete(null)}
+        title="Delete Client Testimonial"
+        description={`Delete the testimonial from "${pendingDelete?.author || ""}" (${pendingDelete?.company || ""})?`}
+        loading={deleting}
+        onConfirm={confirmDelete}
+      />
 
       <CmsSheet
         open={Boolean(editing)}

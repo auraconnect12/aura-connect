@@ -40,13 +40,16 @@ export default async function BlogDetailEditorPage({
     process.env.NEXT_PUBLIC_WEB_URL?.trim() ||
     "http://localhost:3000";
 
+  const all = await getAllBlogPosts({ includeDrafts: true });
+  const existingCategories = Array.from(new Set(all.map((p) => p.category)));
+
   if (slug === "new") {
-    const all = await getAllBlogPosts({ includeDrafts: true });
     return (
       <BlogPostEditor
         initialPost={makeBlankPost(all.length + 1)}
         isNew
         webAppUrl={webAppUrl}
+        existingCategories={existingCategories}
       />
     );
   }
@@ -55,6 +58,11 @@ export default async function BlogDetailEditorPage({
   if (!post) notFound();
 
   return (
-    <BlogPostEditor initialPost={post} isNew={false} webAppUrl={webAppUrl} />
+    <BlogPostEditor
+      initialPost={post}
+      isNew={false}
+      webAppUrl={webAppUrl}
+      existingCategories={existingCategories}
+    />
   );
 }

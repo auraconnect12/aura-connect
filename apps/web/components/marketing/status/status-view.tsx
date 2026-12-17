@@ -5,6 +5,7 @@ import {
 	ShieldCheckIcon,
 	Tick01Icon,
 } from "@hugeicons/core-free-icons";
+import type { StatusPagePayload } from "@workspace/db";
 import { SlaDowntimeCalculator } from "./sla-downtime-calculator";
 
 const INFRASTRUCTURE_PILLARS = [
@@ -83,9 +84,19 @@ const ESCALATION_TIERS = [
 
 export function StatusView({
 	systemStatusText = "Operations Status: 99.98% Uptime",
+	content,
 }: {
 	systemStatusText?: string;
+	content?: StatusPagePayload;
 }) {
+	const pillars = content?.pillars?.length ? content.pillars : INFRASTRUCTURE_PILLARS;
+	const windows = content?.continuityWindows?.length
+		? content.continuityWindows
+		: CONTINUITY_WINDOWS;
+	const tiers = content?.escalationTiers?.length
+		? content.escalationTiers
+		: ESCALATION_TIERS;
+
 	return (
 		<div className="flex flex-col w-full overflow-hidden">
 			{/* ── 1. Operational Governance & Continuity Header ── */}
@@ -101,11 +112,12 @@ export function StatusView({
 							</div>
 
 							<h1 className="text-3xl sm:text-4xl lg:text-[2.7rem] font-bold font-heading tracking-[-0.005em] text-foreground leading-[1.18] mb-5">
-								Operations continuity, SLA governance &amp; redundancy standards.
+								{content?.headline ||
+									"Operations continuity, SLA governance & redundancy standards."}
 							</h1>
 							<p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl">
-								How Aura maintains continuous 24/7 customer operations, dual-carrier connectivity,
-								and contractual SLA response guarantees—without black-box reporting.
+								{content?.subtext ||
+									"How Aura maintains continuous 24/7 customer operations, dual-carrier connectivity, and contractual SLA response guarantees—without black-box reporting."}
 							</p>
 						</div>
 
@@ -142,7 +154,7 @@ export function StatusView({
 					</div>
 
 					<div className="grid grid-cols-1 md:grid-cols-2 border-t border-l border-border/75">
-						{INFRASTRUCTURE_PILLARS.map((pillar) => (
+						{pillars.map((pillar) => (
 							<div
 								key={pillar.code}
 								className="p-7 sm:p-9 border-r border-b border-border/75 bg-card flex flex-col justify-between"
@@ -194,7 +206,7 @@ export function StatusView({
 						</div>
 
 						<div className="grid grid-cols-1 md:grid-cols-3 border-y border-white/12 divide-y md:divide-y-0 md:divide-x divide-white/12">
-							{CONTINUITY_WINDOWS.map((item) => (
+							{windows.map((item) => (
 								<div key={item.window} className="py-7 md:px-7 first:pl-0 last:pr-0">
 									<span className="font-mono text-xs font-bold text-primary block mb-2">
 										{item.window}
@@ -219,7 +231,7 @@ export function StatusView({
 						</div>
 
 						<div className="border-t border-white/12 divide-y divide-white/12">
-							{ESCALATION_TIERS.map((tier) => (
+							{tiers.map((tier) => (
 								<div
 									key={tier.severity}
 									className="py-5 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-baseline"

@@ -85,6 +85,7 @@ const PROCUREMENT_FAQS = [
 export function SecurityView({ content }: { content?: SecurityPagePayload }) {
 	const certs = content?.certifications?.length ? content.certifications : CERTIFICATIONS;
 	const ctrls = content?.controls?.length ? content.controls : SECURITY_CONTROLS;
+	const faqs = content?.procurementFaqs?.length ? content.procurementFaqs : PROCUREMENT_FAQS;
 
 	return (
 		<div className="flex flex-col w-full overflow-hidden">
@@ -251,7 +252,7 @@ export function SecurityView({ content }: { content?: SecurityPagePayload }) {
 					</div>
 
 					<Accordion className="border-t border-border/70">
-						{PROCUREMENT_FAQS.map((item, idx) => (
+						{faqs.map((item, idx) => (
 							<AccordionItem key={item.q} value={`sec-faq-${idx}`}>
 								<AccordionTrigger className="py-5 text-base font-semibold font-sans text-foreground">
 									{item.q}

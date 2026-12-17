@@ -25,16 +25,21 @@ import { Switch } from "@workspace/ui/components/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@workspace/ui/components/tabs";
 import { Textarea } from "@workspace/ui/components/textarea";
 import { toast } from "@workspace/ui/components/toast";
+import { DynamicSelectInput } from "@/components/dynamic-select-input";
 import { deleteCaseStudyAction, upsertCaseStudyAction } from "@/lib/actions";
 
 export function CaseStudyEditor({
   initialStudy,
   isNew,
   webAppUrl,
+  industryOptions = [],
+  practiceOptions = [],
 }: {
   initialStudy: CaseStudyItemRecord;
   isNew: boolean;
   webAppUrl: string;
+  industryOptions?: string[];
+  practiceOptions?: string[];
 }) {
   const router = useRouter();
   const [form, setForm] = React.useState<CaseStudyItemRecord>(initialStudy);
@@ -166,9 +171,18 @@ export function CaseStudyEditor({
                 </div>
                 <div className="space-y-1.5">
                   <Label>Industry Vertical</Label>
-                  <Input
+                  <DynamicSelectInput
                     value={form.industry}
-                    onChange={(e) => setForm({ ...form, industry: e.target.value })}
+                    onChange={(v) => setForm({ ...form, industry: v })}
+                    options={[
+                      "Fintech & Banking",
+                      "SaaS & Enterprise Tech",
+                      "HealthTech & MedTech",
+                      "E-Commerce & Retail",
+                      "UK Accountancy",
+                      ...industryOptions,
+                    ]}
+                    placeholder="e.g. Insurance or PropTech"
                   />
                 </div>
               </div>
@@ -176,9 +190,17 @@ export function CaseStudyEditor({
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
                 <div className="space-y-1.5">
                   <Label>Practice Line</Label>
-                  <Input
+                  <DynamicSelectInput
                     value={form.practice}
-                    onChange={(e) => setForm({ ...form, practice: e.target.value })}
+                    onChange={(v) => setForm({ ...form, practice: v })}
+                    options={[
+                      "Customer Experience",
+                      "Technical Support",
+                      "Back-Office Operations",
+                      "UK Accountancy",
+                      ...practiceOptions,
+                    ]}
+                    placeholder="e.g. Fraud Operations"
                   />
                 </div>
                 <div className="space-y-1.5">

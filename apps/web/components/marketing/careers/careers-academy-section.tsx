@@ -1,3 +1,5 @@
+import type { CareersPagePayload } from "@workspace/db";
+
 const ACADEMY_LEVELS = [
 	{
 		step: "01 // FOUNDATION",
@@ -29,7 +31,15 @@ const ACADEMY_LEVELS = [
 	},
 ];
 
-export function CareersAcademySection() {
+export function CareersAcademySection({
+	content,
+}: {
+	content?: CareersPagePayload;
+}) {
+	const levels =
+		content?.academyLevels && content.academyLevels.length > 0
+			? content.academyLevels
+			: ACADEMY_LEVELS;
 	return (
 		<section className="w-full bg-forest text-white py-20 sm:py-28 border-b border-white/10">
 			<div className="mx-auto max-w-7xl xl:max-w-[1480px] px-4 sm:px-6 lg:px-8">
@@ -37,20 +47,21 @@ export function CareersAcademySection() {
 					{/* Left Column */}
 					<div className="lg:col-span-4 lg:sticky lg:top-28">
 						<span className="font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-primary mb-3 block">
-							Aura Academy
+							{content?.academyEyebrow || "Aura Academy"}
 						</span>
 						<h2 className="text-2xl sm:text-3xl font-bold font-heading tracking-[-0.005em] text-white leading-[1.2] mb-4">
-							A clear trajectory from first queue to leadership.
+							{content?.academyHeadline ||
+								"A clear trajectory from first queue to leadership."}
 						</h2>
 						<p className="text-sm sm:text-base text-forest-muted leading-relaxed">
-							Ninety-four percent of our Team Leads and QA Coaches began on a frontline team.
-							Promotion criteria are documented, metric-backed, and reviewed quarterly.
+							{content?.academySubtext ||
+								"Ninety-four percent of our Team Leads and QA Coaches began on a frontline team. Promotion criteria are documented, metric-backed, and reviewed quarterly."}
 						</p>
 					</div>
 
 					{/* Right Column: 2x2 Architectural Hairline Progression */}
 					<div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 border border-white/12 rounded-xl overflow-hidden bg-white/[0.015]">
-						{ACADEMY_LEVELS.map((level, idx) => (
+						{levels.map((level, idx) => (
 							<div
 								key={level.step}
 								className={`p-7 sm:p-9 flex flex-col justify-between ${

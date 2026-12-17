@@ -1,5 +1,6 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ShieldCheckIcon } from "@hugeicons/core-free-icons";
+import type { CareersPagePayload } from "@workspace/db";
 
 const BENEFITS = [
 	{
@@ -67,7 +68,11 @@ const HIRING_STEPS = [
 	},
 ];
 
-export function CareersStandardsSection() {
+export function CareersStandardsSection({
+	content,
+}: {
+	content?: CareersPagePayload;
+}) {
 	return (
 		<section className="w-full py-20 sm:py-28 bg-background">
 			<div className="mx-auto max-w-7xl xl:max-w-[1480px] px-4 sm:px-6 lg:px-8 space-y-20 sm:space-y-24">
@@ -75,10 +80,11 @@ export function CareersStandardsSection() {
 				<div>
 					<div className="max-w-2xl mb-12">
 						<span className="font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-forest-surface mb-3 block">
-							Benefits &amp; Support
+							{content?.standardsEyebrow || "Benefits & Support"}
 						</span>
 						<h2 className="text-2xl sm:text-3xl lg:text-[2.15rem] font-bold font-heading tracking-[-0.005em] text-foreground leading-[1.22]">
-							Structured support so teams can focus on craft.
+							{content?.standardsHeadline ||
+								"Structured support so teams can focus on craft."}
 						</h2>
 					</div>
 
@@ -185,7 +191,10 @@ export function CareersStandardsSection() {
 									</span>
 									<span>
 										Official recruitment correspondence originates strictly from verified{" "}
-										<span className="font-mono text-xs font-semibold">@auraconnectbpo.com</span> addresses.
+										<span className="font-mono text-xs font-semibold">
+											{content?.safetyDomain || "@auraconnectbpo.com"}
+										</span>{" "}
+										addresses.
 									</span>
 								</li>
 							</ul>

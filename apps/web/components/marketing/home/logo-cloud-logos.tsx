@@ -253,3 +253,18 @@ export function Logo09(props: React.SVGProps<SVGSVGElement>) {
 		</svg>
 	);
 }
+
+export const PRESET_LOGO_COMPONENTS: Record<
+	string,
+	React.ComponentType<React.SVGProps<SVGSVGElement>>
+> = {
+	logo01: Logo01,
+	logo02: Logo02,
+	logo03: Logo03,
+	logo04: Logo04,
+	logo05: Logo05,
+	logo06: Logo06,
+	logo07: Logo07,
+	logo08: Logo08,
+	logo09: Logo09,
+};
