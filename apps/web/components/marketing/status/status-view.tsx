@@ -27,19 +27,19 @@ const INFRASTRUCTURE_PILLARS = [
 	},
 	{
 		code: "03 // FINANCE & ACCOUNTANCY",
-		name: "UK Accountancy & Back-Office Ledgers",
+		name: "Global Finance & Specialized Accountancy Ledgers",
 		status: "Operational",
-		redundancy: "UK GDPR · Dual-Review Working Paper Control",
+		redundancy: "GDPR & Privacy Controls · Dual-Review Working Papers",
 		detail:
-			"Dedicated MTD VAT, FRS 102/105, CT600, SA100, and PAYE/RTI delivery operating natively inside client cloud ledgers with zero local document caching.",
+			"Dedicated AP/AR reconciliation, international bookkeeping, and specialized UK statutory/MTD workflows running natively inside client cloud ledgers with zero local document storage.",
 	},
 	{
-		code: "04 // QA & TELEMETRY",
-		name: "Weekly Calibration & SLA Reporting",
+		code: "04 // QA & REPORTING",
+		name: "Weekly Calibration & Quality Reviews",
 		status: "Operational",
-		redundancy: "99.4% Audited Adherence · Weekly WBR Cadence",
+		redundancy: "95%+ QA Benchmark · Weekly Client Syncs",
 		detail:
-			"Double-blind QA scorecards, interval adherence tracking, and structured shift handover logs keeping SLA visibility transparent across every shift.",
+			"Structured weekly QA scorecards, schedule adherence tracking, and documented shift handover logs keeping delivery transparent across every shift.",
 	},
 ];
 
@@ -83,12 +83,21 @@ const ESCALATION_TIERS = [
 ];
 
 export function StatusView({
-	systemStatusText = "Operations Status: 99.98% Uptime",
+	systemStatusText = "Operations Status: All Shifts Active",
 	content,
+	visibility,
 }: {
 	systemStatusText?: string;
 	content?: StatusPagePayload;
+	visibility?: {
+		pillars?: boolean;
+		slaCalculator?: boolean;
+		shiftsAndEscalation?: boolean;
+	};
 }) {
+	const showPillars = visibility?.pillars !== false;
+	const showSlaCalculator = visibility?.slaCalculator !== false;
+	const showShifts = visibility?.shiftsAndEscalation !== false;
 	const pillars = content?.pillars?.length ? content.pillars : INFRASTRUCTURE_PILLARS;
 	const windows = content?.continuityWindows?.length
 		? content.continuityWindows
@@ -113,11 +122,11 @@ export function StatusView({
 
 							<h1 className="text-3xl sm:text-4xl lg:text-[2.7rem] font-bold font-heading tracking-[-0.005em] text-foreground leading-[1.18] mb-5">
 								{content?.headline ||
-									"Operations continuity, SLA governance & redundancy standards."}
+									"Operations continuity, service governance & redundancy standards."}
 							</h1>
 							<p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl">
 								{content?.subtext ||
-									"How Aura maintains continuous 24/7 customer operations, dual-carrier connectivity, and contractual SLA response guarantees—without black-box reporting."}
+									"How Aura Connect maintains reliable 24/7 customer operations, dual-ISP connectivity, and clear incident escalation protocols—with transparent weekly reporting."}
 							</p>
 						</div>
 
@@ -142,6 +151,7 @@ export function StatusView({
 			</section>
 
 			{/* ── 2. Service Infrastructure Posture Ledger ── */}
+			{showPillars && (
 			<section className="w-full py-16 sm:py-24 bg-background border-b border-border/60">
 				<div className="mx-auto max-w-7xl xl:max-w-[1480px] px-4 sm:px-6 lg:px-8">
 					<div className="max-w-2xl mb-12">
@@ -184,15 +194,19 @@ export function StatusView({
 					</div>
 				</div>
 			</section>
+			)}
 
 			{/* ── 3. Interactive SLA Downtime & Response Math Calculator ── */}
+			{showSlaCalculator && (
 			<section className="w-full py-16 sm:py-24 bg-muted/25 border-b border-border/60">
 				<div className="mx-auto max-w-7xl xl:max-w-[1480px] px-4 sm:px-6 lg:px-8">
 					<SlaDowntimeCalculator />
 				</div>
 			</section>
+			)}
 
 			{/* ── 4. 24-Hour Timezone Shifts & Incident Escalation SLAs (Dark Forest) ── */}
+			{showShifts && (
 			<section className="w-full bg-forest text-white py-20 sm:py-24">
 				<div className="mx-auto max-w-7xl xl:max-w-[1480px] px-4 sm:px-6 lg:px-8 space-y-16">
 					<div>
@@ -252,6 +266,7 @@ export function StatusView({
 					</div>
 				</div>
 			</section>
+			)}
 		</div>
 	);
 }

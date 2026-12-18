@@ -41,10 +41,10 @@ const ACADEMY_STAGES = [
 	},
 	{
 		stage: "Stage 2",
-		title: "Sandbox Certification",
+		title: "Practice & Shadow Sign-Off",
 		detail:
-			"Simulated customer interactions and supervisor shadowing. No one goes live below a 99% QA benchmark.",
-		duration: "Week 3",
+			"Simulated customer interactions and supervisor shadowing. Specialists pass a 95% quality review before going live.",
+		duration: "Week 2",
 	},
 	{
 		stage: "Stage 3",
@@ -117,7 +117,7 @@ export function AboutDeliverySection() {
 								href="/status"
 								className="inline-flex items-center gap-2 text-sm font-semibold text-foreground hover:text-forest-surface transition-colors"
 							>
-								<span>Inspect continuity &amp; SLA status</span>
+								<span>Inspect continuity &amp; service status</span>
 								<HugeiconsIcon icon={ArrowRight01Icon} className="size-4" strokeWidth={2} />
 							</Link>
 						</div>

@@ -35,9 +35,21 @@ const fontMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Aura | Next-Gen BPO & Customer Experience Solutions",
+  title: {
+    default: "Aura Connect BPO | Global Customer Support, Finance & Operations",
+    template: "%s | Aura Connect BPO",
+  },
   description:
-    "Omnichannel customer care, 24/7 technical support, and back-office operations for high-growth enterprises.",
+    "Scale global customer support, technical helpdesks, finance & accountancy, and back-office operations with dedicated full-time teams built around your tools.",
+  keywords: [
+    "global BPO outsourcing",
+    "dedicated customer support teams",
+    "24/7 omnichannel customer experience",
+    "back-office operations outsourcing",
+    "technical support outsourcing",
+    "finance and accountancy outsourcing",
+    "Aura Connect BPO",
+  ],
   icons: {
     icon: "/logo/logo-icon.svg",
     shortcut: "/logo/logo-icon.svg",

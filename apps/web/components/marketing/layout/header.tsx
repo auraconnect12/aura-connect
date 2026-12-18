@@ -156,15 +156,21 @@ export function MarketingHeader({
 	const showBlog = pages?.blog !== false;
 	const showContact = pages?.contact !== false;
 	const showPlay = pages?.play !== false;
+	const showCapacityPlanner = pages?.capacityPlanner !== false;
+	const showStatus = pages?.status !== false;
+	const showEstimator = settings?.visibility?.servicesSections?.estimator !== false;
 
 	const visibleSolutionsExtra = React.useMemo(
 		() =>
 			HEADER_SOLUTIONS_EXTRA.filter((item) => {
 				if (item.href.startsWith("/case-studies") && !showCaseStudies) return false;
 				if (item.href.startsWith("/security") && !showSecurity) return false;
+				if (item.href.startsWith("/capacity-planner") && !showCapacityPlanner) return false;
+				if (item.href.startsWith("/status") && !showStatus) return false;
+				if (item.href.includes("#roi-estimator") && !showEstimator) return false;
 				return true;
 			}),
-		[showCaseStudies, showSecurity]
+		[showCaseStudies, showSecurity, showCapacityPlanner, showStatus, showEstimator]
 	);
 
 	const visibleAboutItems = React.useMemo(
@@ -193,7 +199,7 @@ export function MarketingHeader({
 		: [
 				{ id: "c2", kind: "email" as const, label: "Contact Email", value: global?.contactEmail || "contact@auraconnectbpo.com" },
 				{ id: "c3", kind: "address" as const, label: "Office Address", value: "First Floor, Plaza No. 80, Block Y, Phase 3, DHA Lahore Cantt" },
-				{ id: "c4", kind: "hours" as const, label: "First-Response SLA", value: "Under 15 minutes during business coverage" },
+				{ id: "c4", kind: "hours" as const, label: "Response Window", value: "Within 1 business day (24/7 client coverage)" },
 		  ];
 
 	const socialRows = settings ? settings.socials || [] : [];
@@ -866,13 +872,13 @@ export function MarketingHeader({
 
 								<div className="col-span-4 rounded-xl border border-border/70 bg-muted/40 p-5">
 									<span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-forest-surface dark:text-primary block mb-1.5">
-										Global Reach
+										Dedicated Delivery
 									</span>
 									<p className="text-sm font-semibold font-heading text-foreground mb-1">
-										99.4% Audited SLA Compliance
+										People-First BPO Operations
 									</p>
 									<p className="text-xs text-muted-foreground leading-relaxed">
-										Continuous follow-the-sun operations staffed by dedicated multilingual specialists across four strategic hubs.
+										Dedicated full-time specialists aligned to Americas, EMEA, and APAC hours with weekly QA reviews and transparent reporting.
 									</p>
 								</div>
 							</div>

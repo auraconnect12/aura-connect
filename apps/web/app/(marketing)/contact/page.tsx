@@ -9,9 +9,9 @@ import { ContactFormSection } from "@/components/marketing/contact";
 import { getCachedSection, getCachedServices } from "@/lib/cms/server";
 
 export const metadata = {
-	title: "Contact Aura Operations | Scope a Dedicated BPO Team",
+	title: "Contact Aura Connect | Scope a Dedicated BPO Team",
 	description:
-		"Book an executive briefing, scope dedicated customer care, technical, or UK accountancy teams, or connect with Aura leadership.",
+		"Speak directly with our operations leads to scope dedicated customer support, technical helpdesk, UK accountancy, or back-office teams.",
 };
 
 export default async function ContactPage() {

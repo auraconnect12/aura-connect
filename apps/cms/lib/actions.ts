@@ -66,6 +66,11 @@ export async function forceRevalidateWebAction(): Promise<ActionResult> {
       "/careers",
       "/contact",
       "/security",
+      "/capacity-planner",
+      "/status",
+      "/privacy",
+      "/terms",
+      "/cookies",
     ],
   });
 
@@ -153,6 +158,9 @@ export async function saveSiteSectionAction(input: {
       "/security",
       "/capacity-planner",
       "/status",
+      "/privacy",
+      "/terms",
+      "/cookies",
     ],
   });
   revalidatePath("/sections");

@@ -57,15 +57,15 @@ export function CaseStudiesHubView({
 					<div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-12 border-b border-border/60">
 						<div className="max-w-3xl">
 							<span className="font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-forest-surface mb-4 block">
-								{header?.eyebrow || "Verified Outcomes"}
+								{header?.eyebrow || "Client Outcomes"}
 							</span>
 							<h1 className="text-3xl sm:text-4xl lg:text-[2.7rem] xl:text-[2.95rem] font-bold font-heading tracking-[-0.005em] text-foreground leading-[1.18] mb-5">
 								{header?.headline ||
-									"Measured by SLA precision, resolution speed, and cost delta."}
+									"Practical results across live customer & back-office programs."}
 							</h1>
 							<p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl">
 								{header?.subtext ||
-									"Audited client deployments demonstrating how dedicated regional teams eliminate backlogs and improve customer retention within the first 90 days."}
+									"See how dedicated Aura teams clear ticket backlogs, speed up response times, and lower operating overhead within the first 90 days."}
 							</p>
 						</div>
 
@@ -153,10 +153,10 @@ export function CaseStudiesHubView({
 				<div className="mx-auto max-w-7xl xl:max-w-[1480px] px-4 sm:px-6 lg:px-8">
 					<div className="max-w-2xl mb-10">
 						<span className="font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-forest-surface mb-3 block">
-							Audited Ledger
+							90-Day Summary
 						</span>
 						<h2 className="text-xl sm:text-2xl font-medium font-heading tracking-normal text-foreground">
-							90-Day Baseline Comparison Across Client Accounts
+							Before &amp; After Comparison Across Client Programs
 						</h2>
 					</div>
 

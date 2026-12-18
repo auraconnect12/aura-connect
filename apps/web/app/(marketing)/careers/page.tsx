@@ -10,9 +10,9 @@ import { CAREER_DEPARTMENTS, CAREER_HUBS } from "@/lib/cms/careers-data";
 import { getCachedJobs, getCachedSection } from "@/lib/cms/server";
 
 export const metadata = {
-	title: "Careers & Open Positions | Aura BPO",
+	title: "Careers & Open Roles",
 	description:
-		"Explore open operations, technical support, QA coaching, and leadership roles across Aura's UK & EMEA, Americas, APAC & Gulf, and remote tracks.",
+		"Join Aura Connect BPO across customer experience, technical support, UK accountancy, QA coaching, and operations leadership roles.",
 };
 
 export default async function CareersPage() {

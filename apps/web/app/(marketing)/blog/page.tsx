@@ -4,9 +4,9 @@ import { BlogArchiveView } from "@/components/marketing/blog";
 import { getCachedBlogPosts, getCachedSection } from "@/lib/cms/server";
 
 export const metadata = {
-	title: "Insights & Operational Playbooks | Aura BPO",
+	title: "Operational Insights & BPO Playbooks",
 	description:
-		"Field notes on customer operations, double-blind QA calibration, compliance architecture, and BPO unit economics.",
+		"Practical guides on customer support outsourcing, UK accountancy operations, QA calibration, data privacy, and global staffing economics.",
 };
 
 export default async function BlogPage() {

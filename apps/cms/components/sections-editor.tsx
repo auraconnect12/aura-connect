@@ -24,6 +24,7 @@ import type {
   HomeHeroPayload,
   HomeHowItWorksPayload,
   HomeLogoCloudPayload,
+  LegalPagesPayload,
   RoiEstimatorPagePayload,
   SecurityPagePayload,
   ServicesPagePayload,
@@ -49,6 +50,7 @@ import {
   CapacityPlannerPanel,
   CareersPagePanel,
   EngagementModelsPanel,
+  LegalPagesPanel,
   LogoCloudPanel,
   RoiEstimatorPanel,
   StatusPagePanel,
@@ -80,6 +82,7 @@ const SECTION_NAV = [
   { key: "tools.capacityPlanner", group: "Calculators & Trust", label: "Erlang-C Planner", previewPath: "/capacity-planner" },
   { key: "tools.status", group: "Calculators & Trust", label: "SLA Status & Pillars", previewPath: "/status" },
   { key: "security.page", group: "Calculators & Trust", label: "Security & Compliance", previewPath: "/security" },
+  { key: "legal.pages", group: "Legal & Compliance", label: "Privacy, Terms & Cookies", previewPath: "/privacy" },
   { key: "site.global", group: "Global Brand", label: "Footer & System Status", previewPath: "/" },
 ] as const;
 
@@ -148,6 +151,9 @@ export function SectionsEditor({
   );
   const [securityPage, setSecurityPage] = React.useState<SecurityPagePayload>(
     () => map["security.page"] as unknown as SecurityPagePayload
+  );
+  const [legalPages, setLegalPages] = React.useState<LegalPagesPayload>(
+    () => map["legal.pages"] as unknown as LegalPagesPayload
   );
   const [globalBrand, setGlobalBrand] = React.useState<SiteGlobalPayload>(
     () => map["site.global"] as unknown as SiteGlobalPayload
@@ -1491,6 +1497,15 @@ export function SectionsEditor({
               onChange={setStatusPage}
               onSave={saveSection}
               saving={savingKey === "tools.status"}
+            />
+          )}
+
+          {activeKey === "legal.pages" && legalPages && (
+            <LegalPagesPanel
+              data={legalPages}
+              onChange={setLegalPages}
+              onSave={saveSection}
+              saving={savingKey === "legal.pages"}
             />
           )}
 

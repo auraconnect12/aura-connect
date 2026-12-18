@@ -38,32 +38,32 @@ const METRIC_VIEWS: Record<
 	}
 > = {
 	service: {
-		label: "Audited SLA Adherence",
-		value: "99.4%",
-		trend: "+0.8 pts QoQ",
+		label: "QA Calibration Score",
+		value: "95.8%",
+		trend: "Weekly Audited",
 		toggle: "View Quality",
 		rows: [
-			{ icon: Clock01Icon, name: "Tier-2 First Response", value: "45s" },
-			{ icon: ShieldCheckIcon, name: "Escalation Rate", value: "0.6%" },
+			{ icon: Clock01Icon, name: "Live Chat Response", value: "< 60s" },
+			{ icon: ShieldCheckIcon, name: "Rework Rate", value: "< 1.5%" },
 		],
 	},
 	quality: {
 		label: "Customer Satisfaction",
-		value: "98.4%",
-		trend: "+1.2 pts QoQ",
-		toggle: "View Service Levels",
+		value: "94.6%",
+		trend: "Steady Benchmark",
+		toggle: "View Response",
 		rows: [
-			{ icon: CheckmarkBadge01Icon, name: "First-Contact Resolution", value: "89%" },
-			{ icon: AnalyticsUpIcon, name: "Scorecards Audited", value: "100%" },
+			{ icon: CheckmarkBadge01Icon, name: "First-Contact Resolution", value: "86%" },
+			{ icon: AnalyticsUpIcon, name: "Weekly QA Reviews", value: "100%" },
 		],
 	},
 };
 
 export function AboutHeroSection({
-	badge = "About Aura",
-	title = "Human expertise, governed for enterprise scale.",
-	description = "Aura builds dedicated customer operations teams for enterprises that refuse to trade quality for volume. Certified specialists, calibrated QA, and transparent SLA governance across 24/7 global shifts.",
-	primaryCtaText = "Book an Executive Briefing",
+	badge = "About Aura Connect",
+	title = "Real people, trained and backed for reliable scale.",
+	description = "Aura Connect builds dedicated customer support, UK accountancy, and back-office teams for companies that refuse to trade warmth and accuracy for lower cost.",
+	primaryCtaText = "Book a Discovery Call",
 	primaryCtaHref = "/contact",
 	secondaryCtaText = "Explore Services",
 	secondaryCtaHref = "/services",
@@ -115,11 +115,11 @@ export function AboutHeroSection({
 						<div className="mt-10 sm:mt-12 flex flex-wrap items-center gap-6 text-xs text-muted-foreground font-mono">
 							<div className="flex items-center gap-2">
 								<HugeiconsIcon icon={ShieldCheckIcon} className="size-4 text-forest-surface" strokeWidth={2} />
-								<span>SOC-2 &amp; ISO 27001 Certified</span>
+								<span>GDPR &amp; ISO 27001-Aligned Controls</span>
 							</div>
 							<div className="flex items-center gap-2">
 								<HugeiconsIcon icon={AnalyticsUpIcon} className="size-4 text-forest-surface" strokeWidth={2} />
-								<span>99.4% Audited SLA Adherence</span>
+								<span>Weekly Joint QA Calibration</span>
 							</div>
 						</div>
 					</motion.div>

@@ -29,12 +29,18 @@ interface ServiceDetailViewProps {
 	service: BpoService;
 	prevService: BpoService;
 	nextService: BpoService;
+	showEstimator?: boolean;
+	showCapacityPlanner?: boolean;
+	showSecurity?: boolean;
 }
 
 export function ServiceDetailView({
 	service,
 	prevService,
 	nextService,
+	showEstimator = true,
+	showCapacityPlanner = true,
+	showSecurity = true,
 }: ServiceDetailViewProps) {
 	return (
 		<div className="flex flex-col w-full overflow-hidden">
@@ -109,17 +115,25 @@ export function ServiceDetailView({
 								</Link>
 							</div>
 
+							{(showCapacityPlanner || showSecurity || showEstimator) && (
 							<div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-mono text-muted-foreground">
+								{showCapacityPlanner && (
 								<Link href="/capacity-planner" className="hover:text-forest-surface transition-colors">
 									Erlang-C Capacity Planner &rarr;
 								</Link>
+								)}
+								{showSecurity && (
 								<Link href="/security" className="hover:text-forest-surface transition-colors">
 									Security &amp; Compliance &rarr;
 								</Link>
+								)}
+								{showEstimator && (
 								<Link href="/services#roi-estimator" className="hover:text-forest-surface transition-colors">
 									Cost &amp; ROI Modeler &rarr;
 								</Link>
+								)}
 							</div>
+							)}
 						</div>
 
 						{/* Right Column: Clean Photography + Integrated Spec Ledger */}
@@ -369,10 +383,12 @@ export function ServiceDetailView({
 			</section>
 
 			{/* ── 5. Service-Matched Cost & Margin Modeler ── */}
+			{showEstimator && (
 			<PodRoiEstimator
 				defaultMode={service.id === "uk-accountancy" ? "uk-accountancy" : "bpo"}
 				defaultPracticeId={service.id}
 			/>
+			)}
 
 			{/* ── 6. Closing Enterprise Action Banner ── */}
 			<CtaSection />

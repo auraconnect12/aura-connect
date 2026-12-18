@@ -4,9 +4,9 @@ import { CaseStudiesHubView } from "@/components/marketing/case-studies";
 import { getCachedCaseStudies, getCachedSection } from "@/lib/cms/server";
 
 export const metadata = {
-	title: "Case Studies & Client Outcomes | Aura BPO",
+	title: "Client Outcomes & Case Studies",
 	description:
-		"Measured SLA adherence, first-contact resolution lifts, and cost reduction outcomes across Aura BPO deployments.",
+		"Explore how dedicated Aura Connect teams clear ticket backlogs, speed up response times, and lower operating overhead across fintech, SaaS, retail, and healthcare.",
 };
 
 export default async function CaseStudiesPage() {

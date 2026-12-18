@@ -14,6 +14,8 @@ import type {
   CareersPagePayload,
   HomeEngagementPayload,
   HomeLogoCloudPayload,
+  LegalDocumentPayload,
+  LegalPagesPayload,
   RoiEstimatorPagePayload,
   StatusPagePayload,
 } from "@workspace/db";
@@ -1118,6 +1120,195 @@ export function ArchivesPagesPanel({
           className="bg-primary text-primary-foreground hover:bg-primary-hover"
         >
           {saving ? "Saving..." : "Save Archive Headers"}
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
+
+export function LegalPagesPanel({
+  data,
+  onChange,
+  onSave,
+  saving,
+}: {
+  data: LegalPagesPayload;
+  onChange: (next: LegalPagesPayload) => void;
+  onSave: SaveFn;
+  saving: boolean;
+}) {
+  const [activeDoc, setActiveDoc] = React.useState<"privacy" | "terms" | "cookies">("privacy");
+  const current: LegalDocumentPayload = data[activeDoc];
+
+  function updateDoc(patch: Partial<LegalDocumentPayload>) {
+    onChange({
+      ...data,
+      [activeDoc]: { ...current, ...patch },
+    });
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="font-heading text-lg">
+          Legal Pages Studio (Privacy, Terms &amp; Cookies)
+        </CardTitle>
+        <CardDescription className="text-xs">
+          Edit Privacy Policy (/privacy), Terms &amp; Conditions (/terms), and Cookie Policy (/cookies). Toggle visibility anytime under Site Settings.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-5">
+        <div className="flex flex-wrap gap-2 pb-2 border-b">
+          {(
+            [
+              { key: "privacy", label: "Privacy Policy (/privacy)" },
+              { key: "terms", label: "Terms & Conditions (/terms)" },
+              { key: "cookies", label: "Cookie Policy (/cookies)" },
+            ] as const
+          ).map((tab) => (
+            <Button
+              key={tab.key}
+              type="button"
+              size="sm"
+              variant={activeDoc === tab.key ? "default" : "outline"}
+              onClick={() => setActiveDoc(tab.key)}
+              className="text-xs"
+            >
+              {tab.label}
+            </Button>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <Label>Eyebrow</Label>
+            <Input
+              value={current.eyebrow || ""}
+              onChange={(e) => updateDoc({ eyebrow: e.target.value })}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Page Title</Label>
+            <Input
+              value={current.title || ""}
+              onChange={(e) => updateDoc({ title: e.target.value })}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Effective Date</Label>
+            <Input
+              value={current.effectiveDate || ""}
+              onChange={(e) => updateDoc({ effectiveDate: e.target.value })}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Last Updated</Label>
+            <Input
+              value={current.lastUpdated || ""}
+              onChange={(e) => updateDoc({ lastUpdated: e.target.value })}
+            />
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label>Executive Summary</Label>
+          <Textarea
+            rows={3}
+            value={current.summary || ""}
+            onChange={(e) => updateDoc({ summary: e.target.value })}
+          />
+        </div>
+
+        <div className="space-y-3 pt-2 border-t">
+          <div className="flex items-center justify-between gap-2">
+            <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              Clauses &amp; Sections ({current.sections?.length || 0})
+            </Label>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() =>
+                updateDoc({
+                  sections: [
+                    ...(current.sections || []),
+                    {
+                      heading: `${(current.sections?.length || 0) + 1}. New Legal Clause`,
+                      body: ["Add policy paragraph here..."],
+                    },
+                  ],
+                })
+              }
+            >
+              <HugeiconsIcon icon={PlusSignIcon} className="size-3.5 mr-1.5" />
+              Add Clause
+            </Button>
+          </div>
+
+          {(current.sections || []).map((sec, idx) => (
+            <div key={idx} className="rounded-xl border p-4 space-y-3 bg-muted/15">
+              <div className="flex items-center gap-2">
+                <Input
+                  value={sec.heading}
+                  onChange={(e) => {
+                    const next = [...current.sections];
+                    next[idx] = { ...sec, heading: e.target.value };
+                    updateDoc({ sections: next });
+                  }}
+                  placeholder="Section heading"
+                />
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  className="text-destructive shrink-0"
+                  onClick={() =>
+                    updateDoc({
+                      sections: current.sections.filter((_, i) => i !== idx),
+                    })
+                  }
+                >
+                  <HugeiconsIcon icon={Delete02Icon} className="size-4" />
+                </Button>
+              </div>
+              <div className="space-y-1">
+                <Label className="text-[11px] text-muted-foreground">
+                  Paragraphs (separate paragraphs with a blank line)
+                </Label>
+                <Textarea
+                  rows={4}
+                  value={(sec.body || []).join("\n\n")}
+                  onChange={(e) => {
+                    const next = [...current.sections];
+                    next[idx] = {
+                      ...sec,
+                      body: e.target.value
+                        .split(/\n\s*\n/)
+                        .map((p) => p.trim())
+                        .filter(Boolean),
+                    };
+                    updateDoc({ sections: next });
+                  }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <Button
+          type="button"
+          disabled={saving}
+          onClick={() =>
+            onSave(
+              "legal.pages",
+              "Legal Pages (Privacy Policy, Terms & Conditions, Cookie Policy)",
+              "legal",
+              data
+            )
+          }
+          className="bg-primary text-primary-foreground hover:bg-primary-hover"
+        >
+          {saving ? "Saving..." : "Save Legal Pages"}
         </Button>
       </CardContent>
     </Card>

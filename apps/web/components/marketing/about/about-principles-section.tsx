@@ -19,7 +19,7 @@ const PRINCIPLES = [
 	{
 		title: "Security You Can Trust",
 		description:
-			"Protecting client and customer data is non-negotiable, backed by SOC-2 Type II controls, clean-desk facilities, and audited access management.",
+			"Protecting client and customer data is non-negotiable, backed by strict NDA governance, clean-desk office rules, and role-based access controls.",
 	},
 ];
 

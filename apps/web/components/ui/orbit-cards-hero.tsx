@@ -78,29 +78,29 @@ type OrbitPanel = [
 
 // Spread out cleanly for R=348px orbiting around 390px Interactive Halftone Core
 const ORBIT_PANELS: OrbitPanel[] = [
-  [-18, 34, -40, 72, "card", ["ohv2-ic-c", "98.4% CSAT", "Omnichannel Care", ICON_PULSE]],
-  [-4, 33, 66, 68, "card", ["ohv2-ic-n", "45s Response", "Tier-2 Tech Desk", ICON_SHIELD]],
+  [-18, 34, -40, 72, "card", ["ohv2-ic-c", "94%+ CSAT", "Omnichannel Care", ICON_PULSE]],
+  [-4, 33, 66, 68, "card", ["ohv2-ic-n", "< 60s Reply", "Live Support Desk", ICON_SHIELD]],
   [46, 35, 18, 70, "card", ["ohv2-ic-e", "14-Day Launch", "Dedicated Teams", ICON_GLOBE]],
   [-48, 25, 56, 74, "tile", "floor"],
   [44, 25, 118, 66, "tile", "briefing"],
-  [-98, 33, -28, 72, "card", ["ohv2-ic-s", "SOC-2 & ISO", "Verified Security", ICON_SHIELD]],
-  [104, 33, -24, 70, "drkCard", ["ohv2-ic-c", "40% Savings", "Scalable Teams", ICON_PULSE]],
+  [-98, 33, -28, 72, "card", ["ohv2-ic-s", "GDPR & ISO", "Clean-Desk Floor", ICON_SHIELD]],
+  [104, 33, -24, 70, "drkCard", ["ohv2-ic-c", "50% Savings", "Scalable Teams", ICON_PULSE]],
   [-110, 22, 66, 66, "tile", "briefing"],
   [-136, 17, 42, 62, "glass", ""],
-  [124, 33, 84, 68, "card", ["ohv2-ic-n", "24/7/365", "Follow-the-Sun", ICON_GLOBE]],
-  [158, 32, -20, 72, "card", ["ohv2-ic-e", "99.4% SLA", "Weekly QA Audits", ICON_SHIELD]],
+  [124, 33, 84, 68, "card", ["ohv2-ic-n", "24/7 Shifts", "UK, US & Global", ICON_GLOBE]],
+  [158, 32, -20, 72, "card", ["ohv2-ic-e", "95%+ QA", "Weekly Reviews", ICON_SHIELD]],
   [182, 24, 56, 70, "tile", "floor"],
   [-158, 20, -20, 74, "glass", ""],
   [-176, 18, 110, 50, "glass", ""],
 ];
 
 const MOBILE_ORBIT_CARDS = [
-  { metric: "98.4% CSAT", detail: "Omnichannel Voice & Chat" },
-  { metric: "45s Response", detail: "Tier-2 Tech Triage" },
+  { metric: "94%+ CSAT", detail: "Omnichannel Voice & Chat" },
+  { metric: "< 60s Reply", detail: "Live Support Desk" },
   { metric: "14-Day Launch", detail: "Dedicated Brand Teams" },
-  { metric: "SOC-2 & ISO", detail: "Zero Local Data Risk" },
-  { metric: "40% Savings", detail: "Flexible Team Retainers" },
-  { metric: "99.4% SLA", detail: "Weekly QA Calibration" },
+  { metric: "GDPR & ISO", detail: "Clean-Desk Security" },
+  { metric: "50% Savings", detail: "Flexible Team Retainers" },
+  { metric: "95%+ QA", detail: "Weekly QA Calibration" },
 ];
 
 function renderPanelInner(
@@ -407,10 +407,10 @@ export function OrbitCardsHero({
           {/* Bottom Corners inside Expanded Full-Height Canvas */}
           <div className="hidden xl:flex flex-col gap-1.5 absolute left-4 bottom-0 z-10">
             <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-              Audited Global Controls
+              Security &amp; Privacy Ready
             </span>
             <div className="flex items-center gap-1.5">
-              {["SOC-2", "ISO 27001", "HIPAA", "PCI-DSS"].map((cert) => (
+              {["GDPR", "CCPA", "ISO-Aligned", "Clean-Desk"].map((cert) => (
                 <span
                   key={cert}
                   className="rounded-md border border-border/80 bg-background/90 px-2.5 py-1 font-mono text-[10px] font-bold text-foreground shadow-2xs"
@@ -423,7 +423,7 @@ export function OrbitCardsHero({
 
           <div className="hidden lg:flex items-center gap-2.5 absolute left-1/2 -translate-x-1/2 bottom-0 z-10 whitespace-nowrap rounded-full border border-border/60 bg-background/85 backdrop-blur-xs px-3.5 py-1">
             <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-primary">
-              99.4% SLA Adherence
+              Weekly QA Calibration
             </span>
             <span className="text-border">&middot;</span>
             <span className="text-[11px] text-muted-foreground">

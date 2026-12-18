@@ -31,15 +31,15 @@ const FOOTER_NAV = {
 		{ label: "Case Studies", href: "/case-studies" },
 		{ label: "Security & Trust Center", href: "/security" },
 		{ label: "Erlang-C Capacity Planner", href: "/capacity-planner" },
-		{ label: "Operations & SLA Status", href: "/status" },
+		{ label: "Operations & Continuity", href: "/status" },
 		{ label: "Careers", href: "/careers" },
 		{ label: "Contact Operations", href: "/contact" },
 	],
 	compliance: [
-		"SOC-2 Type II Certified",
-		"HIPAA Compliant",
-		"PCI-DSS Level 1 Ready",
-		"ISO 27001 Security",
+		"GDPR & CCPA Ready",
+		"ISO 27001-Aligned",
+		"Clean-Desk Protocols",
+		"NDA & Role-Based Access",
 	],
 };
 
@@ -60,21 +60,29 @@ export function MarketingFooter({
 }) {
 	const brand = (global?.brandName || "aura").toLowerCase();
 	const tagline =
-		global?.tagline || "Strategic Customer Operations & Enterprise BPO";
+		global?.tagline || "Dedicated Customer Operations & Modern BPO Partner";
 	const footerSummary =
 		global?.footerSummary ||
-		"Dedicated multilingual specialists, ITIL-certified technical helpdesks, and high-volume back-office workflows engineered for 99.8% SLA enterprise reliability across 24/7 global timezones.";
+		"Dedicated customer care teams, technical helpdesks, UK accountancy specialists, and back-office operations built for growing global brands.";
 	const systemStatusText =
-		global?.systemStatusText || "System Status: 99.98% SLA";
+		global?.systemStatusText || "Operations Status: All Shifts Active";
 
 	const pages = settings?.visibility?.pages;
 	const showServices = pages?.services !== false;
 	const showIndustries = pages?.industries !== false;
 	const showPlay = pages?.play !== false;
+	const showCapacityPlanner = pages?.capacityPlanner !== false;
+	const showStatus = pages?.status !== false;
+	const showPrivacy = pages?.privacy !== false;
+	const showTerms = pages?.terms !== false;
+	const showCookies = pages?.cookies !== false;
+	const showSecurity = pages?.security !== false;
 	const filteredCompany = FOOTER_NAV.company.filter((item) => {
 		if (item.href === "/about" && pages?.about === false) return false;
 		if (item.href === "/case-studies" && pages?.caseStudies === false) return false;
-		if (item.href === "/security" && pages?.security === false) return false;
+		if (item.href === "/security" && !showSecurity) return false;
+		if (item.href === "/capacity-planner" && !showCapacityPlanner) return false;
+		if (item.href === "/status" && !showStatus) return false;
 		if (item.href === "/blog" && pages?.blog === false) return false;
 		if (item.href === "/careers" && pages?.careers === false) return false;
 		if (item.href === "/contact" && pages?.contact === false) return false;
@@ -323,7 +331,7 @@ export function MarketingFooter({
 				{/* ── Bottom Legal & Copyright Bar ── */}
 				<div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-white/50">
 					<p>
-						&copy; {new Date().getFullYear()} Aura Operations Inc. All rights reserved.
+						&copy; {new Date().getFullYear()} Aura Connect BPO. All rights reserved.
 					</p>
 
 					<div className="flex flex-wrap items-center gap-6">
@@ -336,39 +344,49 @@ export function MarketingFooter({
 								<span>Take a break · Aura Lounge →</span>
 							</Link>
 						)}
-						<Link
-							href="/contact?intent=general&topic=privacy"
-							className="hover:text-white transition-colors"
-						>
-							Privacy Policy
-						</Link>
-						<Link
-							href="/contact?intent=general&topic=terms"
-							className="hover:text-white transition-colors"
-						>
-							Terms of Service
-						</Link>
-						<Link
-							href="/security"
-							className="hover:text-white transition-colors"
-						>
-							Security &amp; Trust
-						</Link>
-						<Link
-							href="/contact?intent=general&topic=cookies"
-							className="hover:text-white transition-colors"
-						>
-							Cookie Preferences
-						</Link>
-						<Link
-							href="/status"
-							className="flex items-center gap-1.5 pl-2 border-l border-white/10 text-white/75 hover:text-white transition-colors"
-						>
-							<span className="size-1.5 rounded-full bg-emerald-400" />
-							<span className="font-mono text-[11px]">
-								{systemStatusText}
-							</span>
-						</Link>
+						{showPrivacy && (
+							<Link
+								href="/privacy"
+								className="hover:text-white transition-colors"
+							>
+								Privacy Policy
+							</Link>
+						)}
+						{showTerms && (
+							<Link
+								href="/terms"
+								className="hover:text-white transition-colors"
+							>
+								Terms &amp; Conditions
+							</Link>
+						)}
+						{showSecurity && (
+							<Link
+								href="/security"
+								className="hover:text-white transition-colors"
+							>
+								Security &amp; Trust
+							</Link>
+						)}
+						{showCookies && (
+							<Link
+								href="/cookies"
+								className="hover:text-white transition-colors"
+							>
+								Cookie Policy
+							</Link>
+						)}
+						{showStatus && (
+							<Link
+								href="/status"
+								className="flex items-center gap-1.5 pl-2 border-l border-white/10 text-white/75 hover:text-white transition-colors"
+							>
+								<span className="size-1.5 rounded-full bg-emerald-400" />
+								<span className="font-mono text-[11px]">
+									{systemStatusText}
+								</span>
+							</Link>
+						)}
 					</div>
 				</div>
 			</div>

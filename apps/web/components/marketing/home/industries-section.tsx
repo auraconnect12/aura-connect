@@ -54,7 +54,7 @@ const INDUSTRY_STACKS: IndustryStackData[] = [
 				id: "fintech-1",
 				title: "Fintech & Digital Banking",
 				subtitle:
-					"Fraud prevention, KYC/AML review, card dispute triage & strict PCI-DSS customer workflows.",
+					"Fraud prevention, KYC/AML review, card dispute triage & PCI-safe customer billing workflows.",
 				icon: BankIcon,
 				bgClass: "bg-[#E9F8FA] dark:bg-[#152D40]",
 				dotColor: "#17ACBA",
@@ -153,7 +153,7 @@ const INDUSTRY_STACKS: IndustryStackData[] = [
 				id: "saas-2",
 				title: "Cloud Infrastructure & DevOps",
 				subtitle:
-					"Server uptime monitoring alerts, provisioning support, cluster telemetry & SLA incident dispatch.",
+					"Server uptime monitoring alerts, provisioning support, cluster telemetry & rapid incident dispatch.",
 				icon: CloudIcon,
 				bgClass: "bg-[#F2ECFB] dark:bg-[#221A39]",
 				dotColor: "#4F46E5",
@@ -390,9 +390,9 @@ function FlatNodeCard({
 // ── Industries & Operational Node Tree Architecture ─────────────────
 export function IndustriesSection({
 	eyebrow = "Specialized Sectors",
-	headline = "Precision operations built for high-stakes industries",
-	subtext = "With Aura, specialized domain workflows, enterprise compliance, and dedicated team governance are unified under one accountable operations standard.",
-	commandLabel = "Aura Operations Command",
+	headline = "Focused operations built for demanding industries",
+	subtext = "With Aura Connect, industry-ready workflows, strict data privacy, and dedicated team management come together under one accountable partner.",
+	commandLabel = "Aura Operations Hub",
 }: {
 	eyebrow?: string;
 	headline?: string;
@@ -493,15 +493,15 @@ export function IndustriesSection({
 						{/* Card 5: Dedicated Specialist Teams */}
 						<FlatNodeCard
 							title="Dedicated Specialist Teams"
-							subtitle="Top 1% multilingual talent trained exclusively on your workflows and brand voice."
+							subtitle="Domain-trained specialists working exclusively on your workflows and brand voice."
 							icon={UserGroupIcon}
 							bgClass="bg-[#FDF6E9] dark:bg-[#332512]"
 							dotColor="#D97706"
 						/>
 						{/* Card 6: Calibrated QA & Governance */}
 						<FlatNodeCard
-							title="Calibrated QA & Governance"
-							subtitle="100% scorecard auditing, weekly calibration sessions & real-time shift supervision."
+							title="Weekly QA & Governance"
+							subtitle="Structured scorecard reviews, joint calibration sessions & active shift supervision."
 							icon={CheckmarkBadge01Icon}
 							bgClass="bg-[#EAF8F8] dark:bg-[#133033]"
 							dotColor="#0891B2"
@@ -540,8 +540,8 @@ export function IndustriesSection({
 							style={{ width: "calc((100% - 3.75rem) / 4)" }}
 						>
 							<FlatNodeCard
-								title="99.8% SLA & 40% Cost Reduction"
-								subtitle="Guaranteed enterprise performance backed by strict financial SLAs and measurable ROI."
+								title="95%+ QA & Up to 50% Savings"
+								subtitle="Consistent quality benchmarks paired with clear monthly reporting and predictable ROI."
 								icon={ShieldCheckIcon}
 								bgClass="bg-[#E9F8FA] dark:bg-[#152D40]"
 								dotColor="#17ACBA"
@@ -570,14 +570,14 @@ export function IndustriesSection({
 					<div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 w-full max-w-md">
 						<FlatNodeCard
 							title="Dedicated Specialist Teams"
-							subtitle="Top 1% multilingual talent trained exclusively on your brand."
+							subtitle="Domain-trained specialists working exclusively on your brand."
 							icon={UserGroupIcon}
 							bgClass="bg-[#FDF6E9] dark:bg-[#332512]"
 							dotColor="#D97706"
 						/>
 						<FlatNodeCard
-							title="Calibrated QA & Governance"
-							subtitle="100% scorecard auditing & calibrated shift supervision."
+							title="Weekly QA & Governance"
+							subtitle="Structured scorecard reviews & active shift supervision."
 							icon={CheckmarkBadge01Icon}
 							bgClass="bg-[#EAF8F8] dark:bg-[#133033]"
 							dotColor="#0891B2"
@@ -592,8 +592,8 @@ export function IndustriesSection({
 					</p>
 					<div className="w-full max-w-md">
 						<FlatNodeCard
-							title="99.8% SLA & 40% Cost Reduction"
-							subtitle="Guaranteed enterprise performance backed by strict financial SLAs."
+							title="95%+ QA & Up to 50% Savings"
+							subtitle="Consistent quality benchmarks paired with transparent monthly ROI."
 							icon={ShieldCheckIcon}
 							bgClass="bg-[#E9F8FA] dark:bg-[#152D40]"
 							dotColor="#17ACBA"

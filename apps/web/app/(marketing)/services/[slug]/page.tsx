@@ -51,6 +51,9 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
 			service={service}
 			prevService={catalog[prevIndex]!}
 			nextService={catalog[nextIndex]!}
+			showEstimator={settings?.visibility?.servicesSections?.estimator !== false}
+			showCapacityPlanner={settings?.visibility?.pages?.capacityPlanner !== false}
+			showSecurity={settings?.visibility?.pages?.security !== false}
 		/>
 	);
 }

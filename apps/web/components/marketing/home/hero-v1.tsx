@@ -7,14 +7,14 @@ import { PlayIcon, PauseIcon } from "@hugeicons/core-free-icons";
 
 /* ─── All individual chat messages ──────────────────────────────── */
 const ALL_MESSAGES = [
-	{ name: "Sophia",   initial: "S", message: "Can Aura scale 24/7 omnichannel support for our peak holiday season?" },
-	{ name: "Aura BPO", initial: "A", message: "Absolutely! We can onboard 40+ multilingual dedicated agents within 48 hours." },
-	{ name: "David",    initial: "D", message: "We need Tier-2 technical support and fraud monitoring with 99.9% SLA compliance." },
-	{ name: "Aura BPO", initial: "A", message: "Our certified tech support specialists are active 24/7 with a 45-second average response time." },
-	{ name: "Elena",    initial: "E", message: "What was our CSAT and first-contact resolution rate this past week?" },
-	{ name: "Aura BPO", initial: "A", message: "Last week CSAT hit 98.4% with an 89% first-contact resolution across all channels." },
-	{ name: "Marcus",   initial: "M", message: "Can you manage back-office data processing alongside inbound voice calls?" },
-	{ name: "Aura BPO", initial: "A", message: "Yes, our cross-functional teams handle back-office workflows and voice seamlessly." },
+	{ name: "Hannah",       initial: "H", message: "Can Aura build a dedicated 24/7 support team ahead of our Q4 peak?" },
+	{ name: "Aura Connect", initial: "A", message: "Yes — we recruit, train, and launch your dedicated team inside your helpdesk in 14 days." },
+	{ name: "Oliver",       initial: "O", message: "Do you also support UK bookkeeping, MTD VAT, and year-end draft accounts?" },
+	{ name: "Aura Connect", initial: "A", message: "Yes, our UK-trained accountants work directly inside Xero, QuickBooks, and your tax suite." },
+	{ name: "Claire",       initial: "C", message: "How did our live chat CSAT and first-contact resolution look this week?" },
+	{ name: "Aura Connect", initial: "A", message: "CSAT held at 94.6% with 86% first-contact resolution and a 42-second average reply." },
+	{ name: "Daniel",       initial: "D", message: "Can one team handle Tier-2 technical tickets alongside back-office checks?" },
+	{ name: "Aura Connect", initial: "A", message: "Definitely — we organize blended teams under one Team Lead and one weekly QA scorecard." },
 ];
 
 /* ─── Constants ──────────────────────────────────────────────────── */
@@ -40,7 +40,7 @@ const nextId = () => ++_uid;
 function ChatBubble({ card }: { card: CardEntry }) {
 	const entering = card.phase === "entering";
 	const exiting  = card.phase === "exiting";
-	const isAi     = card.name === "Aura BPO";
+	const isAi     = card.name === "Aura Connect";
 
 	return (
 		<div
@@ -193,7 +193,7 @@ export function HeroSection() {
 				<div className="relative flex h-full min-h-[max(600px,calc(100svh-6rem))] sm:min-h-[max(640px,calc(100svh-6rem))] lg:min-h-[max(680px,calc(100vh-6rem))] flex-col justify-center px-8 py-16 sm:px-14 lg:px-20 xl:px-24 max-w-4xl">
 					{/* Category Kicker */}
 					<p className="mb-4 text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-white/90 font-mono">
-						Enterprise BPO &amp; Strategic Customer Operations
+						Dedicated BPO &amp; Customer Operations Partner
 					</p>
 
 					{/* Semi-Bold Commanding Headline */}
@@ -203,13 +203,13 @@ export function HeroSection() {
 
 					{/* Shortened, Punchy 1-Line Subtext */}
 					<p className="mb-6 text-base sm:text-lg lg:text-xl leading-relaxed text-white/85 font-normal max-w-xl">
-						Dedicated 24/7 customer care teams, certified technical support, and high-volume back-office execution engineered for operational excellence.
+						Dedicated customer care teams, technical helpdesks, UK accountancy, and back-office specialists built around your brand voice and daily workflows.
 					</p>
 
 					{/* Micro Trust Proof Line */}
 					<div className="mb-7 flex items-center gap-2.5 text-xs sm:text-sm font-medium text-white/90">
 						<span className="size-2 rounded-full bg-primary animate-pulse shrink-0" />
-						<span>24/7 Global Delivery • 99.8% SLA Guarantee • SOC-2 &amp; ISO Certified</span>
+						<span>24/7 Global Coverage • Dedicated Brand Teams • GDPR &amp; ISO-Aligned Security</span>
 					</div>
 
 					{/* Boxy Form: Input + Golden Accent CTA Button */}

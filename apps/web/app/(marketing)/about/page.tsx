@@ -24,9 +24,9 @@ import type {
 } from "@workspace/db";
 
 export const metadata = {
-	title: "About Us | Aura BPO",
+	title: "About Aura Connect BPO | Global Dedicated Outsourcing Teams",
 	description:
-		"Aura builds dedicated customer operations teams with calibrated QA, transparent SLA governance, and follow-the-sun delivery aligned to global timezones.",
+		"Learn how Aura Connect builds dedicated global customer care, technical support, finance, and back-office teams with weekly QA reviews and transparent reporting.",
 };
 
 export default async function AboutPage() {

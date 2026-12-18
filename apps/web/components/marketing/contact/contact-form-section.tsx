@@ -66,18 +66,18 @@ const CAREER_ROLES = [
 const NEXT_STEPS = [
 	{
 		step: "01",
-		title: "15-Minute Triage",
-		detail: "Your scoping brief routes straight to a senior solutions director — never a generic automated queue.",
+		title: "Direct Lead Review",
+		detail: "Your scoping brief routes straight to a senior operations lead — never a generic automated queue.",
 	},
 	{
 		step: "02",
-		title: "Same-Day Workflow Sync",
-		detail: "We hold a focused 30-minute audit of your handle times, volume curves, and SLA benchmarks.",
+		title: "30-Minute Scope Call",
+		detail: "We hold a focused 30-minute walkthrough of your volumes, tools, shift hours, and quality goals.",
 	},
 	{
 		step: "03",
-		title: "24-Hour Team Proposal",
-		detail: "You receive a structured staffing blueprint, QA governance framework, and transparent monthly pricing.",
+		title: "Tailored Team Proposal",
+		detail: "You receive a clear staffing plan, weekly QA cadence, launch timeline, and transparent monthly pricing.",
 	},
 ];
 

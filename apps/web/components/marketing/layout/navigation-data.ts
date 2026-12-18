@@ -36,7 +36,7 @@ export const HEADER_SERVICES_ITEMS: MegaMenuLink[] = [
 	{
 		number: "01",
 		title: "Customer Experience",
-		description: "24/7 omnichannel voice, live chat & email pods",
+		description: "24/7 omnichannel voice, live chat & email care",
 		href: "/services/customer-experience",
 		icon: CustomerSupportIcon,
 	},
@@ -93,18 +93,18 @@ export const HEADER_SERVICES_ITEMS: MegaMenuLink[] = [
 
 export const HEADER_ENGAGEMENT_MODELS = [
 	{
-		title: "Dedicated Pods",
-		detail: "100% exclusive FTE specialists",
+		title: "Dedicated Teams",
+		detail: "100% exclusive full-time specialists",
 		href: "/#engagement-models",
 	},
 	{
-		title: "Elastic Multi-Tenant",
-		detail: "24/7 seasonal surge coverage",
+		title: "Shared Operations",
+		detail: "24/7 after-hours & seasonal surge care",
 		href: "/#engagement-models",
 	},
 	{
-		title: "Hybrid Co-Managed",
-		detail: "Tiered escalation & overnight care",
+		title: "Project-Based",
+		detail: "Fixed-scope back-office & data sprints",
 		href: "/#engagement-models",
 	},
 ];
@@ -112,25 +112,25 @@ export const HEADER_ENGAGEMENT_MODELS = [
 export const HEADER_INDUSTRIES_ITEMS: MegaMenuLink[] = [
 	{
 		title: "Fintech & Banking",
-		description: "PCI-DSS compliance, fraud screening & disputes",
+		description: "KYC/KYB checks, billing disputes & fraud triage",
 		href: "/industries/fintech",
 		icon: BankIcon,
 	},
 	{
 		title: "Healthcare & MedTech",
-		description: "HIPAA-aligned patient care & claims audits",
+		description: "HIPAA-aligned patient care & claims support",
 		href: "/industries/healthcare",
 		icon: Hospital01Icon,
 	},
 	{
 		title: "E-Commerce & Logistics",
-		description: "Peak holiday coverage & shipment triage",
+		description: "Peak holiday coverage & shipment coordination",
 		href: "/industries/ecommerce",
 		icon: ShoppingBag01Icon,
 	},
 	{
 		title: "SaaS & Cloud Platforms",
-		description: "API technical support & onboarding desks",
+		description: "Tier 1–2 technical support & onboarding desks",
 		href: "/industries/saas",
 		icon: CloudIcon,
 	},
@@ -139,31 +139,31 @@ export const HEADER_INDUSTRIES_ITEMS: MegaMenuLink[] = [
 export const HEADER_SOLUTIONS_EXTRA: MegaMenuLink[] = [
 	{
 		title: "Case Studies",
-		description: "Verified CSAT, AHT & cost-saving outcomes",
+		description: "Real resolution speed, CSAT & cost outcomes",
 		href: "/case-studies",
 		icon: AnalyticsUpIcon,
 	},
 	{
 		title: "Trust & Security Center",
-		description: "Interactive compliance audit & controls",
+		description: "Data privacy controls & procurement checklist",
 		href: "/security",
 		icon: ShieldCheckIcon,
 	},
 	{
 		title: "Cost & UK Margin Modeler",
-		description: "6-currency ROI & HMRC UK practice calculator",
+		description: "6-currency ROI & UK accountancy calculator",
 		href: "/services#roi-estimator",
 		icon: Coins01Icon,
 	},
 	{
 		title: "Erlang-C Capacity Planner",
-		description: "Calculate exact FTEs from volume & SLAs",
+		description: "Estimate exact shift staffing from daily volume",
 		href: "/capacity-planner",
 		icon: Audit02Icon,
 	},
 	{
-		title: "Operations & SLA Status",
-		description: "Continuity posture & SLA downtime calculator",
+		title: "Operations & Continuity",
+		description: "Shift reliability & continuity standards",
 		href: "/status",
 		icon: Globe02Icon,
 	},
@@ -172,19 +172,19 @@ export const HEADER_SOLUTIONS_EXTRA: MegaMenuLink[] = [
 export const HEADER_ABOUT_ITEMS: MegaMenuLink[] = [
 	{
 		title: "About Aura",
-		description: "Mission, governance metrics & story",
+		description: "Mission, quality standards & company story",
 		href: "/about",
 		icon: Building01Icon,
 	},
 	{
 		title: "Operations Leadership",
-		description: "Meet the directors running delivery pods",
+		description: "Meet the leads running our delivery teams",
 		href: "/#team",
 		icon: UserGroupIcon,
 	},
 	{
 		title: "Careers at Aura",
-		description: "Open specialist & QA leadership roles",
+		description: "Open specialist, accountancy & QA roles",
 		href: "/careers",
 		icon: Briefcase01Icon,
 	},

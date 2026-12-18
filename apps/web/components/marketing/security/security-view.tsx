@@ -13,79 +13,94 @@ import type { SecurityPagePayload } from "@workspace/db";
 
 const CERTIFICATIONS = [
 	{
-		code: "SOC-2 TYPE II",
-		scope: "Security, Availability & Confidentiality",
-		cadence: "Audited semi-annually across all teams",
+		code: "GLOBAL PRIVACY (GDPR & CCPA)",
+		scope: "Cross-Border Data Protection & DPAs",
+		cadence: "Standard Contractual Clauses & DPA Ready",
 		detail:
-			"Continuous independent attestation covering logical access controls, incident response SLAs, and change management.",
+			"Role-based least-privilege access, signed Data Processing Agreements, strict retention rules, and compliant cross-border data handling for global clients.",
 	},
 	{
-		code: "ISO 27001:2022",
-		scope: "Information Security Management",
-		cadence: "Certified global ISMS framework",
+		code: "ISO 27001-ALIGNED",
+		scope: "Information Security Controls",
+		cadence: "Documented ISMS & Quarterly Access Audits",
 		detail:
-			"Strict risk governance, encrypted data pipelines, and documented facility physical security procedures.",
+			"Structured risk reviews, encrypted network tunnels, hardware-enforced MFA, and audited physical and digital access policies.",
 	},
 	{
-		code: "HIPAA & HITECH",
-		scope: "Protected Health Information (PHI)",
-		cadence: "Annual compliance & BAA execution",
+		code: "HIPAA WORKFLOWS",
+		scope: "Healthcare & Patient Privacy",
+		cadence: "BAA Readiness & Annual Privacy Training",
 		detail:
-			"Signed Business Associate Agreements, isolated VDI patient-care zones, and mandatory annual specialist privacy audits.",
+			"Isolated patient-care workstations, screen-only EHR access with zero local caching, and mandatory staff privacy training.",
 	},
 	{
-		code: "PCI-DSS LEVEL 1",
-		scope: "Cardholder & Payment Handling",
-		cadence: "Quarterly ASV scans & annual RoC",
+		code: "PCI-SAFE HANDLING",
+		scope: "Payment & Billing Operations",
+		cadence: "Clean-Desk Enforcement & Masked Audio",
 		detail:
-			"Zero-recording pause-and-resume payment protocols, tokenized dispute evidence rooms, and clean-desk floor enforcement.",
+			"Pause-and-resume payment masking, tokenized dispute handling, and strict paperless clean-desk floor policies.",
 	},
 ];
 
 const SECURITY_CONTROLS = [
 	{
 		number: "01 // PHYSICAL FACILITIES",
-		title: "Clean-Desk Delivery Wings",
+		title: "Clean-Desk Delivery Floors",
 		detail:
-			"Biometric two-factor door airlocks, locked personal device lockers outside operations zones, 24/7 CCTV archival, and zero-paper / zero-personal-phone floor rules.",
+			"Access-controlled operations floors, personal device locker rules outside active zones, CCTV monitoring, and zero-paper workstation policies.",
 	},
 	{
 		number: "02 // ENDPOINT & NETWORK",
-		title: "Zero-Trust Virtual Workspaces",
+		title: "Locked Managed Workspaces",
 		detail:
-			"Hardened thin clients and managed enterprise laptops with disabled USB storage, disabled screen capture, SSO/MFA enforcement, and IP-allowlisted private tunnels.",
+			"Company-managed workstations with disabled USB ports, blocked local downloads, SSO/MFA login, and IP-allowlisted private VPN tunnels.",
 	},
 	{
 		number: "03 // CONTINUITY",
-		title: "Multi-Hub Failover & Redundancy",
+		title: "Redundant Connectivity & Power",
 		detail:
-			"Dual-carrier fiber uplinks, automatic power backup, and cross-regional shift mirroring across Americas, UK/EMEA, and APAC hours within 15 minutes.",
+			"Dual-carrier fiber uplinks, automatic power backup, and structured shift handover protocols across UK, EU, US, and Gulf hours.",
 	},
 ];
 
 const PROCUREMENT_FAQS = [
 	{
 		q: "Can Aura operate strictly inside our existing VPN, SSO, and virtual desktop environment?",
-		a: "Yes. Every dedicated team can work natively inside your enterprise identity provider, Citrix/VDI workspace, or IP-restricted admin portal so raw customer data never resides on local Aura endpoints.",
+		a: "Yes. Every dedicated team can work natively inside your identity provider, Citrix/AWS WorkSpaces VDI, or IP-restricted admin portal so customer data never resides on local endpoints.",
 	},
 	{
-		q: "Do you provide redacted SOC-2 Type II reports and penetration summaries before contract signing?",
-		a: "Yes. Under mutual NDA, enterprise security and procurement committees receive our latest SOC-2 Type II bridge letter, ISO 27001 certificate, and annual network penetration executive summary within 24 hours.",
+		q: "What security documentation do you share during client onboarding and procurement?",
+		a: "Under mutual NDA, we share our Information Security Policy, Clean-Desk & Endpoint Control Matrix, Data Processing Agreement (DPA), staff screening standards, and Business Continuity Plan within 24 hours.",
 	},
 	{
 		q: "How are remote roles secured compared to on-site clean-desk teams?",
-		a: "High-compliance financial (PCI-DSS) and clinical (HIPAA) queues run exclusively inside Aura's physical badge-restricted delivery wings. Eligible remote roles operate on locked company-managed hardware with hardware MFA and full endpoint telemetry.",
+		a: "Sensitive financial, UK tax, and healthcare workflows run inside our access-controlled delivery floors. Approved remote roles operate on locked company-managed hardware with MFA and restricted network access.",
 	},
 	{
-		q: "What happens if an operational hub experiences regional weather or ISP disruption?",
-		a: "Because every core account has pre-mapped escalation SOPs across secondary hubs, traffic reroutes immediately to unaffected regional shifts under dual-ISP redundancy with zero interruption to contractual response SLAs.",
+		q: "What happens if there is an ISP outage or regional power disruption?",
+		a: "Our delivery center runs on dual-carrier fiber lines with automatic failover and uninterrupted backup power, paired with documented shift continuity plans so live customer queues stay protected.",
 	},
 ];
 
-export function SecurityView({ content }: { content?: SecurityPagePayload }) {
+export function SecurityView({
+	content,
+	visibility,
+}: {
+	content?: SecurityPagePayload;
+	visibility?: {
+		frameworks?: boolean;
+		trustAudit?: boolean;
+		controls?: boolean;
+		faqs?: boolean;
+	};
+}) {
 	const certs = content?.certifications?.length ? content.certifications : CERTIFICATIONS;
 	const ctrls = content?.controls?.length ? content.controls : SECURITY_CONTROLS;
 	const faqs = content?.procurementFaqs?.length ? content.procurementFaqs : PROCUREMENT_FAQS;
+	const showFrameworks = visibility?.frameworks !== false;
+	const showTrustAudit = visibility?.trustAudit !== false;
+	const showControls = visibility?.controls !== false;
+	const showFaqs = visibility?.faqs !== false;
 
 	return (
 		<div className="flex flex-col w-full overflow-hidden">
@@ -99,25 +114,25 @@ export function SecurityView({ content }: { content?: SecurityPagePayload }) {
 							</span>
 							<h1 className="text-3xl sm:text-4xl lg:text-[2.7rem] xl:text-[2.95rem] font-bold font-heading tracking-[-0.005em] text-foreground leading-[1.18] mb-6">
 								{content?.headline ||
-									"Enterprise security built to clear strict procurement on day one."}
+									"Practical data security built to clear client reviews cleanly."}
 							</h1>
 							<p className="text-base sm:text-lg lg:text-xl text-muted-foreground leading-relaxed max-w-2xl mb-8">
 								{content?.subtext ||
-									"Audited SOC-2 Type II, ISO 27001, HIPAA, and PCI-DSS Level 1 safeguards enforced across every physical delivery floor, endpoint, and shift handover."}
+									"Strict clean-desk rules, locked managed workstations, NDA governance, and GDPR-, ISO 27001-, HIPAA-, and PCI-aligned workflows enforced across every shift."}
 							</p>
 							<div className="flex flex-wrap items-center gap-3.5">
 								<Link
 									href="/contact?intent=security"
 									className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3.5 text-sm sm:text-base font-semibold text-primary-foreground shadow-xs hover:bg-primary-hover transition-colors"
 								>
-									<span>{content?.primaryCta || "Request Compliance Packet"}</span>
+									<span>{content?.primaryCta || "Request Security Overview"}</span>
 									<HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} className="size-4" />
 								</Link>
 								<Link
 									href="/status"
 									className="inline-flex items-center rounded-lg border border-border bg-background px-6 py-3.5 text-sm sm:text-base font-medium text-foreground hover:bg-muted transition-colors"
 								>
-									Operations &amp; SLA Status
+									Operations &amp; Continuity
 								</Link>
 								<Link
 									href="/industries"
@@ -135,29 +150,29 @@ export function SecurityView({ content }: { content?: SecurityPagePayload }) {
 								</div>
 								<div>
 									<span className="font-mono text-[10px] uppercase tracking-widest text-primary block">
-										Audit Posture
+										Security Posture
 									</span>
 									<span className="font-heading text-base font-medium tracking-normal text-white">
-										100% Verified Endpoint Governance
+										Managed Endpoint &amp; Floor Controls
 									</span>
 								</div>
 							</div>
 
 							<div className="divide-y divide-white/12 border-y border-white/12 text-xs sm:text-sm">
 								<div className="py-3.5 flex justify-between gap-4">
-									<span className="text-forest-muted">Data Residency Options</span>
-									<span className="font-mono font-semibold text-white">US · UK/EU · APAC</span>
+									<span className="text-forest-muted">Client Access Support</span>
+									<span className="font-mono font-semibold text-white">VPN · SSO · VDI</span>
 								</div>
 								<div className="py-3.5 flex justify-between gap-4">
 									<span className="text-forest-muted">Background Screening</span>
-									<span className="font-mono font-semibold text-white">100% Pre-Academy</span>
+									<span className="font-mono font-semibold text-white">100% Pre-Onboarding</span>
 								</div>
 								<div className="py-3.5 flex justify-between gap-4">
 									<span className="text-forest-muted">Clean-Desk Enforcement</span>
-									<span className="font-mono font-semibold text-white">Biometric &amp; Zero-Device</span>
+									<span className="font-mono font-semibold text-white">Access-Controlled Floor</span>
 								</div>
 								<div className="py-3.5 flex justify-between gap-4">
-									<span className="text-forest-muted">Security Packet Turnaround</span>
+									<span className="text-forest-muted">Security Policy Pack</span>
 									<span className="font-mono font-semibold text-primary">Within 24 Hours</span>
 								</div>
 							</div>
@@ -167,14 +182,15 @@ export function SecurityView({ content }: { content?: SecurityPagePayload }) {
 			</section>
 
 			{/* ── 2. Certifications Hairline Ledger ── */}
+			{showFrameworks && (
 			<section className="w-full py-20 sm:py-24 bg-background border-b border-border/60">
 				<div className="mx-auto max-w-7xl xl:max-w-[1480px] px-4 sm:px-6 lg:px-8">
 					<div className="max-w-2xl mb-12">
 						<span className="font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-forest-surface mb-3 block">
-							Audited Frameworks
+							Security Frameworks
 						</span>
 						<h2 className="text-2xl sm:text-3xl font-bold font-heading tracking-[-0.005em] text-foreground leading-[1.2]">
-							Independent attestations maintained across every operational shift.
+							Documented privacy and access controls enforced across every shift.
 						</h2>
 					</div>
 
@@ -205,11 +221,13 @@ export function SecurityView({ content }: { content?: SecurityPagePayload }) {
 					</div>
 				</div>
 			</section>
+			)}
 
 			{/* ── 3. Interactive Trust Center & Compliance Self-Audit ── */}
-			<TrustSelfAuditPanel />
+			{showTrustAudit && <TrustSelfAuditPanel />}
 
 			{/* ── 4. Infrastructure Controls (Dark Forest Band) ── */}
+			{showControls && (
 			<section className="w-full bg-forest text-white py-20 sm:py-24 border-b border-white/10">
 				<div className="mx-auto max-w-7xl xl:max-w-[1480px] px-4 sm:px-6 lg:px-8">
 					<div className="max-w-2xl mb-12">
@@ -238,8 +256,10 @@ export function SecurityView({ content }: { content?: SecurityPagePayload }) {
 					</div>
 				</div>
 			</section>
+			)}
 
 			{/* ── 5. Procurement Security FAQ (@workspace/ui Accordion) ── */}
+			{showFaqs && (
 			<section className="w-full py-20 sm:py-24 bg-background border-b border-border/60">
 				<div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
 					<div className="mb-10">
@@ -265,6 +285,7 @@ export function SecurityView({ content }: { content?: SecurityPagePayload }) {
 					</Accordion>
 				</div>
 			</section>
+			)}
 
 			<CtaSection />
 		</div>

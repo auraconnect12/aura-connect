@@ -24,40 +24,40 @@ export const DEFAULT_INDUSTRIES: IndustryRecord[] = [
     slug: "fintech",
     number: "01",
     title: "Fintech & Banking",
-    tagline: "PCI-DSS compliant dispute arbitration, KYB/KYC due diligence & VIP care.",
-    heroHeadline: "High-trust financial operations built for zero-defect compliance.",
+    tagline: "Clean-desk dispute support, KYB/KYC due diligence & billing care.",
+    heroHeadline: "High-trust financial operations built for accuracy and privacy.",
     overview:
-      "Regulated financial companies cannot risk generic call scripts or careless data handling. Aura builds dedicated, clean-desk operations teams trained in card disputes, fraud alerts, KYB onboarding, and multi-currency reconciliation across EMEA, APAC, and North America.",
-    complianceStandards: ["PCI-DSS Level 1", "SOC-2 Type II", "ISO 27001", "AML / KYC"],
+      "Regulated financial platforms cannot rely on generic scripts or loose data practices. Aura Connect builds dedicated clean-desk teams trained in card disputes, fraud alerts, KYB document verification, and multi-currency reconciliation across Americas, EMEA, and APAC hours.",
+    complianceStandards: ["PCI-Safe Workflows", "ISO 27001-Aligned", "GDPR & CCPA Ready", "AML / KYC Ready"],
     keyMetrics: [
-      { value: "99.6%", label: "Compliance audit accuracy" },
-      { value: "< 40s", label: "Fraud escalation response" },
-      { value: "41%", label: "Operational overhead saved" },
+      { value: "96%+", label: "Weekly QA audit accuracy" },
+      { value: "< 60s", label: "Priority fraud alert response" },
+      { value: "45%", label: "Typical operating cost saved" },
     ],
     workflows: [
       {
         title: "KYB & KYC Onboarding Verification",
         detail:
-          "Beneficial ownership audits, corporate registry cross-checks, sanctions screening triage, and document remediation outreach.",
-        slaTarget: "< 4h Turnaround",
+          "Company ownership checks, corporate registry verification, watchlist screening triage, and polite document follow-up outreach.",
+        slaTarget: "Same-Day Review",
       },
       {
-        title: "Chargeback & Dispute Arbitration",
+        title: "Chargeback & Dispute Support",
         detail:
-          "End-to-end evidence package assembly, card-network representment workflows, and provisional credit customer care.",
-        slaTarget: "99.2% Accuracy",
+          "Structured evidence assembly, card-network representment preparation, and clear billing communication with cardholders.",
+        slaTarget: "96%+ Accuracy",
       },
       {
         title: "Real-Time Fraud Alert Triage",
         detail:
-          "24/7 outbound/inbound cardholder verification, account lock-unlock workflows, and suspicious activity escalation.",
-        slaTarget: "< 40s Triage",
+          "24/7 inbound and outbound customer verification, card freeze workflows, and structured escalation to internal risk leads.",
+        slaTarget: "< 60s Response",
       },
       {
-        title: "Treasury & Payment Reconciliation",
+        title: "Settlement & Payment Reconciliation",
         detail:
-          "Settlement exception handling, merchant payout support, and cross-border gateway error resolution.",
-        slaTarget: "Same-Day Close",
+          "Payout exception checks, merchant billing support, and payment gateway discrepancy tracking inside your existing tools.",
+        slaTarget: "Daily Close",
       },
     ],
     recommendedServices: ["back-office-operations", "finance-operations", "customer-experience"],
@@ -72,39 +72,39 @@ export const DEFAULT_INDUSTRIES: IndustryRecord[] = [
     number: "02",
     title: "Healthcare & MedTech",
     tagline: "HIPAA-aligned patient coordination, prior authorizations & claims support.",
-    heroHeadline: "Compassionate patient operations inside HIPAA-governed environments.",
+    heroHeadline: "Empathetic patient support inside privacy-first environments.",
     overview:
-      "Digital health platforms, clinics, and telehealth networks rely on empathetic specialists who understand medical urgency and strict patient privacy. Aura trains dedicated care coordinators on scheduling systems, insurance eligibility verification, and compliant intake workflows.",
-    complianceStandards: ["HIPAA", "HITECH", "SOC-2 Type II", "ISO 27001"],
+      "Digital health clinics, telehealth networks, and medical practices need calm, attentive coordinators who respect patient privacy. Aura trains dedicated care teams on scheduling platforms, insurance eligibility checks, and compliant intake workflows.",
+    complianceStandards: ["HIPAA Workflows", "BAA Ready", "Clean-Desk Floor", "Role-Based Access"],
     keyMetrics: [
-      { value: "99.4%", label: "HIPAA QA calibration score" },
-      { value: "68%", label: "Faster patient intake cycle" },
-      { value: "24/7", label: "Clinical triage desk availability" },
+      { value: "96%+", label: "Weekly privacy QA score" },
+      { value: "60%", label: "Faster patient intake cycle" },
+      { value: "24/7", label: "Patient desk shift availability" },
     ],
     workflows: [
       {
         title: "Patient Intake & Appointment Scheduling",
         detail:
-          "Warm multilingual patient registration, EHR demographic updates, and provider calendar optimization to reduce no-shows.",
-        slaTarget: "< 30s Answer",
+          "Warm patient registration, EHR demographic updates, and proactive appointment reminders that help clinics reduce no-shows.",
+        slaTarget: "< 45s Answer",
       },
       {
         title: "Insurance Eligibility & Prior Authorization",
         detail:
-          "Benefit verification before care visits, payer portal submissions, and denial documentation follow-ups.",
-        slaTarget: "< 12h Verification",
+          "Benefit verification ahead of clinic visits, payer portal submissions, and timely documentation follow-ups.",
+        slaTarget: "Same-Day Check",
       },
       {
-        title: "Claims & Billing Concierge",
+        title: "Claims & Patient Billing Support",
         detail:
-          "Clear explanation of benefits (EOB), patient statement support, and diagnostic coding mismatch escalation.",
-        slaTarget: "98.5% CSAT",
+          "Clear explanation of benefits (EOB), patient statement assistance, and structured coding query escalation to billing managers.",
+        slaTarget: "94%+ CSAT",
       },
       {
-        title: "Telehealth Technical Onboarding",
+        title: "Telehealth Technical Assistance",
         detail:
-          "Pre-visit video/audio troubleshooting for elderly patients and clinician portal support.",
-        slaTarget: "89% FCR",
+          "Patient-friendly video and audio troubleshooting before virtual consultations plus clinician portal support.",
+        slaTarget: "85%+ FCR",
       },
     ],
     recommendedServices: ["customer-experience", "back-office-operations", "hr-business-support"],
@@ -118,40 +118,40 @@ export const DEFAULT_INDUSTRIES: IndustryRecord[] = [
     slug: "ecommerce",
     number: "03",
     title: "E-Commerce & Retail",
-    tagline: "Peak holiday elasticity, omnichannel returns & high-converting live chat.",
-    heroHeadline: "Absorb 4x seasonal spikes without dropping response speed or CSAT.",
+    tagline: "Peak holiday scaling, omnichannel returns & high-converting live chat.",
+    heroHeadline: "Handle seasonal sales spikes without losing speed or brand warmth.",
     overview:
-      "Direct-to-consumer brands and online marketplaces face major ticket swings around product drops and Q4 holidays. Aura pairs dedicated core teams with pre-trained seasonal cohorts so response times stay fast all year.",
-    complianceStandards: ["PCI-DSS Level 1", "GDPR", "SOC-2 Type II"],
+      "Online stores and marketplaces face sharp order swings around product drops, Black Friday, and winter holidays. Aura pairs year-round core teams with pre-trained seasonal cohorts so customers always receive quick, helpful replies.",
+    complianceStandards: ["GDPR Ready", "PCI-Safe Billing", "Clean-Desk Floor"],
     keyMetrics: [
-      { value: "340%", label: "Verified peak surge absorbed" },
-      { value: "98.4%", label: "Average omnichannel CSAT" },
-      { value: "< 45s", label: "Live chat first response" },
+      { value: "2.8x", label: "Seasonal peak volume absorbed" },
+      { value: "94%+", label: "Omnichannel CSAT benchmark" },
+      { value: "< 60s", label: "Live chat first response" },
     ],
     workflows: [
       {
-        title: "WISMO & Fulfillment Exception Care",
+        title: "Order Tracking & Delivery Exceptions",
         detail:
-          "Proactive carrier delay outreach, split-shipment coordination, and VIP re-shipments that protect repeat purchase rate.",
-        slaTarget: "< 45s Chat SLA",
+          "Proactive carrier delay updates, split-shipment coordination, and quick re-shipments that protect repeat buyer trust.",
+        slaTarget: "< 60s Live Chat",
       },
       {
         title: "Returns, Exchanges & Retention",
         detail:
-          "Structured exchange-first resolution workflows converting refund requests into store credit or alternative SKUs.",
-        slaTarget: "28% Retention Lift",
+          "Helpful exchange-first conversations that turn refund inquiries into store credit or alternative sizes naturally.",
+        slaTarget: "+17% Exchanges",
       },
       {
-        title: "Marketplace Moderation & Catalog QA",
+        title: "Catalog QA & Marketplace Moderation",
         detail:
-          "Seller verification, product attribute cleanup, image compliance, and policy enforcement across large SKU catalogs.",
-        slaTarget: "99.5% Accuracy",
+          "Seller verification, SKU attribute cleanup, image checks, and listing policy reviews across growing product catalogs.",
+        slaTarget: "98%+ Accuracy",
       },
       {
-        title: "Pre-Purchase Guided Selling",
+        title: "Pre-Purchase Guided Chat",
         detail:
-          "Sizing advice, bundle recommendations, and cart-abandonment recovery inside live storefront chat.",
-        slaTarget: "+19% AOV Impact",
+          "Sizing guidance, bundle suggestions, and checkout assistance directly inside your storefront live chat.",
+        slaTarget: "+15% Cart Save",
       },
     ],
     recommendedServices: ["customer-experience", "back-office-operations", "digital-creative"],
@@ -165,40 +165,40 @@ export const DEFAULT_INDUSTRIES: IndustryRecord[] = [
     slug: "saas",
     number: "04",
     title: "SaaS & Cloud Platforms",
-    tagline: "Tier 1–3 ITIL technical helpdesks, API triage & onboarding engineering.",
-    heroHeadline: "Technical support teams fluent in logs, APIs, and enterprise SLAs.",
+    tagline: "Tier 1–2 technical helpdesks, API triage & customer onboarding.",
+    heroHeadline: "Technical support teams fluent in logs, integrations, and SaaS workflows.",
     overview:
-      "Modern B2B software companies need support specialists who go beyond basic FAQ scripts. Aura hires technically fluent engineers across UK, EU, US, and APAC timezones to debug SSO issues, reproduce API edge cases, and protect customer retention.",
-    complianceStandards: ["ISO 27001", "SOC-2 Type II", "ITIL v4"],
+      "Growing B2B software companies need support engineers who look deeper than canned FAQ replies. Aura recruits technically fluent specialists across global timezones to debug SSO setups, inspect API errors, and protect engineering focus.",
+    complianceStandards: ["ISO 27001-Aligned", "GDPR & CCPA Ready", "ITIL Workflows"],
     keyMetrics: [
-      { value: "45s", label: "Critical incident triage time" },
-      { value: "89%", label: "Tier-1/2 resolution rate" },
-      { value: "99.9%", label: "Contractual uptime & SLA match" },
+      { value: "< 3m", label: "Urgent incident triage target" },
+      { value: "84%", label: "Tier 1–2 resolution rate" },
+      { value: "25+ hrs", label: "Weekly engineering time saved" },
     ],
     workflows: [
       {
-        title: "Tier 1–3 Technical Incident Triage",
+        title: "Tier 1–2 Technical Ticket Triage",
         detail:
-          "HTTP payload diagnostics, webhook replay troubleshooting, SAML/SSO debugging, and clean engineering escalation packets.",
-        slaTarget: "< 45s P1 Response",
+          "HTTP log inspection, webhook troubleshooting, SAML/SSO debugging, and structured bug reproduction notes for engineering.",
+        slaTarget: "< 3m P1 Triage",
       },
       {
-        title: "Customer Technical Onboarding",
+        title: "Customer Workspace Onboarding",
         detail:
-          "Workspace provisioning, CSV/API data import validation, permission setup, and initial admin enablement.",
-        slaTarget: "50% Faster Go-Live",
+          "Account provisioning, CSV/API data import checks, user permission setup, and friendly admin onboarding sessions.",
+        slaTarget: "40% Faster Setup",
       },
       {
-        title: "Developer Community & SDK Support",
+        title: "Developer & Integration Support",
         detail:
-          "Technical documentation accuracy checks, reproduction repositories, and rate-limit quota reviews.",
+          "API documentation walkthroughs, sandbox error reproduction, and usage quota reviews for technical buyers.",
         slaTarget: "< 15m First Reply",
       },
       {
-        title: "Outbound Expansion & Renewal Support",
+        title: "Renewal & Expansion Coordination",
         detail:
-          "Proactive seat-utilization check-ins, renewal scheduling, and qualified expansion handoffs to Account Executives.",
-        slaTarget: "+22% NRR Support",
+          "Proactive adoption check-ins, renewal reminders, and warm handoffs to Account Executives when usage grows.",
+        slaTarget: "Steady Retention",
       },
     ],
     recommendedServices: ["technical-support", "lead-generation", "customer-experience"],
@@ -212,33 +212,33 @@ export const DEFAULT_INDUSTRIES: IndustryRecord[] = [
     slug: "logistics",
     number: "05",
     title: "Logistics & Supply Chain",
-    tagline: "24/7 freight dispatch, customs paperwork audits & fleet exception care.",
-    heroHeadline: "Keep freight moving across 24/7 global ports and regional timezones.",
+    tagline: "24/7 freight dispatch, customs paperwork audits & fleet coordination.",
+    heroHeadline: "Keep shipments moving smoothly across overnight and international routes.",
     overview:
-      "Supply chains never stop at 5:00 PM. When customs holds, weather delays, or route issues strike overnight, Aura dispatch teams coordinate drivers, carriers, warehouses, and enterprise shippers across global shifts.",
-    complianceStandards: ["SOC-2 Type II", "ISO 27001", "24/7 Shift Redundancy"],
+      "Freight never pauses at 5:00 PM. When customs holds, weather delays, or warehouse bottlenecks happen overnight, Aura dispatch coordinators work with drivers, carriers, and shippers across continuous shifts.",
+    complianceStandards: ["ISO 27001-Aligned", "NDA Protected", "24/7 Shift Handovers"],
     keyMetrics: [
-      { value: "55%", label: "Faster exception notification" },
-      { value: "24/7/365", label: "Dispatch & carrier bridge" },
-      { value: "99.3%", label: "Waybill & manifest accuracy" },
+      { value: "50%", label: "Faster delay notifications" },
+      { value: "24/7", label: "Dispatch & carrier coverage" },
+      { value: "98%+", label: "Document audit accuracy" },
     ],
     workflows: [
       {
-        title: "Real-Time Exception & Reroute Dispatch",
+        title: "Real-Time Shipment Exception Dispatch",
         detail:
-          "Live tracking escalation when shipments stall, coordinating alternate carriers and updating customer portals.",
-        slaTarget: "< 5m Dispatch",
+          "Prompt tracking escalation when loads stall, coordinating alternate carriers and updating customer portals clearly.",
+        slaTarget: "< 10m Dispatch",
       },
       {
         title: "Bill of Lading & Customs Verification",
         detail:
-          "Pre-clearance document checks, HS code validation, commercial invoice reconciliation, and missing-field outreach.",
-        slaTarget: "99.3% Accuracy",
+          "Pre-clearance document reviews, HS code checks, commercial invoice matching, and quick missing-document outreach.",
+        slaTarget: "98%+ Accuracy",
       },
       {
-        title: "Carrier Onboarding & Rate Audits",
+        title: "Carrier Onboarding & Freight Audits",
         detail:
-          "Driver compliance packet validation, insurance certificate tracking, and freight invoice discrepancy triage.",
+          "Driver packet verification, insurance certificate tracking, and freight invoice discrepancy reconciliation.",
         slaTarget: "Same-Day Audit",
       },
     ],
@@ -253,33 +253,33 @@ export const DEFAULT_INDUSTRIES: IndustryRecord[] = [
     slug: "travel",
     number: "06",
     title: "Travel & Hospitality",
-    tagline: "Multilingual concierge, rapid storm rebooking & loyalty tier care.",
-    heroHeadline: "Calm, rapid traveler care when schedules disrupt overnight.",
+    tagline: "Reservation support, disruption rebooking & guest concierge care.",
+    heroHeadline: "Calm, responsive traveler care whenever schedules change overnight.",
     overview:
-      "Airlines, mobility platforms, and global hospitality operators are judged hardest during irregular operations. Aura staffs multilingual reservation specialists trained in rapid itinerary re-routing, voucher issuance, and high-touch loyalty member recovery.",
-    complianceStandards: ["PCI-DSS Level 1", "GDPR", "24/7 Multilingual"],
+      "Travel agencies, mobility apps, and hospitality groups are remembered most when plans go sideways. Aura staffs trained reservation specialists who handle itinerary changes, guest requests, and supplier coordination smoothly around the clock.",
+    complianceStandards: ["PCI-Safe Billing", "GDPR & CCPA Ready", "24/7 Shift Coverage"],
     keyMetrics: [
-      { value: "< 30s", label: "Average storm hold time" },
-      { value: "12+", label: "Supported traveler languages" },
-      { value: "97.9%", label: "Disruption recovery CSAT" },
+      { value: "< 60s", label: "Priority rebooking answer" },
+      { value: "24/7", label: "Global traveler coverage" },
+      { value: "94%+", label: "Guest satisfaction benchmark" },
     ],
     workflows: [
       {
-        title: "Irregular Operations (IROPS) Rebooking",
+        title: "Disruption & Itinerary Rebooking",
         detail:
-          "High-volume itinerary modification, hotel/transport voucher coordination, and proactive traveler SMS/voice updates.",
-        slaTarget: "< 30s Hold Time",
+          "Fast flight and hotel itinerary adjustments, voucher coordination, and proactive SMS, chat, and voice traveler updates.",
+        slaTarget: "< 60s Priority",
       },
       {
-        title: "Loyalty & VIP Concierge Desks",
+        title: "Guest & Loyalty Concierge Desks",
         detail:
-          "Dedicated elite-tier reservations, points redemption assistance, and partner airline/hotel coordination.",
-        slaTarget: "98.6% CSAT",
+          "Dedicated booking support, loyalty points assistance, and direct hotel or airline partner coordination.",
+        slaTarget: "94%+ CSAT",
       },
       {
         title: "Supplier Settlement & Refund Audits",
         detail:
-          "No-show penalty reconciliation, OTA commission verification, and duplicate booking cleanup.",
+          "No-show fee checks, OTA commission reconciliation, and duplicate booking cleanup with clean audit trails.",
         slaTarget: "24h Resolution",
       },
     ],

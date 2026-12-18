@@ -20,9 +20,9 @@ import {
 } from "@/lib/cms/server";
 
 export const metadata = {
-	title: "Services & Capabilities | Aura BPO",
+	title: "BPO Services & Capabilities | Customer Care, UK Accountancy & Tech",
 	description:
-		"Explore Aura's eight dedicated BPO practices: Customer Experience, Lead Generation, Technical Support, Back-Office Operations, Finance, HR Support, Digital Creative, and UK Accountancy.",
+		"Explore Aura Connect's eight dedicated BPO practices: Customer Experience, Lead Generation, Technical Support, Back-Office, Finance, HR, Creative, and UK Accountancy.",
 };
 
 export default async function ServicesPage() {

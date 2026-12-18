@@ -45,13 +45,13 @@ export function AboutSection({ content }: { content?: AboutSectionContent }) {
 
 							{/* Large, Balanced Headline */}
 							<h2 className="text-2xl sm:text-3xl lg:text-[2.2rem] xl:text-[2.4rem] font-bold tracking-[-0.005em] text-foreground font-heading leading-[1.22] mb-4">
-								{content?.headline || "Next-gen BPO built for modern enterprise scale."}
+								{content?.headline || "Dedicated BPO teams that feel like your own."}
 							</h2>
 
 							{/* Large, Highly Readable Narrative Text */}
 							<p className="text-base sm:text-lg lg:text-xl leading-relaxed text-muted-foreground font-normal mb-6 max-w-2xl">
 								{content?.description ||
-									"Aura provides dedicated multilingual teams, rigorous QA governance, and tailored workflow execution — empowering high-growth brands and enterprise leaders to deliver world-class 24/7 customer care and back-office precision with up to 40% operational cost savings."}
+									"Aura Connect builds full-time customer support teams, hands-on QA leadership, and structured back-office operations—helping growing companies deliver responsive 24/7 service while reducing operating overhead by up to 50%."}
 							</p>
 
 							{/* Zendesk-Style Boxy Action Buttons */}
@@ -71,13 +71,13 @@ export function AboutSection({ content }: { content?: AboutSectionContent }) {
 							</div>
 						</div>
 
-						{/* Bottom: Impact Narrative + Perfectly Sized Surface Green 40% Stat Box */}
+						{/* Bottom: Impact Narrative + Perfectly Sized Surface Green Stat Box */}
 						<div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center pt-6 border-t border-border/50">
 							{/* Narrative on the Left */}
 							<div className="sm:col-span-7">
 								<p className="text-sm sm:text-base lg:text-[1.05rem] leading-relaxed text-foreground font-medium">
 									{content?.bottomSummary ||
-										"Over 10M+ customer inquiries resolved annually with an average 98.4% CSAT rating and strict 45-second first response time."}
+										"Trained full-time specialists working inside your own tools with weekly quality reviews, clear reporting, and sub-60-second live response targets."}
 								</p>
 							</div>
 
@@ -85,11 +85,11 @@ export function AboutSection({ content }: { content?: AboutSectionContent }) {
 							<div className="sm:col-span-5 flex justify-start sm:justify-end">
 								<div className="rounded-2xl p-5 sm:p-5.5 bg-forest-surface text-white shadow-md flex flex-col justify-between w-full sm:w-[200px] lg:w-[215px] h-[150px] sm:h-[155px] lg:h-[160px] transition-transform duration-300 hover:scale-[1.02]">
 									<div className="text-3xl sm:text-4xl font-bold tracking-[-0.005em] font-heading text-primary leading-none">
-										{content?.statValue || "40%"}
+										{content?.statValue || "50%"}
 									</div>
 									<p className="text-xs font-medium leading-snug text-forest-muted">
 										{content?.statDescription ||
-											"Average operational cost reduction for partner brands."}
+											"Average operating cost savings compared to local in-house hiring."}
 									</p>
 								</div>
 							</div>

@@ -373,8 +373,13 @@ export function SettingsStudio({
               { key: "blog", label: "Blog & Insights (/blog)" },
               { key: "careers", label: "Careers (/careers)" },
               { key: "security", label: "Security & Trust (/security)" },
+              { key: "capacityPlanner", label: "Capacity Planner (/capacity-planner)" },
+              { key: "status", label: "Operations & SLA Status (/status)" },
               { key: "contact", label: "Contact Us (/contact)" },
               { key: "play", label: "Aura Play Lounge (/play)" },
+              { key: "privacy", label: "Privacy Policy (/privacy)" },
+              { key: "terms", label: "Terms & Conditions (/terms)" },
+              { key: "cookies", label: "Cookie Policy (/cookies)" },
             ]}
           />
 
@@ -464,6 +469,7 @@ export function SettingsStudio({
               { key: "principles", label: "Operating Principles" },
               { key: "team", label: "Leadership Team" },
               { key: "testimonials", label: "Testimonials" },
+              { key: "faqs", label: "FAQs Section" },
               { key: "cta", label: "Bottom CTA Banner" },
             ]}
           />
@@ -517,6 +523,75 @@ export function SettingsStudio({
                 { key: "jobBoard", label: "Live Job Board" },
                 { key: "academy", label: "Aura Academy Ladder" },
                 { key: "standards", label: "Benefits & Hiring Process" },
+              ]}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <VisibilityGroupCard
+              title="Status &amp; SLA Calculator (/status)"
+              description="Toggle continuity pillars, the interactive SLA Downtime Calculator, and 24/7 shift panels."
+              values={
+                settings.visibility.statusSections || {
+                  pillars: true,
+                  slaCalculator: true,
+                  shiftsAndEscalation: true,
+                }
+              }
+              onToggle={(key, checked) =>
+                setSettings({
+                  ...settings,
+                  visibility: {
+                    ...settings.visibility,
+                    statusSections: {
+                      pillars: true,
+                      slaCalculator: true,
+                      shiftsAndEscalation: true,
+                      ...settings.visibility.statusSections,
+                      [key]: checked,
+                    },
+                  },
+                })
+              }
+              items={[
+                { key: "pillars", label: "Continuity Pillars" },
+                { key: "slaCalculator", label: "SLA Downtime Calculator" },
+                { key: "shiftsAndEscalation", label: "24/7 Shifts & Escalation Tiers" },
+              ]}
+            />
+
+            <VisibilityGroupCard
+              title="Security &amp; Trust Center (/security)"
+              description="Toggle compliance frameworks, the Interactive Trust Self-Audit tool, controls, and FAQs."
+              values={
+                settings.visibility.securitySections || {
+                  frameworks: true,
+                  trustAudit: true,
+                  controls: true,
+                  faqs: true,
+                }
+              }
+              onToggle={(key, checked) =>
+                setSettings({
+                  ...settings,
+                  visibility: {
+                    ...settings.visibility,
+                    securitySections: {
+                      frameworks: true,
+                      trustAudit: true,
+                      controls: true,
+                      faqs: true,
+                      ...settings.visibility.securitySections,
+                      [key]: checked,
+                    },
+                  },
+                })
+              }
+              items={[
+                { key: "frameworks", label: "Security Frameworks Ledger" },
+                { key: "trustAudit", label: "Interactive Trust Self-Audit" },
+                { key: "controls", label: "Physical & Endpoint Controls" },
+                { key: "faqs", label: "Procurement Security FAQs" },
               ]}
             />
           </div>

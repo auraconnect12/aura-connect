@@ -5,10 +5,10 @@ import { motion } from "framer-motion";
 import type { AboutStoryPayload } from "@workspace/db";
 
 const METRICS = [
-	{ value: "10M+", label: "Customer inquiries resolved annually" },
-	{ value: "99.4%", label: "Audited SLA adherence across all teams" },
-	{ value: "24/7", label: "Continuous shift coverage across Americas, EMEA & APAC timezones" },
-	{ value: "14 Days", label: "Average time from kickoff to live production" },
+	{ value: "Up to 50%", label: "Typical cost savings vs. local in-house hiring" },
+	{ value: "95%+", label: "Internal QA benchmark before live floor sign-off" },
+	{ value: "24/7", label: "Global shift coverage across Americas, EMEA & APAC hours" },
+	{ value: "14 Days", label: "Typical onboarding sprint from kickoff to live launch" },
 ];
 
 export function AboutMetricsSection({ content }: { content?: AboutStoryPayload }) {
@@ -20,14 +20,14 @@ export function AboutMetricsSection({ content }: { content?: AboutStoryPayload }
 				{/* Section Header */}
 				<div className="max-w-2xl mb-12 sm:mb-16">
 					<span className="font-mono text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-forest-surface mb-3 block">
-						{content?.metricsEyebrow || "Operational Ledger"}
+						{content?.metricsEyebrow || "Operational Standards"}
 					</span>
 					<h2 className="text-2xl sm:text-3xl lg:text-[2.15rem] font-bold font-heading text-foreground tracking-[-0.005em] leading-[1.22] mb-4">
-						{content?.metricsHeadline || "Operations measured, audited, and reported."}
+						{content?.metricsHeadline || "Measured in real tickets, reviewed every week."}
 					</h2>
 					<p className="text-base sm:text-lg text-muted-foreground leading-relaxed font-normal">
 						{content?.metricsSubtext ||
-							"The figures below are tracked through contractual SLAs and weekly governance reviews, not marketing estimates."}
+							"We focus on practical day-to-day benchmarks—response speed, resolution quality, and retention—reviewed openly with your team every week."}
 					</p>
 				</div>
 

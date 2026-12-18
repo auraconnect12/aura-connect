@@ -4,9 +4,9 @@ import { SecurityView } from "@/components/marketing/security";
 import { getCachedSection } from "@/lib/cms/server";
 
 export const metadata = {
-	title: "Security, Compliance & Trust | Aura BPO",
+	title: "Security, Data Privacy & Governance",
 	description:
-		"SOC-2 Type II, ISO 27001, HIPAA, and PCI-DSS Level 1 facility and endpoint governance across Aura delivery centers.",
+		"Clean-desk policies, locked workstations, NDA governance, and GDPR-, ISO 27001-, HIPAA-, and PCI-aligned workflows protecting every client operation.",
 };
 
 export default async function SecurityPage() {
@@ -19,5 +19,10 @@ export default async function SecurityPage() {
 		notFound();
 	}
 
-	return <SecurityView content={content} />;
+	return (
+		<SecurityView
+			content={content}
+			visibility={settings?.visibility?.securitySections}
+		/>
+	);
 }

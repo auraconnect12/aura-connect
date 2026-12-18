@@ -25,12 +25,12 @@ export function HeroV2Section({ content }: { content?: HeroSectionContent }) {
 
   return (
     <OrbitCardsHero
-      eyebrow={content?.eyebrow || "Enterprise BPO & Strategic Customer Operations"}
+      eyebrow={content?.eyebrow || "Dedicated BPO & Customer Operations Partner"}
       titleLine1={line1}
       titleLine2={line2}
       subtitle={
         content?.subtext ||
-        "Dedicated 24/7 customer care teams, certified technical support, and high-volume back-office execution aligned to your global timezones."
+        "Dedicated customer care teams, technical helpdesks, UK accountancy, and back-office specialists aligned to your global timezones."
       }
       primaryCta={content?.ctaLabel || "Get a Proposal"}
       secondaryCta="Explore Services"

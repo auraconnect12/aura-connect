@@ -4,9 +4,9 @@ import { IndustriesHubView } from "@/components/marketing/industries";
 import { getCachedIndustries, getCachedSection } from "@/lib/cms/server";
 
 export const metadata = {
-	title: "Industries We Serve | Aura BPO",
+	title: "Industries We Serve | Specialized BPO Outsourcing",
 	description:
-		"Domain-calibrated BPO practices built for Fintech, Healthcare, E-Commerce, SaaS, Logistics, and Travel operations.",
+		"Dedicated BPO workflows tailored for Fintech, Healthcare, E-Commerce, SaaS, Logistics, and Travel brands seeking reliable 24/7 operations.",
 };
 
 export default async function IndustriesPage() {

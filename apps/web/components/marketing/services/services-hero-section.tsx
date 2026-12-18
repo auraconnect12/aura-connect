@@ -4,10 +4,10 @@ import { ArrowRight01Icon, ArrowUpRight01Icon } from "@hugeicons/core-free-icons
 import type { ServicesPagePayload } from "@workspace/db";
 
 const BENCHMARKS = [
-	{ value: "08", label: "Core BPO Practices" },
-	{ value: "14 Days", label: "Standard Team Launch" },
-	{ value: "99.4%", label: "Audited SLA Adherence" },
-	{ value: "24/7/365", label: "Follow-the-Sun Delivery" },
+	{ value: "08", label: "Specialized BPO Practices" },
+	{ value: "14–21d", label: "Dedicated Team Launch" },
+	{ value: "95%+", label: "QA Calibration Benchmark" },
+	{ value: "24/7", label: "Multi-Timezone Coverage" },
 ];
 
 export function ServicesHeroSection({ content }: { content?: ServicesPagePayload }) {
@@ -24,12 +24,12 @@ export function ServicesHeroSection({ content }: { content?: ServicesPagePayload
 						</span>
 
 						<h1 className="text-3xl sm:text-4xl lg:text-[2.7rem] xl:text-[2.9rem] font-bold font-heading tracking-[-0.005em] text-foreground leading-[1.18] mb-6 max-w-2xl">
-							{content?.headline || "Dedicated operations engineered for enterprise scale."}
+							{content?.headline || "Dedicated BPO teams built for consistent, scalable service."}
 						</h1>
 
 						<p className="text-base sm:text-lg lg:text-xl text-muted-foreground leading-relaxed max-w-xl mb-8 sm:mb-10 font-normal">
 							{content?.subtext ||
-								"Eight specialized BPO practices built around dedicated human teams, strict SLA governance, and seamless alignment with your internal operational workflows."}
+								"Eight specialized outsourcing practices—from 24/7 customer support and technical helpdesks to UK accountancy, finance, back-office, HR, and creative operations."}
 						</p>
 
 						<div className="flex flex-wrap items-center gap-3.5 w-full sm:w-auto">
@@ -86,7 +86,7 @@ export function ServicesHeroSection({ content }: { content?: ServicesPagePayload
 							>
 								<div className="flex items-center justify-between gap-2">
 									<span className="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
-										SLA Architecture
+										Onboarding Sprint
 									</span>
 									<HugeiconsIcon
 										icon={ArrowUpRight01Icon}
@@ -100,7 +100,7 @@ export function ServicesHeroSection({ content }: { content?: ServicesPagePayload
 										14 Days
 									</span>
 									<p className="text-xs text-forest-muted leading-relaxed mt-1">
-										Average onboarding sprint from workflow discovery to live SLA production.
+										Typical onboarding sprint from workflow discovery to live coverage.
 									</p>
 								</div>
 

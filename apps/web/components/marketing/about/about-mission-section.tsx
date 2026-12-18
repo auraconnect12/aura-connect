@@ -23,9 +23,9 @@ const OPERATING_PRINCIPLES = [
 	},
 	{
 		number: "03",
-		title: "Governance you can read",
+		title: "Clear reporting you can verify",
 		detail:
-			"Weekly performance reports, contractual SLAs, and a single accountable delivery lead — no black boxes.",
+			"Weekly performance reports, transparent billing, and a single accountable delivery lead — no black boxes.",
 	},
 ];
 
@@ -58,7 +58,7 @@ export function AboutMissionSection({ content }: { content?: AboutStoryPayload }
 						</div>
 						<div className="mt-4 flex items-center justify-between border-t border-border/60 pt-4 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
 							<span>Delivery planning session</span>
-							<span>QA &amp; SLA Calibration</span>
+							<span>Weekly QA Calibration</span>
 						</div>
 					</motion.div>
 
